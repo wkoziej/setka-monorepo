@@ -39,7 +39,7 @@ VERSES = [
     ],
     ["i oddech mi zapiera", "że tutaj i że teraz"] * 2,
 ]
-REFRAIN = ["a oddech płynie", "teraz ciało siedzi tutaj", "pomysł proszę"]
+REFRAIN = ["a oddech płynie", "teraz ciało siedzi tutaj", "pomyśl proszę"]
 REFRAIN += ["o czym mówi ta nauka"]
 LYRICS = [
     (VERSE + 2 * i, VERSE + 2 * i + 2, line)

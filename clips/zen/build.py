@@ -806,7 +806,7 @@ def sitter(t):
     swap(smile, happy)
     swap(lips, [0, s0, s1, f(20), f(22.8), *happy])
 
-    # "An idea, please": an open hand.
+    # "Think, please": an open hand waits for the answer.
     pivot, asking = shoulder("ARM_ask", g, (0.05, 1.6), 0.1)
     reach = [(0.05, 1.6), (0.9, 1.15), (1.6, 1.4), (2.2, 1.75)]
     brush("arm_ask", reach, 0.5, INK, asking, tip=0.8)
@@ -1598,7 +1598,7 @@ def crowd(t):
     sway = [(f(26 + i), -0.06 if i % 2 else 0.0) for i in range(9)]
     key(left, "rotation_euler", sway, index=2)
     show(left, f(26), f(33.8))
-    # He wants an idea too.
+    # This one waits for the answer too.
     pivot, arm = shoulder("LEFT_ARM", left, (0.05, 2.2), 0.45)
     for name in ("arm_ask", "palm", "palm_line", "thumb"):
         o = link(bpy.data.objects[name], arm)
@@ -2349,7 +2349,7 @@ def mind(t):
 
 
 def drop(t):
-    """An idea, please. A drop of ink comes, but never into the open hand."""
+    """Think, please: what does this teaching say? A drop of ink comes, but never into the open hand."""
     f, e = t.frame, EVENTS
     d = empty("DROP", None, (0, 0, 2.5))
     tear = [
