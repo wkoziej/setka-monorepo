@@ -19,11 +19,4 @@ Key patterns:
 - **Per-track manifest**: per-stem analyses are discovered via `setka_common.load_analysis_index(recording_dir)` (`.master()`, `.stems()`, `entry.resolved_analysis_path()`); select by the `analysis` field, never by deriving `<stem>_analysis.json`. The package CLI/`build_scene.py` currently consumes a single analysis; multi-stem orchestration (one data-object per stem) is done ad-hoc during MCP authoring, not yet wired into the CLI.
 - **Bespoke looks live in the recording's `.blend`, not the repo**: rich scenes (grove, mosaic, multistem, rest-in-peace) are authored live via the Blender MCP bridge (`ahujasid/blender-mcp`, socket `localhost:9876`, "Connect to Claude" in the N panel) and saved to `<recording>/blender/*.blend`. They reuse the host-side helpers (`load_analysis`, `build_data_object`, `gn_sampler`) inside the MCP session. The MCP bridge is for authoring/design; production rendering is headless. Freezing a bespoke look into a parametric in-package preset is separate, planned work.
 
-Key files:
-- `cymatic/blender_script/build_scene.py` - Main Blender script (executed by Blender)
-- `cymatic/blender_script/data_object.py` - Audio data bridge (mesh with time-indexed channel attributes)
-- `cymatic/blender_script/gn_sampler.py` - Reusable Geometry Nodes sampler group
-- `cymatic/blender_script/presets/hybrid_v1.py` - Reference preset (`build_preset_scene`)
-- `cymatic/src/cymatic/{analysis_loader,config,runner,cli}.py` - Host-side load/config/render/CLI
-
 > Blender 5.1 GN gotchas (sockets named `"Geometry"` not `"Mesh"`, manual Group Input/Output after `node_groups.new`, Action 2.0 has no `action.fcurves`, `interface.new_socket` over `inputs/outputs`) are documented in the cymatic plans and agent memory.

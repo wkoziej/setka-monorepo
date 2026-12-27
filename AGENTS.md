@@ -56,7 +56,7 @@ This is a uv workspace with shared dependencies. All packages depend on `setka-c
 
 ### Per-package details
 
-Package-specific architecture, key files and gotchas live in `packages/<pkg>/AGENTS.md` (loaded lazily when working in that package): cinemon (Blender VSE, bpy mock), cymatic (Geometry Nodes visualizer, `dt` / data-object bridge, headless render), obsession (OBS script, FFmpeg extraction), beatrix (AudioAnalyzer), medusa (uploaders).
+Package-specific architecture, key files and gotchas live in `packages/<pkg>/AGENTS.md` (loaded lazily when working in that package): cinemon (Blender VSE, bpy mock), cymatic (Geometry Nodes visualizer, `dt` / data-object bridge, headless render), obsession (OBS script, FFmpeg extraction), beatrix (AudioAnalyzer), medusa (uploaders), paternologia (live-rig MIDI, song data).
 
 ### File Structure Management (setka-common)
 
@@ -91,15 +91,6 @@ Managed by `setka-common.file_structure.specialized.RecordingStructureManager`
 - **setka-common**: Provides file structure utilities and validates directory organization
 - **fermata**: Tauri frontend testing with Vitest, backend Rust testing with cargo test
 
-### Test Markers
-
-Available pytest markers defined in workspace `pyproject.toml`:
-- `unit`: Unit tests (default)
-- `integration`: Integration tests requiring external services
-- `audio`: Tests requiring audio processing capabilities
-- `manual`: Tests requiring manual intervention
-- `asyncio`: Tests using asyncio functionality
-
 ### Test Isolation Issues
 
 Some tests in obsession fail when run together due to `importlib.reload()` calls in `setup_method()`. Run individual test files if encountering `ImportError: module core.metadata not in sys.modules`.
@@ -118,18 +109,9 @@ Some tests in obsession fail when run together due to `importlib.reload()` calls
 - **Facebook Graph API**: Requires app registration for publishing
 - **OBS WebSocket API**: For real-time scene metadata collection
 
-## Common Development Patterns
-
-### Extending File Structure (setka-common)
-
-1. Add new directory types to `file_structure/specialized/`
-2. Update `RecordingStructureManager` methods
-3. Add validation in `file_structure/base.py`
-4. Update all consuming packages
-
 ## paternologia
 
-`uv run --package paternologia fastapi run src/paternologia/main.py` - Web UI for live-rig MIDI/song management (paternologia). Songs live in `packages/paternologia/data/songs/*.yaml`, ordered by `songs_order.yaml`; devices in `data/devices.yaml`. See `packages/paternologia/SPEC.md` and `README.md` for the data format and Pacer/Bitwig/OBS integration. **Critical Pacer warnings**: always send SysEx with `--sysex-interval=20`; never send `TARGET_GLOBAL (0x05) + elm=0x1E` (bricks the Pacer).
+Szczegóły pakietu: `packages/paternologia/AGENTS.md`. **Critical Pacer warnings**: always send SysEx with `--sysex-interval=20`; never send `TARGET_GLOBAL (0x05) + elm=0x1E` (bricks the Pacer).
 
 ## Dokumentacja — gdzie co żyje
 
