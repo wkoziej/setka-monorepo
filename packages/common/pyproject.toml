@@ -60,6 +60,9 @@ addopts = [
 markers = [
     "unit: Unit tests",
     "integration: Integration tests",
+    "slow: Slow tests",
+    "audio: Tests requiring audio processing",
+    "manual: Tests requiring manual intervention",
 ]
 
 [tool.black]

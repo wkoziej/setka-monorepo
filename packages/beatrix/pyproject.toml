@@ -66,6 +66,8 @@ markers = [
     "unit: Unit tests",
     "integration: Integration tests",
     "audio: Audio processing tests",
+    "slow: Slow tests",
+    "manual: Tests requiring manual intervention",
 ]
 
 [tool.coverage.run]
