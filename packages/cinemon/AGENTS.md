@@ -7,118 +7,6 @@ Kanon faktów dla agentów specyficznych dla pakietu `cinemon`. Fakty ogólnomon
 
 Cinemon is a **Blender VSE (Video Sequence Editor) automation package** within the Setka monorepo. It creates parametric Blender projects from OBS recordings with audio-driven animations.
 
-## Architecture Overview
-
-### Core Components
-
-- **src/cinemon/project_manager.py**: Python API for creating VSE projects via subprocess calls to Blender
-- **blender_addon/vse_script.py**: Parametric Blender script executed inside Blender (Polish comments)
-- **src/cinemon/animation_engine.py**: Delegation pattern routing to specialized animator classes (being migrated)
-- **src/cinemon/cli/blend_setup.py**: Command-line interface with auto-detection of audio analysis needs
-- **src/cinemon/config/**: YAML configuration system with preset management and auto-discovery
-  - **CinemonConfigGenerator**: High-level API for generating YAML configurations
-  - **MediaDiscovery**: Auto-discovery of video/audio files in recording directories
-  - **PresetManager**: Built-in and custom preset management
-- **blender_addon/**: Complete Blender addon with VSE automation modules
-  - **vse/**: Core VSE modules (constants, layout_manager, keyframe_helper, etc.)
-  - **operators.py**: Blender UI operators
-  - **layout_ui.py**: Blender UI panels
-
-### Animation System
-
-Uses **delegation pattern** with three specialized animators:
-- **BeatSwitchAnimator**: Alternates video strip visibility on beat events
-- **EnergyPulseAnimator**: Scales strips on energy peaks for bass response
-- **MultiPipAnimator**: Complex 2x2 grid layout with main cameras + corner PiPs
-
-### Integration Points
-
-- **setka-common**: Uses `RecordingStructureManager` for standardized file organization
-  - **NEW**: Also imports validation constants (`VALID_ANIMATION_TYPES`, `VALID_TRIGGERS`, `VALID_LAYOUT_TYPES`)
-  - **NEW**: Uses `ConfigValidationError` for consistent error handling
-  - **NEW**: Imports `AnimationSpec` TypedDict for type-safe animation configuration
-- **beatrix**: Consumes audio analysis JSON for animation timing data
-- **Blender 4.3+**: Executes via `snap run blender` with YAML configuration system
-
-## Common Development Commands
-
-```bash
-# Run all tests
-uv run pytest
-
-# Run tests with coverage
-uv run pytest --cov=src/blender
-
-# Run specific test file
-uv run pytest tests/test_animation_engine.py -v
-
-# Run linting and formatting
-uv run ruff check src/
-uv run ruff check --fix src/
-uv run ruff format src/
-
-# Create VSE project from CLI with preset
-cinemon-blend-setup ./recording_dir --preset vintage
-
-# Create VSE project with legacy mode
-cinemon-blend-setup ./recording_dir --animation-mode beat-switch
-
-# Generate YAML config with Python API
-uv run python -c "
-from blender.config import CinemonConfigGenerator
-generator = CinemonConfigGenerator()
-config_path = generator.generate_preset('./recording_dir', 'vintage')
-print(f'Generated: {config_path}')
-"
-```
-
-## File Structure
-
-```
-packages/cinemon/
-├── blender_addon/          # Blender addon (executed in Blender)
-│   ├── __init__.py        # bl_info and addon registration
-│   ├── vse_script.py      # Main VSE configuration script
-│   ├── operators.py       # Blender operators
-│   ├── layout_ui.py       # UI panels
-│   ├── vse/               # VSE modules
-│   │   ├── __init__.py    # Module exports
-│   │   ├── constants.py
-│   │   ├── layout_manager.py
-│   │   ├── keyframe_helper.py
-│   │   ├── yaml_config.py
-│   │   ├── animation_compositor.py
-│   │   ├── project_setup.py
-│   │   ├── animations/    # Animation implementations
-│   │   ├── animators/     # Legacy animators
-│   │   ├── effects/       # Visual effects
-│   │   └── layouts/       # Layout strategies
-│   ├── example_presets/   # YAML preset files
-│   └── vendor/            # Dependencies (PyYAML)
-├── src/cinemon/           # Python API (outside Blender)
-│   ├── __init__.py
-│   ├── project_manager.py # Calls Blender subprocess
-│   ├── cli/
-│   │   ├── blend_setup.py # Main CLI interface
-│   │   └── generate_config.py # Config generation CLI
-│   ├── config/           # YAML configuration generation
-│   │   ├── __init__.py
-│   │   ├── cinemon_config_generator.py
-│   │   ├── media_discovery.py
-│   │   └── preset_manager.py
-│   └── utils/            # Development and debugging utilities
-│       ├── check_blender_animations.py # Verify animations in .blend files
-│       ├── check_blender_vse.py        # Test project generation
-│       ├── check_fcurves.py            # Debug FCurves and keyframes
-│       ├── debug_import_context.py     # Debug addon import issues
-│       └── run_animation_showcase.py   # Generate test project with all animations
-└── tests/
-    ├── test_project_manager.py
-    ├── test_animation_engine.py
-    ├── test_config/
-    └── blender_addon/     # Tests for addon components
-```
-
 ## Key Technical Patterns
 
 ### YAML Configuration System
@@ -156,24 +44,6 @@ strip_animations:
 ```
 
 The `strip_animations` format groups animations by strip name, allowing precise control over which video strips receive which effects. Each strip can have multiple animations applied.
-
-### Configuration Generation
-
-```python
-from blender.config import CinemonConfigGenerator
-
-generator = CinemonConfigGenerator()
-
-# Generate from preset
-config_path = generator.generate_preset("./recording", "vintage")
-
-# Generate custom configuration
-config_path = generator.generate_config(
-    "./recording",
-    layout={"type": "random", "config": {"seed": 42}},
-    animations=[{"type": "scale", "trigger": "bass", "intensity": 0.5}]
-)
-```
 
 ### Import Strategy
 
@@ -221,13 +91,6 @@ def mock_bpy(monkeypatch):
     """Mock bpy module for tests running outside Blender."""
 ```
 
-### Media Discovery and Auto-Detection
-
-- **Auto-discovery**: `MediaDiscovery` class automatically finds video/audio files in recording directories
-- **Validation**: Validates recording structure before processing
-- **Main audio detection**: Automatically detects main audio file or prompts for selection with multiple files
-- **Polish filename support**: Full UTF-8 support for Polish characters in filenames
-
 ### Audio Analysis Integration
 
 - **Auto-detection**: CLI checks for existing analysis files before creating new ones
@@ -242,45 +105,6 @@ def mock_bpy(monkeypatch):
     }
   }
   ```
-
-## File Structure Conventions
-
-Expected recording structure (managed by setka-common):
-```
-recording_name/
-├── metadata.json                    # OBS metadata
-├── extracted/                       # Video/audio files
-│   ├── Camera1.mp4
-│   ├── Camera2.mp4
-│   └── main_audio.m4a
-├── analysis/                        # Audio analysis JSON
-│   └── audio_analysis.json
-├── animation_config_vintage.yaml    # Generated YAML config (preset-based)
-├── animation_config.yaml            # Generated YAML config (custom)
-└── blender/                         # VSE projects (created by cinemon)
-    ├── project.blend
-    └── render/
-        └── final.mp4
-```
-
-## Animation Mode Details
-
-### Legacy Animation Modes
-
-#### beat-switch
-- **Purpose**: Alternates video strip visibility on beat events
-- **Data**: Uses `animation_events.beats` array from beatrix
-- **Implementation**: Keyframes `blend_alpha` property
-
-#### energy-pulse
-- **Purpose**: Scales all strips simultaneously on energy peaks
-- **Data**: Uses `animation_events.energy_peaks` array
-- **Implementation**: Keyframes `transform.scale_x/y` properties
-
-#### multi-pip
-- **Purpose**: Complex 2x2 grid with main cameras + corner PiPs
-- **Data**: Uses `sections`, `beats`, and `energy_peaks` arrays
-- **Layout**: Main cameras (strips 0-1) switch on sections, corner PiPs (strips 2+) pulse on energy
 
 ### YAML Configuration System with Presets
 
@@ -405,116 +229,6 @@ def test_something(mock_bpy):
     # test code here
 ```
 
-### Test Markers
-
-Available pytest markers defined in `pyproject.toml`:
-- `unit`: Unit tests (default)
-- `integration`: Integration tests requiring external services
-- `slow`: Slow tests
-
-### Coverage Configuration
-
-Test coverage is configured with:
-- Minimum 80% coverage required (`--cov-fail-under=80`)
-- HTML coverage reports generated in `htmlcov/`
-- Source coverage from `src/` directory only
-- Excludes test files and `__init__.py` from coverage calculation
-
-## CLI Usage Patterns
-
-### Preset-Based Project Creation
-```bash
-# Basic preset usage
-cinemon-blend-setup ./recording_dir --preset vintage
-
-# Preset with custom overrides
-cinemon-blend-setup ./recording_dir --preset music-video \
-  --main-audio "main_audio.m4a" \
-  --beat-division 8
-
-# Available presets: vintage, music-video, minimal, beat-switch
-cinemon-blend-setup ./recording_dir --preset minimal
-```
-
-### YAML Configuration File Usage
-```bash
-# Generate YAML config first, then use it
-cinemon-blend-setup ./recording_dir --config ./animation_config.yaml
-
-# Config takes precedence over other parameters
-cinemon-blend-setup ./recording_dir --config ./custom_config.yaml
-```
-
-### Legacy Animation Modes (Deprecated)
-```bash
-# Still supported for backwards compatibility
-cinemon-blend-setup ./recording_dir --animation-mode beat-switch
-cinemon-blend-setup ./recording_dir --animation-mode energy-pulse
-
-# Auto-runs beatrix if no analysis exists
-cinemon-blend-setup ./recording_dir --analyze-audio --animation-mode multi-pip
-```
-
-### Advanced Configuration Generation
-```bash
-# Using Python API for custom configurations
-uv run python -c "
-from blender.config import CinemonConfigGenerator
-generator = CinemonConfigGenerator()
-
-# Generate from preset with overrides
-config_path = generator.generate_preset(
-    './recording', 'vintage',
-    seed=42, fps=60, main_audio='audio.m4a'
-)
-
-# Generate completely custom configuration
-layout = {'type': 'random', 'config': {'seed': 123}}
-animations = [
-    {'type': 'scale', 'trigger': 'bass', 'intensity': 0.8, 'target_strips': ['Camera1']},
-    {'type': 'vintage_color', 'trigger': 'one_time', 'sepia_amount': 0.6}
-]
-config_path = generator.generate_config('./recording', layout, animations)
-print(f'Generated: {config_path}')
-"
-
-## Integration with Broader Pipeline
-
-Cinemon operates as step 3 in the Setka pipeline:
-1. **obsession**: Extracts media from OBS recordings
-2. **beatrix**: Analyzes audio for timing data
-3. **cinemon**: Creates animated Blender projects ← YOU ARE HERE
-4. **medusa**: Uploads finished videos to social media
-
-## Configuration Management
-
-### Built-in Presets
-- **vintage**: Classic film effects with jitter, sepia tones, and desaturation pulses
-- **music-video**: High-energy effects with scale, shake, and rotation
-- **minimal**: Basic scale animation for subtle effects
-- **beat-switch**: Legacy compatibility mode
-
-### Media Discovery
-```python
-from blender.config import MediaDiscovery
-
-discovery = MediaDiscovery(Path("./recording"))
-video_files = discovery.discover_video_files()  # Auto-find video files
-audio_files = discovery.discover_audio_files()  # Auto-find audio files
-main_audio = discovery.detect_main_audio()     # Auto-detect main audio
-validation = discovery.validate_structure()    # Validate directory structure
-```
-
-### Preset Customization
-```python
-from blender.config import PresetManager
-
-manager = PresetManager()
-presets = manager.list_presets()              # List all available presets
-vintage = manager.get_preset("vintage")       # Get specific preset
-manager.create_custom_preset("my-style", {...})  # Create custom preset
-```
-
 ## Error Handling
 
 Common issues and solutions:
@@ -554,13 +268,3 @@ If animations appear to be missing:
 - **Audio analysis**: Auto-generated via beatrix integration
 - **PyYAML**: Included in `vendor/` directory for addon compatibility
 - **Python 3.11+**: Required for Blender 4.5+ compatibility
-
-## Common Development Patterns
-
-### Adding New Animation Modes (cinemon)
-
-1. Create animator class in `cinemon/vse/animators/`
-2. Implement `get_animation_mode()` and `animate()` methods
-3. Register in `animation_engine.py`
-4. Add CLI option in `blend_setup.py`
-5. Update audio analysis data consumption
