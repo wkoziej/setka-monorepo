@@ -39,6 +39,15 @@ RAINBOW = ["#D1493A", "#E08A3C", "#E8C25A", "#6FA05A", "#4A93A0", "#4B66A8", "#8
 RED = "#C93A2B"  # only the runner has this colour
 CREAM = "#EFE6D2"
 
+# Stored in the .blend as the text block "tekst"
+LYRICS = """\
+ślimak pędziwiatr mknie przez świat,
+nie zatrzymuje się ani na chwilę,
+nie zauważa, że mimo tego,
+albo nawet przez to,
+cały czas jest w tyle
+"""
+
 PALETTE = {
     "spring": {
         "sky": "#DDD6C3",
@@ -1439,6 +1448,10 @@ def main():
         ed = sc.sequence_editor_create()
         ed.strips.new_sound("song", str(Path(a.audio).resolve()), 1, 1)
         sc.render.use_sequencer = False
+
+    lyrics = bpy.data.texts.new("tekst")
+    lyrics.write(LYRICS)
+    lyrics.cursor_set(0)
 
     out = HERE / "out"
     out.mkdir(exist_ok=True)
