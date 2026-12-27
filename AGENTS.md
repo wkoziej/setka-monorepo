@@ -29,28 +29,11 @@ This is a uv workspace with shared dependencies. All packages depend on `setka-c
 
 ## Architecture Overview
 
-### Core Data Flow
-
-1. **OBS Recording** → metadata collection via `obsession/obs_script.py`
-2. **File Extraction** → FFmpeg processing via `obsession/extractor.py`
-3. **Audio Analysis** → librosa processing via `beatrix/core/`
-4. **Blender VSE** → parametric project creation via `cinemon/vse_script.py`
-5. **Media Upload** → YouTube/social automation via `medusa/uploaders/`
-
 ### Key Integration Points
 
 - **File Structure**: All packages use `setka-common.file_structure.specialized.RecordingStructureManager`
 - **Audio Processing**: Dedicated audio analysis via `beatrix.core.AudioAnalyzer`
 - **3D Visualization**: `cymatic` consumes the beatrix `*_analysis.json` to drive a Blender Geometry Nodes scene
-- **CLI Integration**:
-  - `obs-extract` → extract sources from OBS recordings
-  - `beatrix` → analyze audio for animation timing
-  - `cinemon-blend-setup` → create Blender projects with animations
-  - `cymatic-render` → render a 3D Geometry Nodes audio visualizer from a beatrix analysis
-  - `cymatic-structure-brief` → build an audio structure brief (per-stem activity + master energy) for clip authoring; writes `analysis/structure_brief.{json,md,ass}` + `structure_map.png`
-  - `medusa` → upload and publish media
-- **GUI Integration**:
-  - `fermata` → Tauri desktop app for batch operations and recording management; the recording view's **Play + Brief** action plays the source video in VLC with `analysis/structure_brief.ass` overlaid
 
 ## Critical Architecture Patterns
 
@@ -91,10 +74,6 @@ Managed by `setka-common.file_structure.specialized.RecordingStructureManager`
 - **setka-common**: Provides file structure utilities and validates directory organization
 - **fermata**: Tauri frontend testing with Vitest, backend Rust testing with cargo test
 
-### Test Isolation Issues
-
-Some tests in obsession fail when run together due to `importlib.reload()` calls in `setup_method()`. Run individual test files if encountering `ImportError: module core.metadata not in sys.modules`.
-
 ## External Dependencies
 
 ### Required External Tools
@@ -102,12 +81,6 @@ Some tests in obsession fail when run together due to `importlib.reload()` calls
 - **FFmpeg 4.4+**: Must be in PATH for video/audio extraction
 - **Blender 4.3+**: For VSE project execution (can be snap-installed)
 - **OBS Studio**: With Python scripting support for metadata collection
-
-### API Integrations
-
-- **YouTube Data API v3**: Requires OAuth2 setup in `medusa`
-- **Facebook Graph API**: Requires app registration for publishing
-- **OBS WebSocket API**: For real-time scene metadata collection
 
 ## paternologia
 

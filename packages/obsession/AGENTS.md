@@ -34,6 +34,10 @@ The system uses a structured metadata format with source capabilities:
 - **Test markers**: `unit`, `integration`, `slow` for selective test execution
 - **Fixture files**: Located in `tests/fixtures/` for sample recordings
 
+### Test Isolation Issues
+
+Some tests in obsession fail when run together due to `importlib.reload()` calls in `setup_method()`. Run individual test files if encountering `ImportError: module core.metadata not in sys.modules`.
+
 ## OBS Integration
 
 The `obs_script.py` must be loaded in OBS Studio (Tools → Scripts → Add). It requires:
