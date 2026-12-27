@@ -72,6 +72,7 @@ markers = [
     "integration: Integration tests",
     "slow: Slow running tests",
     "audio: Tests requiring audio processing libraries",
+    "manual: Tests requiring manual intervention",
 ]
 
 [tool.ruff.lint]

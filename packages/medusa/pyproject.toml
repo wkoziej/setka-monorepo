@@ -63,7 +63,8 @@ markers = [
     "slow: Slow running tests (may take several seconds)",
     "async_test: Async tests requiring event loop",
     "mock_api: Tests using mocked external APIs",
-    "manual: Manual tests requiring human interaction (skipped by default)"
+    "manual: Manual tests requiring human interaction (skipped by default)",
+    "audio: Tests requiring audio processing",
 ]
 asyncio_mode = "auto"
 filterwarnings = [

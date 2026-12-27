@@ -492,18 +492,18 @@ class PerformanceTestUtils:
     @staticmethod
     def measure_execution_time(func: Callable, *args, **kwargs) -> tuple:
         """Measure function execution time."""
-        start_time = time.time()
+        start_time = time.perf_counter()
         result = func(*args, **kwargs)
-        end_time = time.time()
+        end_time = time.perf_counter()
 
         return result, end_time - start_time
 
     @staticmethod
     async def measure_async_execution_time(coro) -> tuple:
         """Measure async function execution time."""
-        start_time = time.time()
+        start_time = time.perf_counter()
         result = await coro
-        end_time = time.time()
+        end_time = time.perf_counter()
 
         return result, end_time - start_time
 
