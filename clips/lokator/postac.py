@@ -97,6 +97,17 @@ LIE = {
     "walk": 0,
 }
 
+SIT = {  # on the floor
+    "hem": (-0.1, 0.3),
+    "neck": (-0.12, 1.28),
+    "head": (0.3, 0.42),
+    "fb": (0.55, 0.07),
+    "ff": (0.62, 0.07),
+    "hb": (-0.4, 0.3),
+    "hf": (0.4, 0.5),
+    "nod": 0.0,
+    "walk": 0,
+}
 SEAT = {
     "hem": (0.0, 0.28),
     "neck": (0.02, 1.26),
@@ -123,28 +134,49 @@ def cloth(p, x, y, swing=0.0):
 
 
 def hand(p, x, y, angle, fist):
+    """The black edge keeps the hand visible on white paper."""
     with p.at(x, y, angle):
         if fist:
-            p.cut(
-                [(-0.03, -0.08), (0.12, -0.1), (0.17, 0), (0.12, 0.1), (-0.03, 0.08)],
-                WHITE,
-            )
-            for dy in (-0.045, 0.005, 0.05):
-                p.brush([(0.07, dy), (0.16, dy)], 0.018, BLACK)
-        else:
-            p.cut([(-0.03, -0.05), (0.1, -0.06), (0.1, 0.06), (-0.03, 0.05)], WHITE)
-            for dy, a in ((-0.045, -16), (0, 0), (0.045, 14)):
-                ex, ey = 0.09 + 0.17 * math.cos(rad(a)), dy + 0.17 * math.sin(rad(a))
+            for color, g in ((BLACK, 0.022), (WHITE, 0.0)):
                 p.cut(
                     [
-                        (0.07, dy - 0.022),
-                        (ex, ey - 0.014),
-                        (ex, ey + 0.014),
-                        (0.07, dy + 0.022),
+                        (-0.03, -0.08 - g),
+                        (0.12, -0.1 - g),
+                        (0.17 + g, 0),
+                        (0.12, 0.1 + g),
+                        (-0.03, 0.08 + g),
                     ],
-                    WHITE,
+                    color,
+                )
+            for dy in (-0.045, 0.005, 0.05):
+                p.brush([(0.07, dy), (0.16, dy)], 0.018, BLACK)
+            return
+        for color, g in ((BLACK, 0.022), (WHITE, 0.0)):
+            p.cut(
+                [
+                    (-0.03, -0.05 - g),
+                    (0.1, -0.06 - g),
+                    (0.1, 0.06 + g),
+                    (-0.03, 0.05 + g),
+                ],
+                color,
+                1,
+                0.004,
+            )
+            for dy, a in ((-0.045, -16), (0, 0), (0.045, 14)):
+                r = 0.17 + g
+                ex, ey = 0.09 + r * math.cos(rad(a)), dy + r * math.sin(rad(a))
+                w = 0.022 + g * 0.8
+                p.cut(
+                    [
+                        (0.07, dy - w),
+                        (ex, ey - w * 0.7),
+                        (ex, ey + w * 0.7),
+                        (0.07, dy + w),
+                    ],
+                    color,
                     1,
-                    0.004,
+                    0.003,
                 )
 
 
@@ -248,30 +280,45 @@ def prop(p, kind, x, y, angle):
         if kind == "hammer":
             p.brush([(0, -0.15), (0, 0.55)], 0.07, BLUE, 0)
             p.box(-0.16, 0.5, 0.2, 0.68, BLACK)
-        elif kind == "trowel":
-            p.brush([(0, 0), (0, 0.18)], 0.06, BLACK, 0)
-            p.cut([(-0.11, 0.18), (0.11, 0.18), (0, 0.5)], BLUE, 1)
-        elif kind == "lever":
-            p.brush([(0, -0.1), (0, 0.6)], 0.07, BLACK, 0)
-            p.spot(0, 0.66, 0.1, WHITE)
-        elif kind == "strike":
-            p.brush([(0, -0.6), (0, 1.75)], 0.05, BLACK, 0)
-            cloth(p, 0.14, 1.68, 0)
-        elif kind == "flower":
-            p.brush([(0, 0), (0.03, 0.3), (-0.03, 0.55)], 0.03, BLACK, 0)
-            for a in range(0, 360, 60):
-                p.spot(
-                    -0.03 + 0.09 * math.cos(rad(a)),
-                    0.63 + 0.09 * math.sin(rad(a)),
-                    0.065,
-                    WHITE,
-                    n=7,
+        elif kind == "wrench":
+            p.brush([(0, -0.15), (0, 0.6)], 0.08, BLACK, 0)
+            p.cut(
+                [
+                    (-0.1, 0.55),
+                    (0.1, 0.55),
+                    (0.2, 0.85),
+                    (0.07, 0.72),
+                    (-0.07, 0.72),
+                    (-0.2, 0.85),
+                ],
+                BLACK,
+                1,
+            )
+        elif kind == "oil":
+            with p.at(0, 0, 0, 1.35):
+                p.cut([(-0.2, -0.24), (0.2, -0.24), (0.1, 0.14), (-0.1, 0.14)], BLUE, 1)
+                p.brush(
+                    [
+                        (-0.2, -0.24),
+                        (0.2, -0.24),
+                        (0.1, 0.14),
+                        (-0.1, 0.14),
+                        (-0.2, -0.24),
+                    ],
+                    0.03,
+                    BLACK,
+                    0,
                 )
-            p.spot(-0.03, 0.63, 0.045, BLACK, n=7)
-        elif kind == "kettle":
-            kettle(p, 0.05, -0.95, 1.75)
+                p.brush([(0.02, 0.12), (0.2, 0.34), (0.5, 0.38)], 0.05, BLACK, 0)
+        elif kind == "roller":
+            p.brush([(0, -0.1), (0, 0.3)], 0.05, BLACK, 0)
+            p.box(-0.25, 0.3, 0.25, 0.5, BLACK, 0.006)
+            p.box(-0.22, 0.33, 0.22, 0.47, WHITE, 0.006)
+        elif kind == "kettle":  # the spout points away from him
+            with p.at(0, 0, flip=True):
+                kettle(p, 0.0, -0.8, 1.5)
         elif kind == "cup":
-            cup(p, 0.06, -0.06, 1.0)
+            cup(p, 0.24, -0.04, 1.6)
         else:
             raise ValueError(kind)
 
@@ -323,6 +370,18 @@ def tenant(p, state, t, scale=0.46):
                 shade,
                 1,
             )
+            if shade == WHITE:
+                for m in (-1, 1):
+                    p.brush(
+                        [
+                            (q[0] + nx * w0 * m, q[1] + ny * w0 * m),
+                            (r[0] + nx * w1 * m, r[1] + ny * w1 * m),
+                        ],
+                        0.022,
+                        BLACK,
+                        0,
+                        4,
+                    )
         p.spot(*elbow, 0.12, color)
         return angle
 
@@ -392,6 +451,8 @@ def tenant(p, state, t, scale=0.46):
                 ],
                 WHITE,
             )
+            for w in (-0.25, 0.22):
+                p.brush([at(0.02, w), at(0.4, w), at(0.85, w * 0.8)], 0.024, BLACK, 0.1)
             for v in (0.08, 0.24, 0.4):
                 if v < low:
                     p.brush(
