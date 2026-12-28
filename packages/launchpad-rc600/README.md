@@ -49,7 +49,8 @@ Options: `--config PATH` (default `assign.toml`) for both programs; `--launchpad
 
 - At start, `lp-rc600` drops Launchpad presses that waited in the device buffer (log: "discarded N stale Launchpad messages"), so they cannot change the start state.
 - Ctrl+C, SIGTERM, or SIGHUP (SSH drop) stops `lp-rc600` and turns off all LEDs.
-- A port that disappears while `lp-rc600` runs is not handled. Restart `lp-rc600` after a simulator restart or a Launchpad reconnect.
+- At start, `lp-rc600` reads the real connections from `/proc/asound/seq/clients`. If the Launchpad or the target is not connected (for example, the USB cable lost contact during the start), it stops with "not connected" and sends nothing.
+- Each second, it checks that the connections still exist. If a port disappears, it stops with "connection lost". On the live host, `run.sh` starts it again; on the development machine, start it again manually.
 - For the real RC-600: `uv run lp-rc600 --out "RC-600 MIDI"` (port `RC-600 MIDI 1`; the name part "RC-600" alone also matches "RC-600 SIM").
 
 ## Run on the live host (auto-deploy)
@@ -59,7 +60,7 @@ On the host that runs the paternologia auto-deploy (lubudu), `lp-rc600 --out "RC
 - The paternologia cron job `autoupdate.sh` checks `master` every 2 minutes. It runs `deploy/remote/install.sh` only when a commit changes `packages/launchpad-rc600`.
 - `install.sh` installs the package into `~/launchpad-rc600/venv` (system Python, because no i686 Python 3.12+ build is available from uv), adds an `@reboot` cron entry for `run.sh`, and restarts `lp-rc600`.
 - **Each restart sends the startup state (levels 57, FX off) to the RC-600.** Thus, do not push changes to this package to `master` while you play.
-- `run.sh` restarts `lp-rc600` 5 s after it exits. If the Launchpad or the RC-600 is not connected, it tries again every 5 s.
+- `run.sh` restarts `lp-rc600` 5 s after it exits. If the Launchpad or the RC-600 is not connected, it tries again every 5 s. After you reconnect a device, wait some seconds; the startup state (levels 57, FX off) goes to the RC-600 again.
 - Log: `~/launchpad-rc600/lp-rc600.log`.
 
 ## ASSIGN sheet for the real RC-600

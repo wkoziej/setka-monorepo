@@ -13,6 +13,7 @@ from pathlib import Path
 import mido
 import pytest
 
+from launchpad_rc600.alsa_links import LinkError, own_links, read_links
 from launchpad_rc600.assign import CONTROL_CHANNEL
 from launchpad_rc600.launchpad import pad_to_note, reset
 from launchpad_rc600.translator import cc_for_level
@@ -262,3 +263,98 @@ def test_discard_pending_drops_buffered_messages(tag):
             pads.send(mido.Message("note_on", channel=0, note=note, velocity=127))
         assert discard_pending(pad_in) == 3
         assert list(pad_in.iter_pending()) == []
+
+
+@pytest.mark.parametrize(
+    ("index", "lost"),
+    [(1, "Launchpad input"), (2, "Launchpad LEDs"), (3, "target")],
+)
+def test_lost_port_stops_the_app_with_an_error(running, index, lost):
+    """run.sh restarts the app after the exit, so the exit is what makes a reconnect work."""
+    app, _, leds, out = running
+    # Closing an rtmidi input while messages arrive can deadlock this process, so receive all of them first.
+    receive(out, 10)
+    receive(leds, 64)
+    running[index].close()
+    assert app.proc.wait(timeout=TIMEOUT) == 1
+    assert f"connection lost: {lost}" in app.proc.stderr.read()
+
+
+def test_app_keeps_running_while_the_ports_stay_connected(running):
+    _, pads, leds, out = running
+    receive(out, 10)
+    receive(leds, 64)
+    time.sleep(2.5)  # longer than two connection checks
+    pads.send(mido.Message("note_on", channel=0, note=112, velocity=127))
+    assert receive(out, 1) == [cc(64, cc_for_level(0))]
+
+
+def test_exit_limit_ends_a_process_blocked_in_a_port_close():
+    """A blocked rtmidi close holds the GIL, so no Python handler can run; sleep() through PyDLL does the same."""
+    code = (
+        "import ctypes; from launchpad_rc600.translator_app import limit_exit_time; "
+        "limit_exit_time(); ctypes.PyDLL(None).sleep(30)"
+    )
+    result = subprocess.run([sys.executable, "-c", code], check=False, timeout=TIMEOUT)
+    assert result.returncode == -signal.SIGALRM
+
+
+# Runs the app, but the LED output opens on the app's own input: the port list shifted during the start.
+LOOPED_APP = """
+import sys, mido
+from launchpad_rc600.translator_app import main
+real_open, other_ports, opened = mido.open_output, set(mido.get_output_names()), []
+def open_output(name):
+    if not opened:
+        (name,) = set(mido.get_output_names()) - other_ports
+    opened.append(name)
+    return real_open(name)
+mido.open_output = open_output
+main(sys.argv[1:])
+"""
+
+
+def test_led_output_looped_to_own_input_stops_before_anything_is_sent(
+    launchpad, target
+):
+    lp_name, _, leds = launchpad
+    out_name, out = target
+    args = ["--launchpad", lp_name, "--out", out_name, "--config", str(REPO_CONFIG)]
+    result = subprocess.run(
+        [sys.executable, "-c", LOOPED_APP, *args],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=TIMEOUT,
+    )
+    assert result.returncode == 1
+    assert "not connected: Launchpad LEDs" in result.stderr
+    assert out.poll() is None
+    assert leds.poll() is None
+
+
+def test_own_links_match_real_connections(launchpad, target):
+    def full_name(names, part):
+        return next(n for n in names if part in n)
+
+    pad_in_name = full_name(mido.get_input_names(), launchpad[0])
+    pad_out_name = full_name(mido.get_output_names(), launchpad[0])
+    target_name = full_name(mido.get_output_names(), target[0])
+    before = read_links()
+    with (
+        mido.open_input(pad_in_name),
+        mido.open_output(pad_out_name),
+        mido.open_output(target_name),
+    ):
+        assert (
+            len(own_links(before, read_links(), pad_in_name, pad_out_name, target_name))
+            == 3
+        )
+    # LED output opened on the wrong port, as when the port list shifts during the start.
+    with (
+        mido.open_input(pad_in_name),
+        mido.open_output(target_name),
+        mido.open_output(target_name),
+        pytest.raises(LinkError, match="Launchpad LEDs"),
+    ):
+        own_links(before, read_links(), pad_in_name, pad_out_name, target_name)
