@@ -9,7 +9,7 @@ import mechanika as m
 import zielnik as z
 
 PATTERN = "itoito 6878043ea2750509_4.jpg: pozioma belka z jasną krawędzią, czarne i rdzawe zacieki, biała włóknista kołyska w kształcie sierpa"
-SIZE = (17.09, 1.71, 10.59)  # metres: x, y, z
+SIZE = (17.09, 2.25, 10.59)  # metres: x, y, z
 PARTS = ("kolyska_siec", "kolyska_krople")
 TOP = 10.8
 
@@ -92,7 +92,7 @@ def figure():
     )
     white = k.paint(
         "kolyska_wlokno",
-        ["#7C8C90", "#B4C4C8", "#EEF4F0"],
+        ["#8FA8B0", "#C5E5EC", "#F6FEFE"],
         scale=2,
         wrinkles=0.5,
         rough=0.5,
@@ -123,44 +123,61 @@ def figure():
         -8.4, 8.4
     )
     roots = np.stack([x, rng.uniform(-0.6, 0.6, n), np.full(n, TOP - 0.5)], -1)
-    drops = f.gather(
-        [
-            m.drips(roots, 0.2, 3.2, 0.05, 5, 0.01),
-            m.drips(roots[900:], 0.6, 6.0, 0.08, 6, 0.01),
-        ]
+    k.add(
+        "kolyska_krople",
+        f.gather(
+            [
+                m.drips(roots[:420], 0.2, 1.5, 0.05, 5, 0.01),
+                m.drips(roots[420:490], 1.0, 5.5, 0.035, 6, 0.01),
+            ]
+        ),
+        rust,
+        root,
     )
-    k.add("kolyska_krople", drops, rust, root)
+    dark = [
+        m.drips(roots[490:900], 0.2, 1.4, 0.06, 7, 0.01),
+        m.drips(roots[900:], 0.4, 4.5, 0.07, 8, 0.01),
+    ]
+    k.add("kolyska_krople_czarne", f.gather(dark), black, root)
     tatter = lambda s, t: (
-        0.06 * np.sin(29 * t + 2 * s)
-        + 0.05 * np.sin(3.3 * s)
+        0.08 * np.sin(29 * t + 2 * s)
+        + 0.09 * np.sin(3.3 * s)
         + 0.03 * np.sin(11 * s + 5 * t)
     )
     slab = m.loft(
         [
-            (TOP - 7.4, 0.12, 0.2, 5),
-            (TOP - 6.2, 0.5, 0.4, 6),
-            (TOP - 3, 0.62, 0.5, 8),
-            (TOP - 1.2, 1.1, 0.55, 8),
-            (TOP - 0.4, 2.2, 0.6, 9),
+            (TOP - 8.4, 0.12, 0.2, 5),
+            (TOP - 7.4, 0.42, 0.35, 6),
+            (TOP - 5.5, 1.0, 0.45, 7),
+            (TOP - 3.4, 1.5, 0.5, 8),
+            (TOP - 1.4, 1.9, 0.55, 8),
+            (TOP - 0.4, 2.7, 0.6, 9),
         ],
         150,
         110,
         tatter,
     )
-    k.add("kolyska_filar", m.moved(slab, (-3.2, 0.05, 0)), black, root)
+    # the right side of the pillar stays straight, down to the end of the hammock
+    wide = np.interp(
+        slab.verts[:, 2],
+        TOP - np.array((8.4, 7.4, 5.5, 3.4, 1.4, 0.4)),
+        (0.12, 0.42, 1.0, 1.5, 1.9, 2.7),
+    )
+    slab.verts[:, 0] -= 2.2 + wide
+    k.add("kolyska_filar", slab, black, root)
     k.add(
         "kolyska_okienko",
-        m.block(0.2, 0.1, 0.9, (-2.92, -0.52, TOP - 3.7), 1.0, 0.03, 0.03),
+        m.block(0.2, 0.1, 0.9, (-2.6, -0.5, TOP - 3.4), 1.0, 0.03, 0.03),
         white,
         root,
     )
-    net = k.empty("kolyska_siec", root, (3.0, 0, TOP - 0.2))
-    move = lambda form: m.moved(form, (-3.0, 0, 0.2 - TOP))
+    net = k.empty("kolyska_siec", root, (3.85, 0, TOP - 0.2))
+    move = lambda form: m.moved(form, (-3.85, 0, 0.2 - TOP))
     k.add(
         "kolyska_wlokna",
         move(
             f.gather(
-                [fibres(UPPER, 130, 0.42, 0.028, 1), fibres(LOWER, 60, 0.18, 0.024, 2)]
+                [fibres(UPPER, 170, 0.56, 0.026, 1), fibres(LOWER, 60, 0.18, 0.024, 2)]
             )
         ),
         white,
