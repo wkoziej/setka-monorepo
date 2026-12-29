@@ -74,6 +74,12 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "jeszcze-troszeczke/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "Ile to ma głów?",
+        "about": "Leśny potwór z trzema głowami okazuje się kolejką za małą muszlą.",
+        "folder": "ile-to-ma-glow/out",
+        "files": "*/film.mp4",
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }

@@ -2,6 +2,8 @@
 
 Scenariusz napisał Codex (Astra). W ujęciach mogą być drobne zmiany: obowiązuje `sceny.py`.
 
+**Zmiany w filmie:** olbrzymy nie szukają schronienia. Stoją w kolejce za małą Muszlą, która pełznie środkiem ścieżki, a Pędziwiatr staje na końcu. Cały film dzieje się w świecie `sciezka`. Pierwszy i ostatni kadr to pięść Kolosa.
+
 **Katalog:** `ile-to-ma-glow`
 **Gatunek:** leśna tajemnica z ciepłym zakończeniem
 **Pora:** bardzo wczesny świt
