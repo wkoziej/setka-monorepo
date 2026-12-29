@@ -80,6 +80,12 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "ile-to-ma-glow/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "Jeszcze jeden się zmieści",
+        "about": "Pędziwiatr parkuje w poprzek, a sąsiedzi robią miejsce dla Orzecha.",
+        "folder": "jeszcze-jeden/out",
+        "files": "*/film.mp4",
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }
