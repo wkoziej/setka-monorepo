@@ -104,6 +104,8 @@ Nie kopiuj ich. Przeczytaj nagłówki funkcji przed pracą.
 - `kamien.py`: pumeks `pumice`, nierówności `rough`, taśma `strap`, blask lampy na kamieniu `warm`, brak blasku `cold` (użyj go dla brył z `lathe`, `ball` i `sheet`).
 - `deska.py`: deska o dowolnym obrysie `outline`, `board`; `beads`, `coil`, `dial`, `strings`, `swirls`; rzeźbiony materiał `carved`.
 - `mechanika.py`: części maszyn i budowli `block`, `ribbed`, `barrel`, `disc`, `hand`, `grille`, `bolts`, `spring`, `drips`, `spires`, `loft`; materiał `rust`.
+- `kola.py`: opona z bieżnikiem `tyre` i piasta z pierścieniami `hub`; oś y, punkt 0 w środku koła.
+- `las.py`: pień z korą `trunk`, nagie gałęzie `crown`, droga `ribbon` wzdłuż linii punktów, bruk `paving`.
 - `pogoda.py`: niebo i podłoże świata w jednym wywołaniu `weather`, z parametrem `light`.
 - `kit.py`: `empty`, `add`, `paint`, `glass`, `merge`, `cut`.
 - Przykłady: `slimak-odbicia/budowle.py`, `slimak-odbicia/glowy.py`, `slimak-pustkowie/jajonosz.py`.
