@@ -5,45 +5,41 @@ import numpy as np
 
 import forma as f
 import kit as k
+import mechanika as m
 import zielnik as z
 
 PATTERN = "organic inside light buble_7.jpg: papierowe tarcze z postrzępionym brzegiem, płaskie taśmy, ciemne gałązki, małe żarówki"
-SIZE = (9.29, 3.70, 7.97)  # metres: x, y, z
+SIZE = (9.29, 4.54, 8.29)  # metres: x, y, z
 TOP = 7.6
 DISCS = (  # x, y, z of the centre, radius, light, paper, twig in radii of the disc
     ((0.25, -1.5, 4.35), 1.72, 1.1, "white", ((0.05, 0.95), (0.2, 0.55), (0.02, 0.2), (0.06, -0.05), (-0.2, -0.36), (-0.45, -0.75))),
     ((-3.25, 0.8, 3.45), 1.4, 0.15, "blue", ()),
     ((-2.55, -0.9, 1.4), 1.45, 1.0, "cream", ((0.0, 0.92), (-0.4, 0.5), (-0.35, 0.05), (-0.55, -0.12), (-0.2, -0.5), (0.0, -0.9))),
-    ((-0.2, 0.0, 2.0), 1.5, 0.3, "cream", ((-0.05, 0.55), (-0.15, 0.3), (-0.12, 0.1))),
+    ((-0.2, 0.35, 2.0), 1.5, 0.3, "cream", ((-0.05, 0.55), (-0.15, 0.3), (-0.12, 0.1))),
     ((2.55, -0.5, 1.6), 1.65, 0.9, "cream", ((0.3, 0.5), (0.3, 0.05), (0.05, -0.2), (-0.1, -0.5), (-0.1, -0.88))),
-    ((3.15, -1.35, 3.45), 1.35, 0.15, "blue", ()),
-    ((-1.35, 1.1, 1.0), 1.1, 0.5, "cream", ()),
+    ((3.15, -1.9, 3.45), 1.35, 0.15, "blue", ()),
+    ((-1.35, 1.5, 1.0), 1.1, 0.5, "cream", ()),
 )  # fmt: skip
 PARTS = tuple(f"zyrandol_tarcza_{i}" for i in range(len(DISCS)))
 PAPER = {
-    "white": ["#8E9A90", "#C4CCC0", "#ECEEE0"],
-    "cream": ["#8C8464", "#BCB48C", "#E4DCB8"],
-    "blue": ["#7C80A0", "#A8A8B8", "#C8C4C0"],
+    "white": ["#B4BEB4", "#D4DACE", "#F0F2E6"],
+    "cream": ["#B4AC8C", "#D0C8A4", "#ECE6C8"],
+    "blue": ["#9A9EBC", "#B8B8CA", "#D2D0D2"],
 }
 BULBS = (
     (-1.6, -1.95, 4.15),
     (-1.3, -1.95, 4.2),
     (1.68, -2.0, 3.4),
-    (0.05, -2.05, 3.02),
+    (-0.1, -2.25, 2.98),
 )
-DEEP = 0.24  # half thickness of a disc, in radii
+DEEP = 0.38  # half thickness of a disc, in radii
 
 
 def disc(r, seed):
-    """Two shallow bowls of paper with a ragged seam. s = distance from the middle, 0 to 1."""
+    """Two bowls of paper with a ragged seam. s = distance from the middle, 0 to 1."""
     p = np.random.default_rng(seed).uniform(0, f.TAU, 4)
-    side = [
-        (DEEP, 0.02),
-        (0.92 * DEEP, 0.4),
-        (0.62 * DEEP, 0.75),
-        (0.2 * DEEP, 0.94),
-        (0.05 * DEEP, 0.97),
-    ]
+    side = [(DEEP * np.sqrt(1 - q * q), q) for q in (0.02, 0.3, 0.55, 0.75, 0.89, 0.97)]
+    side.append((0.05 * DEEP, 0.985))
     profile = [(-x, q) for x, q in side] + [(0, 1.03)] + side[::-1]
 
     def ragged(s, t):
@@ -60,27 +56,27 @@ def disc(r, seed):
 def front(u, v, r):
     """The place just in front of the paper, from the middle of the disc."""
     return np.array(
-        (u * r, -r * (DEEP * max(1 - u * u - v * v, 0) ** 0.6 + 0.05), v * r)
+        (u * r, -r * (DEEP * max(1 - u * u - v * v, 0) ** 0.5 + 0.03), v * r)
     )
 
 
 def twig(path, r, seed):
     """Knotty twig across a disc: (wood, leaves)."""
     rng = np.random.default_rng(seed)
-    points = [(*front(u, v, r), 0.055 * r * rng.uniform(0.6, 1.2)) for u, v in path]
+    points = [(*front(u, v, r), 0.026 * r * rng.uniform(0.6, 1.2)) for u, v in path]
     wood = [f.tube(points, 50, 10, relief=f.folds(5, 0.25, seed))]
     leaves = []
     line = f.curve(points, 40)
-    for i, at in enumerate(np.linspace(4, 37, 3 * len(path) - 5).astype(int)):
+    for i, at in enumerate(np.linspace(4, 37, 2 * len(path) - 3).astype(int)):
         way = f.unit(line[min(at + 1, 39), :3] - line[at, :3])
         side = np.array((way[2], 0, -way[0])) * (-1) ** i
-        out = f.unit(side + way * rng.uniform(-0.3, 0.8) + (0, -0.25, 0))
+        out = f.unit(side + way * rng.uniform(-0.7, 1.1) + (0, -0.25, 0))
         root = line[at, :3]
         neck = root + out * r * rng.uniform(0.08, 0.2)
         wood.append(f.tube([(*root, 0.018 * r), (*neck, 0.01 * r)], 6, 6))
         form = z.leaf(
-            r * rng.uniform(0.32, 0.55),
-            r * rng.uniform(0.17, 0.27),
+            r * rng.uniform(0.3, 0.82),
+            r * rng.uniform(0.2, 0.38),
             0.12,
             0.25,
             1.1,
@@ -105,14 +101,14 @@ def figure():
         "zyrandol_galaz", ["#14180E", "#2A2E1A", "#4A4A2C"], scale=2, wrinkles=0.8
     )
     green = z.leaf_paint(
-        "zyrandol_lisc", ["#10240E", "#24481A", "#4A7C28"], "#5C8838", 0.05, 6
+        "zyrandol_lisc", ["#1A3814", "#386226", "#74A038"], "#7CA848", 0.12, 6
     )
     lamp = z.light("zyrandol_zarowka", "#FFF6D0", 1.4)
     for i, (place, r, shine, tone, path) in enumerate(DISCS):
         name = f"zyrandol_tarcza_{i}"
         part = k.empty(name, high, (place[0], place[1], TOP))
         down = np.array((0, 0, place[2] - TOP))
-        paper = z.lit(f"{name}_papier", PAPER[tone], "#FFF8C8", shine, 0.95, 16)
+        paper = z.lit(f"{name}_papier", PAPER[tone], "#FFF8C8", shine, 0.95, 28)
         k.add(f"{name}_papier", disc(r, i), paper, part, loc=down)
         long = -down[2] - 0.93 * r
         k.add(
@@ -127,6 +123,11 @@ def figure():
             k.add(f"{name}_galaz", wood, bark, part, loc=down)
             k.add(f"{name}_liscie", leaves, green, part, loc=down)
     first = k.obj("zyrandol_tarcza_0")
+    place, r = np.array(DISCS[0][0]), DISCS[0][1]
+    stalks = []  # from the seam of the first disc to its bulbs
+    for q in np.array(BULBS):
+        edge = place + r * f.unit((q - place) * (1, 0, 1))
+        stalks.append(f.tube([(*edge, 0.022), (*q, 0.022)], 8, 6))
     offset = np.array(first.location)
     k.add(
         "zyrandol_zarowki",
@@ -134,7 +135,12 @@ def figure():
         lamp,
         first,
     )
-    wires = [f.tube([(x, y, 2.4, 0.015), (x, y, TOP, 0.015)], 4, 6)
-             for x, y in ((-2.1, 1.2), (-1.9, 1.3), (-1.75, 1.1), (-1.5, 1.3), (2.6, 1.0), (2.8, 1.1), (3.1, 1.0))]  # fmt: skip
-    k.add("zyrandol_druty", f.gather(wires), strap, high)
+    shine = [f.ball(0.34, np.array(q) - offset, 14, 14) for q in BULBS]
+    k.add("zyrandol_poswiata", f.gather(shine), z.halo("zyrandol_poswiata", "#FFF0C0", 0.35), first)  # fmt: skip
+    k.add("zyrandol_trzonki", m.moved(f.gather(stalks), -offset), bark, first)
+    # thin wires from the ceiling to the edge of a disc; they swing with it
+    for i, shifts in ((6, (-0.75, -0.55, -0.35, -0.15)), (4, (0.25, 0.4, 0.55))):
+        (_, _, cz), r = DISCS[i][:2]
+        wires = [f.tube([(x, 0, cz - TOP + np.sqrt(r * r - x * x), 0.015), (x, 0, 0, 0.015)], 4, 6) for x in shifts]  # fmt: skip
+        k.add(f"zyrandol_druty_{i}", f.gather(wires), strap, k.obj(f"zyrandol_tarcza_{i}"))  # fmt: skip
     return root
