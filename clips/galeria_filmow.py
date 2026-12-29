@@ -44,6 +44,24 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "o-jedno-kolo/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "Na cztery",
+        "about": "Orkiestra gra na raz, dwa, trzy. Na cztery ktoś musi przejechać.",
+        "folder": "na-cztery/out",
+        "files": "*/film.mp4",
+    },
+    {
+        "title": "Strach ma wielki nos",
+        "about": "Ogromny latający świder boi się małej muszli.",
+        "folder": "strach-ma-wielki-nos/out",
+        "files": "*/film.mp4",
+    },
+    {
+        "title": "Pan pierwszy",
+        "about": "Dwaj zbyt uprzejmi kierowcy ustępują sobie zawsze w tę samą stronę.",
+        "folder": "pan-pierwszy/out",
+        "files": "*/film.mp4",
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }
