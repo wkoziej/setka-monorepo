@@ -10,7 +10,7 @@ import rzezba as r
 import zielnik as z
 
 PATTERN = "organic made from stone ... Beksiński_5.jpg: okrągły kamień, zagłębienie z krawędzią w kształcie profilu, plaster otworów, świeca w niszy"
-SIZE = (6.95, 2.48, 6.88)  # metres: x, y, z
+SIZE = (6.97, 2.50, 6.88)  # metres: x, y, z
 PARTS = ("profil_plomien",)
 R = 3.45
 EDGE = (  # the hollow in pixels of the picture; the left side is the face
@@ -76,12 +76,31 @@ def hollow(line, floor):
     return distance, np.array((line[:, 0].min(), -2.0, line[:, 1].min())), np.array((line[:, 0].max(), floor, line[:, 1].max()))  # fmt: skip
 
 
+def cell(place, size, turn):
+    """Oval hole: size is half of its length, depth and width; turn is its angle in the plane of the wheel."""
+    ball = r.ball((0, 0, 0), size)[0]
+    a, b = np.cos(turn), np.sin(turn)
+    way = np.array([[a, 0, b], [0, 1, 0], [-b, 0, a]])
+    far = np.array((max(size[0], size[2]), size[1], max(size[0], size[2])))
+    place = np.array(place)
+    return lambda p: ball((p - place) @ way.T), place - far, place + far
+
+
 def figure():
     root = k.empty("profil")
     rng = np.random.default_rng(6)
     clay = r.Clay((-3.7, -1.5, -0.2), (3.7, 1.3, 7.2), 0.035)
     clay.add(wheel(R, 1.05, 0.55))
     clay.cut(hollow(EDGE, -0.25), 0.1)
+    # nose, lips and chin: small round forms that throw shadows
+    for x, y, size in (
+        (762, 795, (0.28, 0.34, 0.16)),
+        (742, 874, (0.17, 0.25, 0.06)),
+        (744, 932, (0.17, 0.27, 0.08)),
+        (706, 1006, (0.3, 0.3, 0.17)),
+    ):
+        a, b = spot(x, y)
+        clay.add(r.ball((a, -1.0, b), size), 0.14)
     # cheek and brow: the face falls back to the left of its edge
     for x, y, size in ((560, 640, 0.4), (600, 830, 0.32), (640, 960, 0.2)):
         a, b = spot(x, y)
@@ -96,9 +115,9 @@ def figure():
         clay.cut(
             r.limb(
                 [
-                    (q[0], -1.12, q[1], 0.03),
-                    ((q[0] + w[0]) / 2, -1.1, w[1], 0.07),
-                    (w[0], -1.0, w[1], 0.08),
+                    (q[0], -1.12, q[1], 0.02),
+                    ((q[0] + w[0]) / 2, -1.1, w[1], 0.035),
+                    (w[0], -1.0, w[1], 0.04),
                 ]
             ),
             0.12,
@@ -115,34 +134,54 @@ def figure():
     )
     x, y = spot(*CANDLE)
     clay.cut(r.ball((x, -0.55, y + 0.55), (0.72, 0.85, 0.72)), 0.15)
-    clay.carve(kamien.rough(2.0, 0.05, 1)).carve(kamien.rough(8, 0.018, 2))
+    clay.carve(kamien.rough(2.0, 0.05, 1)).carve(kamien.rough(8, 0.026, 2))
     # honeycomb of holes in the hollow, away from the candle and from the face
     line = np.array([spot(*q) for q in EDGE])
-    places, sizes = [], []
-    for _ in range(4000):
+    holes = []  # middle, half width, points along the axis
+    for size in np.linspace(0.21, 0.055, 14000):
         a, b = rng.uniform((-1.6, 0.8), (2.9, 6.5))
-        gap = np.linalg.norm(line - (a, b), axis=1).min()
-        size = rng.uniform(0.07, 0.19)
-        in_hole = clay.at((a, -0.7, b)) > 0.1 and gap > size + 0.02
-        near = np.hypot(a - x, b - y - 0.35) < 0.75 + size
-        if in_hole and not near and all(np.hypot(a - q[0], b - q[2]) > size + w + 0.045 for q, w in zip(places, sizes, strict=True)):  # fmt: skip
-            places.append((a, -0.22, b))
-            sizes.append(size)
-    for q, w in zip(places, sizes, strict=True):
-        clay.cut(r.ball(q, (w, 0.38, w * rng.uniform(0.9, 1.3))), 0.07)
+        turn = np.arctan2(b - y - 0.35, a - x) + rng.normal(
+            0, 0.35
+        )  # rays from the flame
+        long = size * rng.uniform(1.2, 1.9)
+        axis = np.linspace(size - long, long - size, 5)[:, None] * (
+            np.cos(turn),
+            np.sin(turn),
+        ) + (a, b)
+        gap = np.linalg.norm(line - axis[:, None], axis=-1).min()
+        in_hole = (
+            all(clay.at((q[0], -0.7, q[1])) > 0.1 for q in axis) and gap > size + 0.02
+        )
+        near = np.hypot(*(axis - (x, y + 0.35)).T).min() < 0.75 + size
+        if (
+            in_hole
+            and not near
+            and all(
+                np.linalg.norm(axis[:, None] - q, axis=-1).min() > size + w + 0.045
+                for q, w in holes
+            )
+        ):
+            holes.append((axis, size))
+            clay.cut(cell((a, -0.22, b), (long, 0.42, size), turn), 0.06)
     for a, b, w in PITS:
         q = spot(a, b)
         clay.cut(r.ball((q[0], -0.98, q[1]), (w, 0.4, w * 1.15)), 0.07)
     clay.cut(r.slab((0, 0, -0.42), (8, 8, 1.0), 0.0))
     fire = (x, -0.62, y + 0.45)
     stone = kamien.warm(
-        clay, clay.shape(), [(fire, 0.8), ((x - 0.3, -2.1, y + 0.4), 0.55)], 1.35, 0.2
+        clay, clay.shape(), [(fire, 0.8), ((x - 0.3, -2.1, y + 0.4), 0.4)], 1.35, 0.2
     )
     look = kamien.pumice(
-        "profil_kamien", ["#5A5046", "#96877A", "#C0B2A0"], "#FF8A30", 0.9, 11, 0.3
+        "profil_kamien",
+        ["#5C574F", "#989086", "#C4BCB0"],
+        "#FF8E3C",
+        0.62,
+        11,
+        0.36,
+        "#2A231C",
     )
     k.add("profil_kamien", stone, look, root)
-    wax = [(-0.12, 0.09), (0, 0.075), (0.22, 0.07), (0.25, 0.05), (0.24, 0.005)]
+    wax = [(-0.22, 0.09), (0, 0.075), (0.22, 0.07), (0.25, 0.05), (0.24, 0.005)]
     k.add(
         "profil_swieca",
         f.upright(f.lathe(wax, 30, 24)),
