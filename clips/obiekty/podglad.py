@@ -79,7 +79,10 @@ def main():
         "#A9D2DA",
         2 * s,
     )
-    k.camera(tuple(middle + np.array((0, -6.8, 0.6)) * s), tuple(middle), 55)
+    # VIEW: how many degrees the camera looks down, for an object whose top is important
+    a = np.radians(getattr(importlib.import_module(name), "VIEW", 5))
+    way = np.array((0, -6.8 * np.cos(a), 6.8 * np.sin(a)))
+    k.camera(tuple(middle + way * s), tuple(middle), 55)
     sc = bpy.context.scene
     sc.render.resolution_x = sc.render.resolution_y = size
     bpy.ops.wm.save_as_mainfile(filepath=str(out / f"{name}.blend"), compress=True)
