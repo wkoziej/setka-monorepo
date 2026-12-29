@@ -10,12 +10,25 @@ import kit as k
 import mechanika as m
 
 PATTERN = "itoito e0c4a89433cf1f04_3.jpg: obłe pancerne pudło z czerwonymi tabliczkami, żebrowane nogi z pierścieniami, zakapturzona postać z wyciągniętymi rękami"
-SIZE = (6.15, 4.15, 8.48)  # metres: x, y, z
+SIZE = (6.24, 4.39, 8.24)  # metres: x, y, z
 PARTS = (
     "nosiciel_jezdziec", "nosiciel_reka_l", "nosiciel_reka_p", "nosiciel_noga_0", "nosiciel_noga_1",
     "nosiciel_noga_2", "nosiciel_kolano_2", "nosiciel_kabel",
 )  # fmt: skip
-SIDE = [(1.15, 0.0), (1.3, 0.5), (1.25, 1.6), (1.0, 2.35), (0.55, 2.62), (-0.35, 2.6), (-0.85, 2.2), (-1.15, 1.45), (-1.3, 0.8), (-1.2, 0.2), (-0.85, 0.0)]  # fmt: skip
+SIDE = [(1.1, 0.0), (1.3, 0.4), (1.3, 0.95), (1.16, 1.5), (0.88, 1.96), (0.45, 2.26), (-0.05, 2.36), (-0.55, 2.2), (-0.95, 1.8), (-1.2, 1.25), (-1.3, 0.7), (-1.2, 0.2), (-0.85, 0.0)]  # fmt: skip
+
+
+AROUND = (
+    (-1, 0, 0),
+    (1, 0, 0),
+    (-0.75, -0.65, 0),
+    (0.75, -0.65, 0),
+)  # the sides of a leg that carry rings
+
+
+def front(w):
+    """y of the front of the hull at the height w."""
+    return -np.interp(w, [q[1] for q in SIDE[:7]], [q[0] for q in SIDE[:7]]) - 0.01
 
 
 def rings(line, side, step, r, seed=0):
@@ -28,15 +41,15 @@ def rings(line, side, step, r, seed=0):
     out = []
     for at in np.arange(0.5 * step, way[-1], step):
         p = np.array([np.interp(at, way, path[:, i]) for i in range(4)])
-        q = r * rng.uniform(0.7, 1.15)
+        q = r * rng.uniform(0.6, 1.3)
         loop = f.tube(f.ring(q, q, 0.022, n=17), 20, 6, closed=True, hint=(0, 1, 0))
-        loop = f.turned(loop, rng.uniform(-40, 40), 2)
+        loop = f.turned(loop, rng.uniform(-85, 85), 2)
         out.append(
             m.moved(
                 loop,
                 p[:3]
-                + np.array(side) * (p[3] + 0.6 * q)
-                + (0, rng.uniform(-0.25, 0.1), 0),
+                + np.array(side) * (p[3] + 0.35 * q)
+                + (0, rng.uniform(-0.15, 0.15), 0),
             )
         )
     return f.gather(out)
@@ -57,44 +70,56 @@ def figure():
         "nosiciel_ciemny", ("#17160F", "#34301F", "#565038"), "#5A4A20", 0.15, 1.2
     )
     wire = k.paint(
-        "nosiciel_drut", ["#5C5E34", "#8E9058", "#B8B884"], rough=0.4, metal=0.3
+        "nosiciel_drut", ["#33361E", "#62663E", "#8E9266"], rough=0.4, metal=0.3
     )
     red = d.carved(
         "nosiciel_tabliczka",
-        ["#5A1C10", "#8E3820", "#B85838"],
-        "#D88860",
+        ["#3A100C", "#6A2418", "#8E3C28"],
+        "#B06A48",
         scale=5,
         depth=0.03,
     )
     body = k.empty("nosiciel_pudlo", root, (0, 0, 2.35), (0, 0, -24))
-    long = 3.7
+    long = 4.1
     shell = d.board(d.outline(SIDE, 200), -long / 2, long / 2, 0.12, (0, 1.2), 0.0)
     k.add("nosiciel_kadlub", f.turned(shell, 90, 2), olive, body)
     # in this turned box the viewer sees y = -profile x
-    plates = [
-        m.block(1.1, 0.1, 0.22, (0.1, -1.24, 1.0)),
-        m.block(1.7, 0.1, 0.36, (0.1, -1.3, 0.35)),
+    signs = [
+        (1.2, 0.24, 0.1, 0.98),
+        (1.8, 0.38, 0.1, 0.34),
+        (0.6, 0.36, -1.55, 0.66),
+        (0.6, 0.36, 1.5, 0.66),
     ]
-    plates += [m.block(0.55, 0.1, 0.36, (x, -1.3, 0.72)) for x in (-1.45, 1.35)]
+    plates = [
+        m.block(a, 0.08, b, (x, -1.3, w), 1.0, 0.02, 0.02) for a, b, x, w in signs
+    ]
+    frames = [
+        m.block(a + 0.12, 0.08, b + 0.12, (x, -1.27, w - 0.06), 1.0, 0.02, 0.02)
+        for a, b, x, w in signs
+    ]
+    k.add("nosiciel_ramki", f.gather(frames), dark, body)
+
     k.add("nosiciel_tabliczki", f.gather(plates), red, body)
     trim = [
-        f.tube([(-1.8, -1.3, 1.2, 0.03), (1.8, -1.3, 1.2, 0.03)], 6, 8),
-        f.tube([(-1.8, -1.27, 0.2, 0.05), (1.8, -1.27, 0.2, 0.05)], 6, 8),
+        f.tube([(-1.95, front(1.3), 1.3, 0.03), (1.95, front(1.3), 1.3, 0.03)], 6, 8),
+        f.tube([(-1.95, front(0.2), 0.2, 0.05), (1.95, front(0.2), 0.2, 0.05)], 6, 8),
     ]
     mark = [
-        (-0.75, -1.12, 1.75),
-        (-0.45, -1.02, 2.0),
-        (0.6, -1.02, 2.0),
-        (0.45, -1.12, 1.72),
-        (0.1, -1.18, 1.55),
-        (-0.35, -1.18, 1.55),
-        (-0.75, -1.12, 1.75),
+        (-0.75, 1.72),
+        (-0.45, 1.92),
+        (0.6, 1.92),
+        (0.45, 1.7),
+        (0.1, 1.52),
+        (-0.35, 1.52),
+        (-0.75, 1.72),
     ]
-    trim.append(f.tube([(*q, 0.022) for q in mark], 60, 6))
+    trim.append(f.tube([(x, front(w), w, 0.025) for x, w in mark], 60, 6))
     k.add("nosiciel_listwy", f.gather(trim), dark, body)
     k.add(
         "nosiciel_otwory",
-        f.gather([f.ball((0.17, 0.06, 0.06), (x, -1.0, 2.05)) for x in (-1.3, 1.25)]),
+        f.gather(
+            [f.ball((0.17, 0.07, 0.07), (x, front(1.85), 1.85)) for x in (-1.3, 1.25)]
+        ),
         dark,
         body,
     )
@@ -106,7 +131,7 @@ def figure():
     )
     k.add(
         "nosiciel_wlaz",
-        m.block(2.6, 1.3, 0.16, (0.1, 0.1, 2.55), 0.94, 0.04, 0.04),
+        m.block(2.6, 1.3, 0.16, (0.1, 0.05, 2.24), 0.94, 0.04, 0.04),
         olive,
         body,
     )
@@ -118,17 +143,22 @@ def figure():
         "nosiciel_ucha",
         f.gather(
             [
-                m.moved(e, (x, -0.35, 2.78))
+                m.moved(e, (x, -0.35, 2.42))
                 for e, x in zip(edge, (-1.3, -0.65, 1.2, 1.5), strict=True)
             ]
         ),
         wire,
         body,
     )
-    outline = [(-1.9, -y, w, 0.02) for y, w in SIDE[1:9]]
+    outlines = [[(x, -y, w, 0.02) for y, w in SIDE[1:11]] for x in (-2.02, 2.02)]
     k.add(
         "nosiciel_pierscienie_kadluba",
-        rings(outline, (-1, 0, 0.2), 0.24, 0.13, 3),
+        f.gather(
+            [
+                rings(q, (way, 0, 0.1), 0.085, 0.12, 3 + way)
+                for q, way in zip(outlines, (-1, 1), strict=True)
+            ]
+        ),
         wire,
         body,
     )
@@ -136,7 +166,7 @@ def figure():
     # legs: the third one has a drum in the hip and a knee
     legs = (
         (
-            (-1.25, -0.5, 2.4),
+            (-1.25, 0.2, 2.4),
             [
                 (0, 0, 0, 0.55),
                 (-0.05, 0, -1.0, 0.5),
@@ -162,7 +192,7 @@ def figure():
             dark,
             leg,
         )
-        loops = [rings(path, (s, 0, 0), 0.2, 0.13, 5 * i + s + 2) for s in (-1, 1)]
+        loops = [rings(path, way, 0.1, 0.12, 9 * i + j) for j, way in enumerate(AROUND)]
         k.add(f"nosiciel_noga_{i}_pierscienie", f.gather(loops), wire, leg)
     leg = k.empty("nosiciel_noga_2", root, (1.95, 0.2, 3.75))
     drum = f.lathe(
@@ -181,8 +211,14 @@ def figure():
     k.add("nosiciel_bark", f.turned(drum, -24, 2), dark, leg)
     k.add(
         "nosiciel_bark_tarcza",
-        f.turned(m.disc(0.5, 0.3, 4), -24, 2, (-0.25, -0.75, -0.05)),
+        f.turned(m.disc(0.7, 0.3, 4), -24, 2, (-0.25, -0.72, -0.05)),
         dark,
+        leg,
+    )
+    k.add(
+        "nosiciel_bark_spirala",
+        f.turned(d.coil(0.68, 0.055, 5), -24, 2, (-0.33, -0.92, -0.05)),
+        olive,
         leg,
     )
     k.add(
@@ -209,12 +245,12 @@ def figure():
     k.add("nosiciel_golen", flat(m.ribbed(path, 6, 0.09, 40), -2.2), dark, knee)
     k.add(
         "nosiciel_noga_2_pierscienie",
-        f.gather([rings(path, (s, 0, 0), 0.2, 0.13, 20 + s) for s in (-1, 1)]),
+        f.gather([rings(path, way, 0.1, 0.12, 20 + j) for j, way in enumerate(AROUND)]),
         wire,
         knee,
     )
 
-    rider = k.empty("nosiciel_jezdziec", body, (0.35, 0.1, 2.6), (0, 0, 24))
+    rider = k.empty("nosiciel_jezdziec", body, (0.35, 0.05, 2.36), (0, 0, 24))
     robe = m.ribbed(
         [
             (0, 0, -0.1, 0.52),
