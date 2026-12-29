@@ -9,7 +9,7 @@ import mechanika as m
 import zielnik
 
 PATTERN = "itoito 3df9b1aaabb2d7ed_6.jpg: rdzawy kocioł z kopułą, okno z poziomymi listwami, okap, sprężynowe kominki, gruby wąż, koła i szprychowe pokrętło"
-SIZE = (5.42, 5.03, 6.68)  # metres: x, y, z
+SIZE = (5.42, 4.98, 6.68)  # metres: x, y, z
 PARTS = ("kociol_korpus", "kociol_kolo_0", "kociol_kolo_1", "kociol_kolo_2", "kociol_kolo_3", "kociol_korba", "kociol_pokretlo", "kociol_komin")  # fmt: skip
 
 
@@ -26,10 +26,10 @@ def shell(rows, count=120, power=3.6):
 def figure():
     root = k.empty("kociol")
     rust = m.rust(
-        "kociol_rdza", ("#3E1E0E", "#7C4420", "#A8683A"), "#4A3A20", 0.35, 1.0
+        "kociol_rdza", ("#241006", "#56290F", "#8E4E22"), "#4A3A20", 0.35, 1.0
     )
     olive = m.rust(
-        "kociol_mosiadz", ("#2E2410", "#62501F", "#9A8044"), "#5A2C12", 0.3, 1.2
+        "kociol_mosiadz", ("#17110A", "#40301A", "#8C6E34"), "#5A2C12", 0.3, 1.2
     )
     dark = m.rust(
         "kociol_ciemny", ("#120E0A", "#2C2418", "#4E4430"), "#4A2410", 0.3, 1.5
@@ -45,14 +45,20 @@ def figure():
     )
     # the window with slats and the hood above it
     slats = [
-        m.block(2.35, 0.3, 0.36, (0, -1.72, 2.45 + 0.37 * i), 1.0, 0.05, 0.05)
+        m.block(2.6, 0.3, 0.29, (0, -1.74, 2.48 + 0.37 * i), 1.0, 0.05, 0.05)
         for i in range(5)
     ]
+    k.add(
+        "kociol_okno_tlo",
+        m.block(2.6, 0.2, 2.0, (0, -1.7, 2.4), 1.0, 0.03, 0.05),
+        dark,
+        body,
+    )
     k.add("kociol_okno", f.gather(slats), olive, body)
     teeth = [
         f.box((0.05, 0.08, 0.07), (x, -1.9, w))
         for w in (2.8, 3.17, 3.54)
-        for x in np.linspace(-1.1, 1.1, 34)
+        for x in np.linspace(-1.2, 1.2, 36)
     ]
     k.add("kociol_zabki", f.gather(teeth), dark, body)
     arch = [
@@ -76,7 +82,7 @@ def figure():
         lambda u, v: (
             3.0 * u - 1.5,
             -1.25 - 0.95 * v * (1 - 0.35 * (2 * u - 1) ** 2),
-            4.62 - 0.42 * v**1.6 - 0.55 * (2 * u - 1) ** 2,
+            4.6 - 0.42 * v**1.6 - 0.34 * (2 * u - 1) ** 2,
         ),
         40,
         16,
@@ -89,7 +95,7 @@ def figure():
                 (
                     3.0 * u - 1.5,
                     -1.25 - 0.95 * (1 - 0.35 * (2 * u - 1) ** 2),
-                    4.2 - 0.55 * (2 * u - 1) ** 2,
+                    4.18 - 0.34 * (2 * u - 1) ** 2,
                     0.045,
                 )
                 for u in np.linspace(0, 1, 15)
@@ -101,13 +107,16 @@ def figure():
         body,
     )
     rng = np.random.default_rng(3)
-    dots = [(x, -1.92, w) for x, w in rng.uniform((-1.5, 0.9), (1.5, 2.15), (46, 2))]
+    dots = [
+        (x, -1.9 * (1 - abs(x / 1.9) ** 3.6) ** (1 / 3.6), w)
+        for x, w in rng.uniform((-1.5, 0.9), (1.5, 2.15), (46, 2))
+    ]
     k.add("kociol_nity", m.bolts(dots, 0.05), olive, body)
     # the right side: a door with two dials
     door = m.block(1.9, 0.12, 1.9, (0, 0, 0), 0.95, 0.05, 0.25)
-    k.add("kociol_drzwi", f.turned(door, 90, 2, (1.74, 0, 2.45)), rust, body)
+    k.add("kociol_drzwi", f.turned(door, 90, 2, (1.84, 0, 2.45)), rust, body)
     dials = [
-        f.turned(m.disc(r, 0.25, 3), 90, 2, (1.86, y, w))
+        f.turned(m.disc(r, 0.25, 3), 90, 2, (2.0, y, w))
         for y, w, r in ((0.35, 3.75, 0.42), (-0.4, 3.05, 0.42))
     ]
     k.add("kociol_tarcze", f.gather(dials), olive, body)
@@ -154,13 +163,13 @@ def figure():
         stack = [f.tube([(x, y, w - 0.2, 0.15), (x, y, w + 0.75, 0.13)], 10, 16), m.ribbed([(x, y, w + 0.7, 0.16), (x, y, w + 1.35, 0.16)], 11, 0.2), f.tube([(x, y, w + 1.3, 0.05), (x, y, w + 1.6, 0.04)], 5, 8), f.ball((0.17, 0.17, 0.04), (x, y, w + 1.5))]  # fmt: skip
         k.add(f"kociol_kominek_{i}", f.gather(stack), dark, body)
     hose = [
-        (0.3, 0.3, 5.4, 0.22),
-        (1.1, 0.35, 5.25, 0.23),
-        (1.75, 0.4, 4.5, 0.23),
-        (2.0, 0.4, 3.5, 0.22),
-        (2.0, 0.4, 2.9, 0.26),
+        (0.3, 0.6, 5.4, 0.18),
+        (1.1, 0.7, 5.25, 0.18),
+        (1.75, 0.8, 4.5, 0.18),
+        (2.0, 0.85, 3.5, 0.18),
+        (2.0, 0.85, 2.7, 0.24),
     ]
-    k.add("kociol_waz", m.ribbed(hose, 3.5, 0.06, 28), olive, body)
+    k.add("kociol_waz", m.ribbed(hose, 4, 0.16, 28), dark, body)
     rails = [
         f.tube(
             [
@@ -178,10 +187,10 @@ def figure():
     rails.append(
         f.tube(
             [
-                (-1.65, -1.6, 2.3, 0.045),
-                (-1.95, -1.6, 2.6, 0.045),
-                (-1.95, -1.6, 3.8, 0.045),
-                (-1.6, -1.5, 4.2, 0.045),
+                (-1.36, -1.36, 2.35, 0.045),
+                (-1.72, -1.72, 2.6, 0.045),
+                (-1.72, -1.72, 3.7, 0.045),
+                (-1.32, -1.32, 4.05, 0.045),
             ],
             40,
             10,
@@ -189,10 +198,10 @@ def figure():
     )
     k.add("kociol_porecze", f.gather(rails), dark, body)
     for i, (x, y) in enumerate(((-1.3, -1.3), (1.3, -1.3), (-1.3, 1.3), (1.3, 1.3))):
-        wheel = k.empty(f"kociol_kolo_{i}", body, (x, y, 0.46))
+        wheel = k.empty(f"kociol_kolo_{i}", body, (x, y, 0.41))
         k.add(
             f"kociol_kolo_{i}_tarcza",
-            f.turned(m.disc(0.45, 0.75, 3), 90, 2),
+            f.turned(m.disc(0.4, 0.75, 3), 90, 2),
             olive if i % 2 else dark,
             wheel,
         )
