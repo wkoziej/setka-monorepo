@@ -626,7 +626,7 @@ def koldra():
     way = lambda i: r.between(i, [(20, OPEN - 1), (120, SHUT)])
     lamp_rider(last, way, 0, lambda i: 16000.0)
     child(last, lambda i: HOME, covered(way))
-    face = put(profil, (-20, 9, 0), 1.5, 15)
+    face = put(profil, (-19, 14, 0), 1.5, 15)
     s.glow(s.family(face), lambda i: 0.6, last)
     k.act(
         k.obj("profil_plomien"),
