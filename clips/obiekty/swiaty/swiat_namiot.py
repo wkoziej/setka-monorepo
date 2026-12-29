@@ -9,7 +9,7 @@ import pogoda
 import zielnik as z
 
 PATTERN = "organic inside light buble_2.jpg: ściany i sufit z marszczonej tkaniny, narożnik, jasny punkt w szwie"
-SIZE = (105.00, 96.20, 53.10)  # metres: x, y, z
+SIZE = (105.00, 94.74, 53.10)  # metres: x, y, z
 PARTS = ("swiat_namiot_luka",)
 CAMERA = ((2, -40, 9), (2, 20, 14), 32)  # place, aim, lens
 CORNERS = np.array(
@@ -42,41 +42,52 @@ def wall(u, v):
     )
     inward = inward / np.linalg.norm(inward, axis=0)
     deep = (
-        waves(u, v, 1, 60) * (1.1 + 1.6 * (1 - v))
+        waves(u, v, 1, 26) * (0.5 + 0.5 * (1 - v))
         + 3 * np.maximum(0.12 - v, 0) ** 2 / 0.0144
     )
     return x + inward[0] * deep, y + inward[1] * deep, high * v - 0.1
 
 
 def ceiling(u, v):
-    x, y, high = seam(u)
+    x, y, _ = wall(u, np.ones_like(v))  # it starts where the wall ends
+    high = seam(u)[2]
     a, b = -40 + 105 * u, -22.0
-    sag = np.sin(np.pi * v) * (2.5 + 1.5 * np.sin(9 * u + 1))
+    sag = np.sin(np.pi * v) * (3.6 + 2.2 * np.sin(9 * u + 1))
     fold = (
         waves(0.5 * v + 0.25 * u, u, 5, 22)
-        * 1.1
+        * 0.8
         * np.sin(np.pi * np.clip(v * 1.1, 0, 1))
     )
     return x * (1 - v) + a * v, y * (1 - v) + b * v, high + 9 * v - sag - fold
 
 
+def slit(size):
+    """Long ball in the seam, from the origin of swiat_namiot_luka."""
+    form = f.ball(size)
+    x, y = CORNERS[2, :2] - CORNERS[1, :2]
+    a = np.arctan2(y, x)
+    turn = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
+    form.verts = form.verts @ turn.T + (0.4, 5.6, 3.0)
+    return form
+
+
 def figure():
     root = k.empty("swiat_namiot")
-    cloth = k.paint("swiat_namiot_tkanina", ["#766C5E", "#988C7A", "#B8AC98"], scale=0.8, wrinkles=0.25, rough=0.95, sheen=0.3)  # fmt: skip
+    cloth = k.paint("swiat_namiot_tkanina", ["#958B7D", "#A99F90", "#BDB3A3"], scale=3.0, wrinkles=0.5, rough=0.95, sheen=0.3)  # fmt: skip
     k.add("swiat_namiot_sciany", z.sheet(wall, 700, 70), cloth, root)
     k.add("swiat_namiot_sufit", z.sheet(ceiling, 260, 160), cloth, root)
     x, y, high = (float(q) for q in seam(0.74))
     gap = k.empty("swiat_namiot_luka", root, (x - 1, y - 7, high - 4.2))
     k.add(
         "swiat_namiot_luka_jadro",
-        f.ball((1.3, 0.8, 0.8)),
+        slit((3.2, 0.3, 0.22)),
         z.light("swiat_namiot_luka_jadro", "#FFF2D0", 2.0),
         gap,
     )
     k.add(
         "swiat_namiot_luka_blask",
-        f.ball(3.6),
-        z.halo("swiat_namiot_luka_blask", "#FFD8A0", 1.6),
+        slit((4.6, 1.0, 0.9)),
+        z.halo("swiat_namiot_luka_blask", "#FFD8A0", 0.25),
         gap,
     )
     return root
