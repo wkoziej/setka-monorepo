@@ -243,5 +243,5 @@ def figure():
         if long:
             neck(name, part, high - 0.1, long, 0.15, -0.35, looks)
         if head:
-            crown(name, part, head, (0, -0.35, high + long + 0.75 * head), looks)
+            crown(name, part, head, (0, -0.35, high + long + 0.55 * head), looks)
     return root
