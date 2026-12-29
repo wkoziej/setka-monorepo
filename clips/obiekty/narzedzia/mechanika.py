@@ -13,10 +13,20 @@ def moved(form, loc):
     return f.Shape(form.verts + np.asarray(loc, float), form.faces, form.s, form.c)
 
 
-def block(wide, deep, high, loc=(0, 0, 0), top=1.0, edge=0.06, corner=0.12, lean=0.0):
+def block(
+    wide,
+    deep,
+    high,
+    loc=(0, 0, 0),
+    top=1.0,
+    edge=0.06,
+    corner=0.12,
+    lean=0.0,
+    count=160,
+):
     """Block with soft edges; loc is the middle of its lower side. top: width of the upper side, relative.
 
-    lean: how far the upper side lies behind the lower one.
+    lean: how far the upper side lies behind the lower one. count: points of the outline; 64 is good for one of many.
     """
     a, b, c = wide / 2, wide / 2 * top, corner
     line = [
@@ -30,7 +40,12 @@ def block(wide, deep, high, loc=(0, 0, 0), top=1.0, edge=0.06, corner=0.12, lean
         (-a, c),
     ]
     form = d.board(
-        d.outline(line, 160, soft=False), -deep / 2, deep / 2, edge, (0, high / 2)
+        d.outline(line, count, soft=False),
+        -deep / 2,
+        deep / 2,
+        edge,
+        (0, high / 2),
+        inner=14 if count > 100 else 3,
     )
     form.verts[:, 1] += lean * form.verts[:, 2] / high
     return moved(form, loc)
