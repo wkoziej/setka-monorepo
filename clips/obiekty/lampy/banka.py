@@ -9,17 +9,17 @@ import kit as k
 import zielnik as z
 
 PATTERN = "organic inside light buble_1.jpg: kula z pęcherzykami, kremowy kołnierz, pęk linek, świecący krążek"
-SIZE = (3.00, 3.00, 7.20)  # metres: x, y, z
+SIZE = (3.00, 3.00, 9.72)  # metres: x, y, z
 PARTS = ("banka_wahadlo", "banka_krazek")
 R = 1.5  # radius of the glass
 LOOKS = {  # glass, heart, strength, body, stain
-    "bursztyn": ("#A89880", "#FFE2A0", 2.6, 0.3, "#C8B090"),
+    "bursztyn": ("#D2B8A4", "#FFDC98", 1.5, 0.42, "#DCC4A4"),
     "zielen": ("#4E9A74", "#D8F0A0", 0.9, 0.42, "#7FA84A"),
     "roza": ("#B898A0", "#FFE8E8", 2.0, 0.5, "#C8B0A8"),
 }
 
 
-def build(name, parent=None, top=7.2, look="bursztyn", disc=True, specks=420, seed=0):
+def build(name, parent=None, top=10.0, look="bursztyn", disc=True, specks=420, seed=0):
     """A lantern that hangs from the height `top`; its names start with `name`. Returns the swinging part."""
     rng = np.random.default_rng(seed)
     swing = k.empty(f"{name}_wahadlo", parent, (0, 0, top))
@@ -34,7 +34,7 @@ def build(name, parent=None, top=7.2, look="bursztyn", disc=True, specks=420, se
     )
     ways = czesci.spread(specks, seed) + rng.normal(0, 0.05, (specks, 3))
     dots = [
-        f.ball(q, w * R * rng.uniform(0.93, 1.0), 5, 6)
+        f.ball(q, w * R * rng.uniform(0.9, 0.975), 5, 6)
         for q, w in zip(rng.uniform(0.012, 0.034, specks), f.unit(ways), strict=True)
     ]
     k.add(
@@ -45,7 +45,7 @@ def build(name, parent=None, top=7.2, look="bursztyn", disc=True, specks=420, se
         loc=centre,
     )
     cream = k.paint(
-        f"{name}_kolnierz", ["#B09A7C", "#DCC8A8", "#F2E4C8"], wrinkles=0.2, rough=0.5
+        f"{name}_kolnierz", ["#CDBB9C", "#EEDFC2", "#FBF2DE"], wrinkles=0.2, rough=0.5
     )
     clay = k.paint(f"{name}_kapturek", ["#5E5048", "#8A7A6E", "#A89888"], rough=0.7)
     rim = [(-0.1, 0.42), (0, 0.5), (0.07, 0.56), (0.12, 0.52), (0.14, 0.1)]
@@ -59,15 +59,15 @@ def build(name, parent=None, top=7.2, look="bursztyn", disc=True, specks=420, se
         a = i * 1.26 + rng.uniform(-0.3, 0.3)
         steps = np.linspace(0, 1, 6)
         sag = 0.12 * np.sin(np.pi * steps) * rng.uniform(-1, 1, (2, 6))
-        x = 0.15 * np.cos(a) * (1 - 0.6 * steps) + sag[0]
-        y = 0.15 * np.sin(a) * (1 - 0.6 * steps) + sag[1]
+        x = 0.18 * np.cos(a) * (1 - 0.15 * steps) + sag[0]
+        y = 0.18 * np.sin(a) * (1 - 0.15 * steps) + sag[1]
         cords.append(
             czesci.wire(list(zip(x, y, low + long * steps, strict=True)), 0.02, 40, 6)
         )
     k.add(
         f"{name}_linki",
         f.gather(cords),
-        k.paint(f"{name}_linki", ["#8C7C58", "#C8BC94"], rough=0.5),
+        k.paint(f"{name}_linki", ["#BDB59A", "#EEE8D0"], rough=0.5),
         swing,
     )
     if disc:
@@ -75,9 +75,9 @@ def build(name, parent=None, top=7.2, look="bursztyn", disc=True, specks=420, se
         k.add(
             f"{name}_krazek",
             f.upright(f.lathe(plate, 24, 56)),
-            z.light(f"{name}_krazek", "#FFE9AE", 1.15),
+            z.light(f"{name}_krazek", "#FFF6DC", 1.35),
             swing,
-            loc=(0, 0, 0.05 - top),
+            loc=(0, 0, 0.33 - top),  # it touches the ball,
         )
     return swing
 
