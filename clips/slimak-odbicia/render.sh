@@ -36,3 +36,4 @@ for film in $films; do
     -pix_fmt yuv420p -movflags +faststart "$out/$film.mp4" </dev/null || exit 1
   echo "$(date +%T) $out/$film.mp4"
 done
+(cd .. && uv run python galeria_filmow.py)

@@ -31,3 +31,4 @@ done
 ffmpeg -v error -y -framerate 24 -i "$out/kadry/%04d.png" -c:v libx264 -crf 16 -preset slow \
   -pix_fmt yuv420p -movflags +faststart "$out/film.mp4" </dev/null || exit 1
 echo "$(date +%T) $out/film.mp4"
+(cd .. && uv run python galeria_filmow.py)
