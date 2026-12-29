@@ -154,4 +154,4 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | budowle | `plyta` | itoito 5489c1f8_4 | `plyta_iglice`, `plyta_krople`, `plyta_korzenie` | 15 m; recenzja: częściowo |
 | budowle | `twierdza` | itoito ee66375f_1 i _6 | `twierdza_zar`, `twierdza_ekran`, `twierdza_sople`, `twierdza_antena` | wisi w powietrzu; `twierdza_zar` i `twierdza_ekran` świecą; recenzja: częściowo |
 | budowle | `kolyska` | itoito 6878043e_4 | `kolyska_siec`, `kolyska_krople` | `kolyska_siec` kołysze się od belki; recenzja: tak |
-| swiaty | `swiat_przepasc` | itoito 7c8436c1_0 | `swiat_przepasc_wieze`, `swiat_przepasc_sople` | podłogą jest pomost, `scroll` nie działa; wieże świecą, `light` je przyciemnia |
+| swiaty | `swiat_przepasc` | itoito 7c8436c1_0 | `swiat_przepasc_wieze`, `swiat_przepasc_sople` | podłogą jest pomost, `scroll` nie działa; wieże świecą, `light` je przyciemnia; recenzja: częściowo |
