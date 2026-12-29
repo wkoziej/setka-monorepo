@@ -10,7 +10,7 @@ import kit as k
 import mechanika as m
 
 PATTERN = "itoito 76b74ed764a21a5c_6.jpg: pudełkowa głowa z dwoma okularami, szyja z pierścieni, zielona ozdobna płyta, sprężynowe nogi, miotła, kabel"
-SIZE = (7.55, 3.76, 7.10)  # metres: x, y, z
+SIZE = (7.55, 3.70, 7.10)  # metres: x, y, z
 PARTS = ("zamiatacz_glowa", "zamiatacz_oko_l", "zamiatacz_oko_p", "zamiatacz_miotla", "zamiatacz_noga_l", "zamiatacz_noga_p", "zamiatacz_kabel")  # fmt: skip
 
 
@@ -19,7 +19,7 @@ def gear(r, deep, teeth):
         [(-deep / 2, 0.02), (-deep / 2, r), (deep / 2, r), (deep / 2, 0.02)],
         24,
         teeth * 8,
-        relief=lambda s, t: 0.09 * np.sign(np.sin(teeth * t)),
+        relief=lambda s, t: 0.035 * np.sign(np.sin(teeth * t)),
     )
     return f.turned(form, 90, 2)
 
@@ -34,10 +34,10 @@ def figure():
     )
     plate = d.carved(
         "zamiatacz_plyta",
-        ["#1E4A48", "#3C7C74", "#7CA890"],
-        "#B8A070",
+        ["#22403C", "#44685F", "#7C9080"],
+        "#8E7C58",
         "#2A1C10",
-        scale=1.6,
+        scale=2.4,
         depth=0.05,
         wear="#6E4020",
     )
@@ -51,12 +51,12 @@ def figure():
     body = k.empty("zamiatacz_korpus", root, (0.3, 0, 1.25), (0, 0, -24))
     k.add(
         "zamiatacz_skrzynia",
-        m.block(2.05, 1.7, 2.9, (0, 0, 0), 1.0, 0.07, 0.08),
+        m.block(2.35, 1.7, 2.9, (0, 0, 0), 1.0, 0.07, 0.08),
         rust,
         body,
     )
     sheet = d.outline(
-        [(-0.95, 0.12), (0.95, 0.12), (0.95, 2.8), (-0.95, 2.8)], 160, soft=False
+        [(-1.1, 0.12), (1.1, 0.12), (1.1, 2.8), (-1.1, 2.8)], 160, soft=False
     )
     k.add("zamiatacz_blacha", d.board(sheet, -0.95, -0.8, 0.04), plate, body)
     k.add(
@@ -79,7 +79,7 @@ def figure():
         )
     ]
     k.add("zamiatacz_ornament", f.gather(lines), rust, body)
-    studs = [(x, -0.97, w) for x in (-0.88, 0.88) for w in np.linspace(0.3, 2.6, 7)]
+    studs = [(x, -0.97, w) for x in (-1.02, 1.02) for w in np.linspace(0.3, 2.6, 7)]
     k.add("zamiatacz_nity", m.bolts(studs, 0.05), copper, body)
     k.add(
         "zamiatacz_spod",
@@ -152,15 +152,25 @@ def figure():
         copper,
         head,
     )
-    for side, x, r in (("l", -0.6, 0.42), ("p", 0.62, 0.46)):
+    for side, x, r in (("l", -0.6, 0.44), ("p", 0.62, 0.44)):
         eye = k.empty(f"zamiatacz_oko_{side}", head, (x, -0.78, 0.8))
         tube = [
             m.moved(
-                m.ribbed([(0, 0.1, 0, r), (0, -0.4, 0, 0.95 * r)], 12, 0.05), (0, 0, 0)
+                m.ribbed([(0, 0.1, 0, r), (0, -0.32, 0, 0.95 * r)], 12, 0.05), (0, 0, 0)
             ),
             m.moved(gear(0.92 * r, 0.12, 18), (0, -0.62, 0)),
         ]
         k.add(f"zamiatacz_tubus_{side}", f.gather(tube), dark, eye)
+        rims = [
+            m.moved(
+                f.tube(
+                    f.ring(q * r, q * r, 0.03, n=33), 60, 8, closed=True, hint=(0, 1, 0)
+                ),
+                (0, -0.7, 0),
+            )
+            for q in (0.66, 0.84)
+        ]
+        k.add(f"zamiatacz_obrecz_{side}", f.gather(rims), copper, eye)
         k.add(
             f"zamiatacz_soczewka_{side}",
             f.ball((0.55 * r, 0.3 * r, 0.55 * r), (0, -0.7, 0)),
@@ -169,7 +179,7 @@ def figure():
         )
 
     for side, way in (("l", -1), ("p", 1)):
-        leg = k.empty(f"zamiatacz_noga_{side}", body, (1.55 * way, 0, 2.55))
+        leg = k.empty(f"zamiatacz_noga_{side}", body, (1.7 * way, 0, 2.55))
         for i, y in enumerate((-0.42, 0.35)):
             pot = [
                 (-0.35, 0.02),
@@ -209,14 +219,21 @@ def figure():
             rust,
             leg,
         )
-        foot = [m.block(1.0, 1.1, 0.4, (0, 0, -3.55), 0.7, 0.06, 0.1)]
+        foot = [
+            m.block(*q, 0.94, 0.05, 0.08)
+            for q in (
+                (1.3, 1.4, 0.24, (0, 0, -3.72)),
+                (1.1, 1.2, 0.24, (0, 0, -3.5)),
+                (0.85, 0.95, 0.3, (0, 0, -3.28)),
+            )
+        ]
         rng = np.random.default_rng(way + 5)
         n = 260
         roots = np.stack(
             [
                 rng.uniform(-0.6, 0.6, n),
                 rng.uniform(-0.65, 0.6, n),
-                rng.uniform(-3.45, -3.2, n),
+                rng.uniform(-3.62, -3.5, n),
             ],
             -1,
         )
@@ -225,7 +242,7 @@ def figure():
             np.stack(
                 [1.2 * roots[:, 0], 1.2 * roots[:, 1] - 0.2, -np.full(n, 0.7)], -1
             ),
-            0.45,
+            0.27,
             0.045,
             (0, 0, -0.2),
             0.0,

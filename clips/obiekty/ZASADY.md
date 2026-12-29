@@ -146,7 +146,7 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | postacie | `nosiciel` | itoito e0c4a894_3 | `nosiciel_jezdziec`, `nosiciel_reka_l`, `nosiciel_reka_p`, `nosiciel_noga_0`, `nosiciel_noga_1`, `nosiciel_noga_2`, `nosiciel_kolano_2`, `nosiciel_kabel` | jeździec nie ma twarzy; recenzja: częściowo |
 | maszyny | `piechur` | itoito d2dabdf5_0 | `piechur_tulow`, `piechur_czapa`, `piechur_ramie_l`, `piechur_ramie_p`, `piechur_noga_l`, `piechur_golen_l`, `piechur_noga_p`, `piechur_golen_p`, `piechur_plecy` | rury i węże na `piechur_plecy`; recenzja: tak |
 | maszyny | `kociol` | itoito 3df9b1aa_6 | `kociol_korpus`, `kociol_kolo_0`, `kociol_kolo_1`, `kociol_kolo_2`, `kociol_kolo_3`, `kociol_korba`, `kociol_pokretlo`, `kociol_komin` | koła obracają się wokół osi x; recenzja: tak |
-| maszyny | `zamiatacz` | itoito 76b74ed7_6 | `zamiatacz_glowa`, `zamiatacz_oko_l`, `zamiatacz_oko_p`, `zamiatacz_miotla`, `zamiatacz_noga_l`, `zamiatacz_noga_p`, `zamiatacz_kabel` | miotła kołysze się od barku |
+| maszyny | `zamiatacz` | itoito 76b74ed7_6 | `zamiatacz_glowa`, `zamiatacz_oko_l`, `zamiatacz_oko_p`, `zamiatacz_miotla`, `zamiatacz_noga_l`, `zamiatacz_noga_p`, `zamiatacz_kabel` | miotła kołysze się od barku; recenzja: tak |
 | postacie | `ryjec` | itoito 5ab4e544_6 | `ryjec_tulow`, `ryjec_leb`, `ryjec_wiertlo`, `ryjec_iskra` | `ryjec_wiertlo` obraca się wokół osi x; płomień świeci |
 | instrumenty | `basetla` | itoito 3600effe_1 | `basetla_korpus`, `basetla_struny`, `basetla_totem`, `basetla_stela` | — |
 | budowle | `brama` | itoito 96dfab98_3 | `brama_piszczalki`, `brama_oko`, `brama_beben`, `brama_galka_0`, `brama_galka_1` | 11 m; przejazd u dołu |
