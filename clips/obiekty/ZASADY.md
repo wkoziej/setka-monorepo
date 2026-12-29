@@ -132,17 +132,17 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 |---|---|---|---|---|
 | przyroda | `muszla` | własny | `muszla_rog_l`, `muszla_rog_r` | przykład kontraktu |
 | swiaty | `swiat_rownina` | własny | brak | przykład świata |
-| lampy | `banka` | light buble_1 | `banka_wahadlo`, `banka_krazek` | `figure(look=...)`: `bursztyn`, `zielen`, `roza`; `build()` do użycia w świecie; recenzja: tak (uwagi czekają) |
+| lampy | `banka` | light buble_1 | `banka_wahadlo`, `banka_krazek` | `figure(look=...)`: `bursztyn`, `zielen`, `roza`; `build()` do użycia w świecie; recenzja: tak |
 | przyroda | `sadzonka` | light buble_2 | `sadzonka_lisc_0`–`5`, `sadzonka_dysk`, `sadzonka_szyba` | liście mają `s` od 0 do 1; recenzja: tak (uwagi czekają) |
-| lampy | `zyrandol` | light buble_7 | `zyrandol_tarcza_0`–`6` | tarcza kołysze się od góry taśmy; recenzja: tak (uwagi czekają) |
+| lampy | `zyrandol` | light buble_7 | `zyrandol_tarcza_0`–`6` | tarcza kołysze się od góry taśmy; recenzja: tak |
 | glowy | `glowica` | stone Beksiński_2 | `glowica_wahadlo` | blask lampki jest zapisany na kamieniu; recenzja: tak (uwagi czekają) |
 | glowy | `profil` | stone Beksiński_5 | `profil_plomien` | ogólny profil, nie portret; blask zapisany na kamieniu; recenzja: częściowo |
 | przyroda | `petla` | stone Dali_1 | `petla_luk`, `petla_kamyk`, `petla_zab`, `petla_stozek`, `petla_slonce_gora`, `petla_slonce_dol` | blask zapisany na kamieniu; recenzja: tak (uwagi czekają) |
 | przyroda | `kamienie` | stone hiperrealistic_0 | `kamienie_0`–`62` | 0–2 stoją, reszta wisi w powietrzu; recenzja: częściowo |
-| lampy | `zarnik` | stone hiperrealistic_9 | `zarnik_kula_0`–`2` | 0 stoi na słupie; recenzja: tak (uwagi czekają) |
+| lampy | `zarnik` | stone hiperrealistic_9 | `zarnik_kula_0`–`2` | 0 stoi na słupie; recenzja: tak |
 | instrumenty | `lutnie` | itoito 57247846_6 | `lutnie_0`–`2` | wiszą i kołyszą się od końca gryfu; recenzja: częściowo |
 | instrumenty | `gitary` | itoito 3510b88e_3 | `gitary_0`–`10` | 0–5 gitary, 6–10 skrzynki; punkt 0 na stopie; recenzja: częściowo |
-| swiaty | `swiat_gaj` | light buble_1 | `swiat_gaj_lampa_0_wahadlo`–`5`, `swiat_gaj_ognik` | łuk z konarów z lampami, trawa, las; recenzja: tak (uwagi czekają) |
+| swiaty | `swiat_gaj` | light buble_1 | `swiat_gaj_lampa_0_wahadlo`–`5`, `swiat_gaj_ognik` | łuk z konarów z lampami, trawa, las; recenzja: tak |
 | swiaty | `swiat_namiot` | light buble_2 | `swiat_namiot_luka` | wnętrze z tkaniny; `luka` świeci w szwie; recenzja: częściowo |
 | swiaty | `swiat_sciana` | stone hiperrealistic_0 i _9 | brak | ściana z kamieniami, 30 m od środka; recenzja: częściowo |
 | maszyny | `kolos` | itoito a1ce3d53_1 | `kolos_tulow`, `kolos_ramie_l`, `kolos_przedramie_l`, `kolos_dlon_l`, `kolos_ramie_p`, `kolos_przedramie_p`, `kolos_dlon_p`, `kolos_noga`, `kolos_golen`, `kolos_piesc`, `kolos_noga_tyl` | recenzja: tak |
