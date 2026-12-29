@@ -135,7 +135,7 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | glowy | `glowica` | stone Beksiński_2 | `glowica_wahadlo` | blask lampki jest zapisany na kamieniu; recenzja: tak (uwagi czekają) |
 | glowy | `profil` | stone Beksiński_5 | `profil_plomien` | ogólny profil, nie portret; blask zapisany na kamieniu; recenzja: częściowo |
 | przyroda | `petla` | stone Dali_1 | `petla_luk`, `petla_kamyk`, `petla_zab`, `petla_stozek`, `petla_slonce_gora`, `petla_slonce_dol` | blask zapisany na kamieniu; recenzja: tak (uwagi czekają) |
-| przyroda | `kamienie` | stone hiperrealistic_0 | `kamienie_0`–`62` | 0–2 stoją, reszta wisi w powietrzu; recenzja: częściowo (uwagi czekają) |
+| przyroda | `kamienie` | stone hiperrealistic_0 | `kamienie_0`–`62` | 0–2 stoją, reszta wisi w powietrzu; recenzja: częściowo |
 | lampy | `zarnik` | stone hiperrealistic_9 | `zarnik_kula_0`–`2` | 0 stoi na słupie; recenzja: tak (uwagi czekają) |
 | instrumenty | `lutnie` | itoito 57247846_6 | `lutnie_0`–`2` | wiszą i kołyszą się od końca gryfu; recenzja: częściowo |
 | instrumenty | `gitary` | itoito 3510b88e_3 | `gitary_0`–`10` | 0–5 gitary, 6–10 skrzynki; punkt 0 na stopie; recenzja: częściowo |

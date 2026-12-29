@@ -8,7 +8,7 @@ import kamien
 import kit as k
 
 PATTERN = "organic made from stone ... hiperrealistic_0.jpg: kilkadziesiąt okrągłych porowatych kamieni w pionowej płaszczyźnie, duże gładkie na dole"
-SIZE = (7.81, 3.65, 8.17)  # metres: x, y, z
+SIZE = (7.79, 3.53, 8.16)  # metres: x, y, z
 # pixels of the picture: x, y, half width, half height, and depth in metres
 STONES = (
     (668, 1285, 158, 165, -1.6), (190, 1140, 125, 145, -1.0), (460, 1100, 135, 220, 0.1), (662, 1020, 95, 95, -0.5),
@@ -32,28 +32,36 @@ PARTS = tuple(f"kamienie_{i}" for i in range(len(STONES)))
 
 
 def stone(size, seed):
-    """Round stone with soft lumps and one or two flat sides."""
+    """Uneven stone: a pear or a wedge with soft lumps and flat sides. It fills 0.95 of `size` on each axis."""
     rng = np.random.default_rng(seed)
     form = f.ball(
         1.0, steps=64 if max(size) > 0.4 else 40, sides=64 if max(size) > 0.4 else 40
     )
     v = f.unit(form.verts)
-    out = 1 + kamien.rough(1.6, 0.05, seed)(v) + kamien.rough(6, 0.012, seed + 90)(v)
-    for way in f.unit(rng.normal(0, 1, (2, 3))):
+    out = 1 + kamien.rough(1.6, 0.1, seed)(v) + kamien.rough(6, 0.014, seed + 90)(v)
+    for way in f.unit(rng.normal(0, 1, (4, 3))):
         flat = v @ way
-        limit = rng.uniform(0.78, 0.95)
+        limit = rng.uniform(0.7, 0.92)
         out = np.minimum(out, limit / np.maximum(flat, 0.2) * 0.7 + out * 0.3)
-    form.verts = v * out[:, None] * size
+    v = v * out[:, None]
+    way = f.unit(rng.normal(0, 1, 3))
+    v *= 1 + rng.uniform(0.05, 0.28) * (v @ way)[:, None]  # one end is thicker
+    low, high = v.min(0), v.max(0)
+    form.verts = 0.95 * size * (2 * v - low - high) / (high - low)
     form.c[:] = 0  # no light of a near lamp
     return form
 
 
 def figure():
     root = k.empty("kamienie")
-    tones = ["#7A6C58", "#B0A28A", "#DDD2BC"]
-    porous = [kamien.pumice(f"kamienie_porowaty_{i}", tones, pores=q, amount=w, bump=0.09) for i, (q, w) in enumerate(((7, 0.62), (10, 0.55), (13, 0.45)))]  # fmt: skip
+    tones = ["#978B78", "#C6BAA4", "#EDE3CF"]
+    porous = [kamien.pumice(f"kamienie_porowaty_{i}", tones, pores=q, amount=w, dark="#4A4034", bump=0.09) for i, (q, w) in enumerate(((10, 0.5), (13, 0.46), (16, 0.42)))]  # fmt: skip
     smooth = kamien.pumice(
-        "kamienie_gladki", ["#6E604C", "#A0917A", "#C8BAA0"], pores=9, amount=0.16
+        "kamienie_gladki",
+        ["#8E8270", "#BDB19B", "#E2D8C4"],
+        pores=12,
+        amount=0.14,
+        dark="#5A4F42",
     )
     for i, (x, y, a, b, deep) in enumerate(STONES):
         wide, high = a / SCALE, b / SCALE
