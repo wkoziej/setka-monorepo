@@ -116,7 +116,7 @@ def paving(line, half, size, seed=0, flat=0.45, gap=0.9, steps=400, square=0.8):
             place = (
                 line[i] + right[i] * (x + wide / 2) + ahead * rng.normal(0, 0.12 * deep)
             )
-            place[2] += rng.uniform(-0.12, 0.12) * size
+            place[2] += rng.uniform(-0.26, 0.26) * flat * size
             v = (
                 v[:, :1] * right[i]
                 + v[:, 1:2] * ahead
