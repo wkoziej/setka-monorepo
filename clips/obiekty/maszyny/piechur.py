@@ -10,7 +10,7 @@ import kit as k
 import mechanika as m
 
 PATTERN = "itoito d2dabdf528672b52_0.jpg: zielony korpus z kratą, karbowana czapa, spiralna tarcza barku, zgięte żebrowane nogi, rury jak organy na plecach, frędzle"
-SIZE = (5.60, 3.18, 7.41)  # metres: x, y, z
+SIZE = (5.59, 3.91, 7.02)  # metres: x, y, z
 PARTS = (
     "piechur_tulow", "piechur_czapa", "piechur_ramie_l", "piechur_ramie_p", "piechur_noga_l", "piechur_golen_l",
     "piechur_noga_p", "piechur_golen_p", "piechur_plecy",
@@ -31,7 +31,7 @@ def figure():
     brass = k.paint(
         "piechur_miedz", ["#4A2A18", "#8E5A34", "#BC8C5C"], rough=0.45, metal=0.2
     )
-    body = k.empty("piechur_tulow", root, (-0.55, 0, 2.95), (10, 0, -32))
+    body = k.empty("piechur_tulow", root, (-0.55, 0.1, 2.95), (-13, 0, -32))
     k.add(
         "piechur_skrzynia",
         m.block(2.1, 1.7, 2.5, (0, 0, 0), 0.72, 0.1, 0.12, 0.35),
@@ -132,32 +132,47 @@ def figure():
         leg = k.empty(f"piechur_noga_{side}", root, hip)
         thigh = m.ribbed(
             [
-                (0, 0.1, 0.05, 0.5),
-                (spread * 0.6 - 0.1, -0.55, -0.1, 0.56),
-                (spread * 0.9 - 0.15, -1.0, -0.3, 0.5),
+                (0, 0.1, -0.05, 0.5),
+                (spread * 0.6 - 0.1, -0.75, -0.02, 0.58),
+                (spread * 0.9 - 0.15, -1.4, -0.3, 0.56),
             ],
             7,
             0.1,
             44,
         )
         k.add(f"piechur_udo_{side}", thigh, skin, leg)
-        knee = (spread * 0.9 - 0.15, -0.95, -0.35)
+        knee = (spread * 0.9 - 0.15, -1.38, -0.35)
         shin = k.empty(f"piechur_golen_{side}", leg, knee)
         path = [
-            (0, 0, 0.1, 0.54),
-            (0.12, 0.1, -0.6, 0.52),
-            (0.4, 0.35, -1.4, 0.42),
-            (0.62, 0.45, -2.1, 0.34),
-            (0.66, 0.4, -2.4, 0.36),
+            (0, 0, 0.1, 0.64),
+            (0.12, 0.25, -0.6, 0.56),
+            (0.4, 0.65, -1.4, 0.43),
+            (0.62, 0.95, -2.1, 0.34),
+            (0.66, 0.95, -2.4, 0.36),
         ]
         k.add(f"piechur_golen_{side}_rura", m.ribbed(path, 6, 0.09, 44), skin, shin)
-        plates = [m.ribbed([(-0.42 + 0.17 * q, -0.32 + 0.06 * q, 0.25 - 0.36 * q, 0.06), (0.05 + 0.17 * q, -0.56 + 0.14 * q, 0.18 - 0.36 * q, 0.08), (0.5 + 0.14 * q, -0.22 + 0.1 * q, 0.22 - 0.36 * q, 0.06)], 5, 0.1, 12) for q in range(5)]  # fmt: skip
-        k.add(f"piechur_blachy_{side}", f.gather(plates), green, shin)
-        foot = [f.ball((0.42, 0.5, 0.2), (0.55, 0.2, -2.42))]
-        foot += [m.ribbed([(0.55 + q, 0.0, -2.38, 0.13), (0.42 + 1.4 * q, -0.45, -2.42, 0.12), (0.3 + 1.7 * q, -0.8, -2.5, 0.07)], 7, 0.12, 14) for q in (-0.26, -0.08, 0.1, 0.27)]  # fmt: skip
+        line = f.curve(path, 60)
+        plates = []
+        for x, y, w, r in line[
+            2:46:4
+        ]:  # bands round the front of the knee and the shin
+            a = np.linspace(-1.9, 1.9, 13)
+            arc = np.stack(
+                [
+                    x + 1.04 * r * np.sin(a),
+                    y - 1.04 * r * np.cos(a),
+                    w + 0.12 * np.cos(a) - 0.05,
+                    0.03 + 0.07 * np.cos(a / 1.25),
+                ],
+                -1,
+            )
+            plates.append(f.tube(arc, 40, 10))  # fmt: skip
+        k.add(f"piechur_blachy_{side}", f.gather(plates), dark, shin)
+        foot = [f.ball((0.42, 0.5, 0.2), (0.55, 0.7, -2.42))]
+        foot += [m.ribbed([(0.55 + q, 0.5, -2.38, 0.13), (0.42 + 1.4 * q, 0.05, -2.42, 0.12), (0.3 + 1.7 * q, -0.3, -2.5, 0.07)], 7, 0.12, 14) for q in (-0.26, -0.08, 0.1, 0.27)]  # fmt: skip
         k.add(f"piechur_stopa_{side}", f.gather(foot), skin, shin)
 
-    back = k.empty("piechur_plecy", body, (0.55, 0.9, 0.0), (-10, 0, 32))
+    back = k.empty("piechur_plecy", body, (0.55, 0.9, 0.1), (13, 0, 32))
     k.add(
         "piechur_silnik",
         m.block(1.5, 1.2, 2.3, (0.35, 0.2, 0.05), 0.85, 0.12, 0.2),
@@ -214,7 +229,9 @@ def figure():
     n = 240
     x = rng.uniform(-2.2, 1.5, n)
     roots = np.stack([x, rng.uniform(-0.5, 0.2, n), np.full(n, 0.03)], -1)
-    ways = np.stack([rng.normal(-0.3, 0.25, n), -np.ones(n), np.zeros(n)], -1)
+    ways = np.stack(
+        [-0.35 + 0.12 * x + rng.normal(0, 0.05, n), -np.ones(n), np.zeros(n)], -1
+    )
     k.add(
         "piechur_fredzle",
         czesci.hairs(
