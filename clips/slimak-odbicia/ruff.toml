@@ -1,0 +1,7 @@
+# ABOUTME: Ruff settings of these clips: the same as in the repository, without import sorting.
+# ABOUTME: rzezba.py must stay the first import, because it adds the folder of the wasteland clip to the path.
+extend = "../../pyproject.toml"
+
+[lint]
+# E731: motions are short lambdas of the frame. E402: the tools are imported after the path is set.
+extend-ignore = ["E402", "E731", "I001"]
