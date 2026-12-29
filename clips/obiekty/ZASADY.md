@@ -79,14 +79,15 @@ Plik zawiera:
 - Z jednego obrazu zrób zwykle jeden główny obiekt i, jeżeli warto, jeden świat.
 
 ## Niezależna recenzja
-Autor nie ocenia sam siebie. Każdy obiekt i świat z obrazu ocenia Codex, zanim trafi do commita. Jedna recenzja obejmuje jeden obiekt. Gdy recenzja trwa, buduj następny obiekt.
-- Codex dostaje obraz wzorcowy, arkusz podglądu i plik modelu. Nie podawaj mu swojej oceny.
-- Polecenie: `codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check --ephemeral --color never -C <clips/obiekty> -o <plik wyniku> -i <obraz>,<arkusz> - < <pytanie>`. Uruchom je w tle, z limitem 25 minut.
+Autor nie ocenia sam siebie. Każdy obiekt i świat z obrazu ocenia Claude Opus 5.6 w nowej, osobnej sesji, zanim trafi do commita. Jedna recenzja obejmuje jeden obiekt. Gdy recenzja trwa, buduj następny obiekt.
+- Recenzent dostaje w pytaniu ścieżki trzech plików: obraz wzorcowy, arkusz podglądu i plik modelu. Pytanie każe mu obejrzeć oba obrazy narzędziem Read. Nie podawaj mu swojej oceny.
+- Każda recenzja i każda druga runda to nowa sesja. Nie używaj podagenta, `--continue` ani `--resume`: recenzent nie może znać Twojej rozmowy.
+- Polecenie, uruchamiane w `clips/obiekty`: `claude -p --model claude-opus-5-6 --tools "Read,Grep,Glob" --strict-mcp-config --no-session-persistence --add-dir <katalog obrazu> < <pytanie> > <plik wyniku>`. Recenzent tylko czyta pliki. Uruchom je w tle, z limitem 25 minut. Sprawdź kod wyjścia i to, czy wynik nie jest pusty.
 - Pytanie: (1) czy widz rozpozna wzór: tak, częściowo, nie; (2) które z 3–5 cech wzoru są widoczne, a których brakuje; (3) najwyżej trzy poprawki, od najważniejszej; (4) błędy geometrii: dziury, przenikanie, wiszące części.
 - Popraw potwierdzone uwagi i zrób nowy arkusz. Gdy ocena to „nie”, powtórz recenzję. Najwyżej dwie rundy, potem zapytaj użytkownika.
 - Gdy nie zgadzasz się z uwagą, zapisz powód w meldunku.
 - Wynik wpisz do tabeli gotowych obiektów w kolumnie „Uwagi”: `recenzja: tak` albo `recenzja: częściowo`.
-- Do Codexa wysyłaj tylko obrazy i modele klipów. Nie wysyłaj danych osobowych ani firmowych.
+- Recenzentowi przekazuj tylko obrazy i modele klipów. Nie przekazuj danych osobowych ani firmowych.
 
 ## Meldunki do sesji „filmy”
 Po każdym gotowym obiekcie wyślij `SendMessage` do `filmy`: nazwa, katalog, co to jest, wymiary, ruchome części, nazwy świecących materiałów, ścieżka arkusza, stan testu, wynik recenzji i liczba gotowych obiektów.
