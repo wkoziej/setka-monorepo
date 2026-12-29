@@ -51,6 +51,15 @@ def circle(spot=SPOT):
     k.add("circle", f.tube(ring), ivory)
 
 
+def call(last, power=lambda i: 1.0):
+    """A light falls on the empty circle on each fourth beat: here someone is missing."""
+    light = k.lamp("call", (*SPOT, 24), (*SPOT, 0), 1, "#FFF0C0", 3)
+    light.data.spread = 0.55
+    k.move(
+        light.data, "energy", lambda i: 1 + 26000 * hit(i, 3, 9) * power(i), None, last
+    )
+
+
 def band(last, power=lambda i: 1.0, shift=lambda i: 0.0, y=ROW, spread=1.0):
     """The three groups. power(frame): how deep they move, shift(frame): the whole row to the side."""
     a = z.put(lutnie, (ONE * spread, y, 0.6), 1.35)
@@ -82,14 +91,14 @@ def band(last, power=lambda i: 1.0, shift=lambda i: 0.0, y=ROW, spread=1.0):
     return a, b, c
 
 
-def chief(last, lean, x=CHIEF, y=ROW + 1, nod=None):
-    """The conductor. lean(frame): degrees to the empty place."""
+def chief(last, lean, x=CHIEF, y=ROW + 1, nod=None, arm=lambda i: 0.0):
+    """The conductor. lean(frame): degrees to the empty place. arm(frame): degrees of the hand that shows it."""
     root = z.put(nosiciel, (x, y, 0), 1.25, 12)
     root.rotation_mode = "ZYX"
     k.act(root, last, rot=lambda i: (nod(i) if nod else 0, -lean(i), 12))
     z.move_part("nosiciel_jezdziec", last, rot=lambda i: (0, 0, -2.5 * lean(i)))
-    for hand in "lp":
-        z.move_part(f"nosiciel_reka_{hand}", last, rot=lambda i: (0, -4 * lean(i), 0))
+    z.move_part("nosiciel_reka_l", last, rot=lambda i: (0, arm(i), 0))
+    z.move_part("nosiciel_reka_p", last, rot=lambda i: (0, -2 * lean(i), 0))
     return root
 
 
@@ -138,9 +147,9 @@ def koncert(last):
     band(last)
     chief(last, lambda i: 13 * hit(i, 3))
     hero(
-        last, lambda i: z.beats(i, (7, -47.0), (14, -14.0), (20, -14.0)), lambda i: -8.0
+        last, lambda i: z.beats(i, (7, -47.0), (17, -14.0), (20, -14.0)), lambda i: -8.0
     )
-    k.act(k.obj("gaze"), last, rot=lambda i: (0, 0, 55 * z.go(i, 13, 14.5)))
+    k.act(k.obj("gaze"), last, rot=lambda i: (0, 0, 55 * z.go(i, 16.5, 18.5)))
     t = lambda i: r.ease(i, 12, beat(13))
     z.camera(
         last,
@@ -154,34 +163,32 @@ def koncert(last):
 def raz_dwa_trzy(last):
     tent()
     circle()
-    band(last, lambda i: 0.8 + 0.4 * z.go(i, 4, 16))
-    chief(last, lambda i: 15 * hit(i, 3))
-    shift = lambda i: z.beats(i, (6, 0.0), (11, 1.0), (24, 1.0))
-    z.camera(
-        last,
-        lambda i: (1.5 + 4 * shift(i), -40 + 5 * shift(i), 8),
-        lambda i: (1.5 + 4 * shift(i), 6, 5.8),
-        32,
-    )
+    call(last)
+    band(last, lambda i: 0.9 + 0.4 * z.go(i, 4, 16))
+    chief(last, lambda i: 4 * hit(i, 3), arm=lambda i: 80 * hit(i, 3, 22))
+    z.camera(last, lambda i: (1.5, -43, 8), lambda i: (1.5, 6, 5.8), 32)
     return z.LOOK
 
 
 def miejsce(last):
     tent()
     circle()
+    call(last, lambda i: 1 - z.go(i, 14, 16))
     band(last, lambda i: 0.8 * (1 - z.go(i, 3, 5)))
     chief(
-        last, lambda i: 14 * z.bump(i, 3, 4, 6, 7) + 16 * z.bump(i, 7.5, 8.5, 17, 18.5)
+        last,
+        lambda i: 5 * z.bump(i, 5, 6, 16, 18),
+        arm=lambda i: 85 * z.bump(i, 5, 7, 9.7, 11.5),
     )
     x = lambda i: z.beats(
-        i, (1, -28.0), (6, -9.0), (9, -9.0), (16, SPOT[0]), (20, SPOT[0])
+        i, (1, -28.0), (5, -9.0), (10, -9.0), (16, SPOT[0]), (20, SPOT[0])
     )
     y = lambda i: -9 + (SPOT[1] + 9) * r.ease(x(i), -5, SPOT[0] - 1)
     slope = lambda i: (
-        np.degrees(np.arctan2(SPOT[1] + 9, 15)) * z.bump(i, 10, 12, 13.5, 16)
+        np.degrees(np.arctan2(SPOT[1] + 9, 15)) * z.bump(i, 10.5, 12, 13.5, 16)
     )
     hero(last, x, y, heading=slope)
-    k.act(k.obj("gaze"), last, rot=lambda i: (0, 0, 45 * z.bump(i, 5.5, 6.5, 9, 11)))
+    k.act(k.obj("gaze"), last, rot=lambda i: (0, 0, 45 * z.bump(i, 5.5, 6.5, 10, 12)))
     t = lambda i: z.go(i, 5, 17)
     z.camera(
         last,
@@ -195,10 +202,10 @@ def miejsce(last):
 def clumsy(i, n, deep):
     """One bow of the heavy vehicle on the beat n: down, then it falls back and jumps."""
     down = r.ease(i, beat(n) - 4, beat(n) + 9) * (
-        1 - r.ease(i, beat(n) + 12, beat(n) + 17)
+        1 - r.ease(i, beat(n) + 12, beat(n) + 15)
     )
-    t = i - beat(n) - 17
-    back = -0.35 * np.exp(-t / 7) * abs(np.sin(t / 3.2)) if t > 0 else 0.0
+    t = i - beat(n) - 15
+    back = -0.5 * np.exp(-t / 7) * abs(np.sin(t / 3.2)) if t > 0 else 0.0
     return deep * (down + back)
 
 
@@ -207,12 +214,13 @@ def proba(last):
     circle()
     band(last)
     chief(last, lambda i: 0.0, nod=lambda i: 6 * hit(i, 3))
-    tries = [(3, 5), (7, 7), (11, 10), (15, 13), (19, 16), (23, 8)]
+    tries = [(3, 5), (7, 8), (11, 11), (15, 14), (19, 17), (22.5, 20)]
     hero(
         last,
         lambda i: SPOT[0] + 0.0,
         tilt=lambda i: sum(clumsy(i, n, q) for n, q in tries),
     )
+    k.act(k.obj("gaze"), last, rot=lambda i: (0, sum(1.1 * clumsy(i - 4, n, q) for n, q in tries[3:]), 0))  # fmt: skip
     t = lambda i: z.go(i, 2, 18)
     z.camera(
         last,
@@ -229,9 +237,11 @@ def za_ciezki(last):
     band(last, lambda i: 1 - z.go(i, 4, 5))
     # one bow too many: he tips over his nose, turns round and rolls out of the circle
     tilt = lambda i: clumsy(i, 3, 24)
-    turn = lambda i: z.beats(i, (4, 0.0), (8, -200.0), (9, -180.0), (20, -180.0))
-    x = lambda i: SPOT[0] + z.beats(i, (4, 0.0), (8, 1.5), (11, 1.5), (19, -11.0))
-    y = lambda i: SPOT[1] + z.beats(i, (4, 0.0), (8, -7.5), (20, -9.0))
+    turn = lambda i: z.beats(
+        i, (4, 0.0), (8, -200.0), (9, -180.0), (14.5, -180.0), (19.5, -360.0)
+    )
+    x = lambda i: SPOT[0] + z.beats(i, (4, 0.0), (8, 1.5), (11, 1.5), (19, -7.0))
+    y = lambda i: SPOT[1] + z.beats(i, (4, 0.0), (8, -7.5), (12, -7.5), (19, -3.0))
     hero(last, x, y, tilt, turn)
     k.act(k.obj("gaze"), last, rot=lambda i: (0, 26 * z.go(i, 9, 11), 0))
     chief(last, lambda i: 0.0, nod=lambda i: 15 * z.go(i, 9, 11))
@@ -257,17 +267,22 @@ def dash(i, first=0):
 def cztery(last):
     tent()
     circle()
-    band(last, lambda i: z.go(i, 7.4, 8))
-    chief(last, lambda i: 0.0, nod=lambda i: 15 * (1 - z.go(i, 4.4, 5)) - 7 * z.bump(i, 4.4, 5, 7, 8) + 8 * hit(i, 3) * z.go(i, 11, 11.4))  # fmt: skip
-    # he goes home through the circle, right on the fourth beat; then he does it once more
+    call(last, lambda i: 1 - z.go(i, 10, 11))
+    band(last)
+    chief(last, lambda i: 0.0, nod=lambda i: 15 * (1 - z.go(i, 1, 2.5)) + 8 * hit(i, 3) * z.go(i, 11, 11.4), arm=lambda i: 80 * hit(i, 3, 22) * (1 - z.go(i, 10, 11)))  # fmt: skip
+    # he hears two bars without a fourth beat, then he goes through the circle right on it
     size = lambda i: 7.0 + 1.5 * z.go(i, 12, 28)
-    x = lambda i: SPOT[0] + size(i) * dash(i)
+    x = lambda i: SPOT[0] + size(i) * (dash(i) if i > 2 * BAR else -1.0)
     y = lambda i: SPOT[1] - 3.0
     hero(last, x, y, heading=lambda i: 0.0)
     k.act(
         k.obj("gaze"),
         last,
-        rot=lambda i: (0, 26 * (1 - z.go(i, 5, 6)), 50 * z.bump(i, 5, 6, 7.4, 8.4)),
+        rot=lambda i: (
+            0,
+            26 * (1 - z.go(i, 2.6, 3.4)) + 14 * z.bump(i, 8.5, 9.2, 9.6, 10.3),
+            50 * z.bump(i, 3, 3.8, 6.4, 7.4),
+        ),
     )
     t = lambda i: z.go(i, 6, 14)
     z.camera(last, lambda i: (9 - 6 * t(i), -30 - 9 * t(i), 7 + t(i)), lambda i: (9 - 6 * t(i), 5, 5.2 + 0.4 * t(i)), 32)  # fmt: skip
@@ -276,15 +291,19 @@ def cztery(last):
 
 def orkiestra(last):
     dusk()
-    shift = lambda i: 5.5 * dash(i)
+    # he plays alone, then the others do the same, more and more
+    size = lambda i: z.beats(
+        i, (4, 0.0), (5.5, 2.5), (8, 2.5), (9.5, 5.0), (16, 5.0), (17.5, 6.5)
+    )
+    shift = lambda i: size(i) * dash(i)
     band(last, shift=shift, spread=0.95)
     root = chief(last, lambda i: 8 * hit(i, 1), x=13)
     k.act(root, last, loc=lambda i: (13 + shift(i), ROW + 1, 0))
     hero(last, lambda i: -2 + 11 * dash(i), lambda i: -5.0, heading=lambda i: 0.0)
-    a = lambda i: np.radians(12 + 38 * z.bump(i, 12, 18, 25, 31))
+    a = lambda i: np.radians(12 + 30 * z.bump(i, 12, 18, 25, 31))
     z.camera(
         last,
-        lambda i: (-3, 2 - 37 * np.cos(a(i)), 2 + 37 * np.sin(a(i))),
+        lambda i: (-3, 2 - 42 * np.cos(a(i)), 2 + 42 * np.sin(a(i))),
         lambda i: (-3, 3, 4.6),
         30,
     )
@@ -299,9 +318,15 @@ def od_nowa(last):
     # the conductor plays the fourth beat now; the hero conducts
     root = chief(last, lambda i: 0.0, x=SPOT[0])
     k.act(root, last, loc=lambda i: (SPOT[0] + 3.5 * dash(i), SPOT[1], 0))
-    turn = lambda i: 90 + 26 * side(i, 0) * hit(i, 0, 20)
-    hero(last, lambda i: 4.0, lambda i: -8.0, heading=turn)
-    t = lambda i: r.ease(i, beat(8), last)
+    turn = lambda i: 90 + 42 * side(i + 6, 0) * hit(i + 6, 0, 20)
+    hero(
+        last,
+        lambda i: -3.0,
+        lambda i: -8.0,
+        tilt=lambda i: 11 * hit(i + 6, 0, 16),
+        heading=turn,
+    )
+    t = lambda i: r.ease(i, beat(11), last)
     z.camera(
         last,
         lambda i: mix((-3, -47, 9), CLOSE[0], t(i)),
