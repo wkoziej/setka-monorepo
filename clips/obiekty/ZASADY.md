@@ -150,7 +150,7 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | postacie | `ryjec` | itoito 5ab4e544_6 | `ryjec_tulow`, `ryjec_leb`, `ryjec_wiertlo`, `ryjec_iskra` | `ryjec_wiertlo` obraca się wokół osi x; płomień świeci; recenzja: częściowo |
 | instrumenty | `basetla` | itoito 3600effe_1 | `basetla_korpus`, `basetla_struny`, `basetla_totem`, `basetla_stela` | — |
 | budowle | `brama` | itoito 96dfab98_3 | `brama_piszczalki`, `brama_oko`, `brama_beben`, `brama_galka_0`, `brama_galka_1` | 11 m; przejazd u dołu |
-| budowle | `misa` | itoito 5489c1f8_3 | `misa_maszty`, `misa_iglice`, `misa_krople` | 16 m |
+| budowle | `misa` | itoito 5489c1f8_3 | `misa_maszty`, `misa_iglice`, `misa_krople` | 16 m; recenzja: tak |
 | budowle | `plyta` | itoito 5489c1f8_4 | `plyta_iglice`, `plyta_krople`, `plyta_korzenie` | 15 m |
 | budowle | `twierdza` | itoito ee66375f_1 i _6 | `twierdza_zar`, `twierdza_ekran`, `twierdza_sople`, `twierdza_antena` | wisi w powietrzu; `twierdza_zar` i `twierdza_ekran` świecą |
 | budowle | `kolyska` | itoito 6878043e_4 | `kolyska_siec`, `kolyska_krople` | `kolyska_siec` kołysze się od belki |

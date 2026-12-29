@@ -10,13 +10,13 @@ import kit as k
 import mechanika as m
 
 PATTERN = "itoito 5489c1f89fdddbb9_3.jpg: dwa okrągłe pokłady, stożek w dół, pionowa ostroga z przodu, iglice na brzegu, zacieki, korzenie u podstawy"
-SIZE = (12.32, 13.96, 16.21)  # metres: x, y, z
+SIZE = (12.52, 13.96, 16.21)  # metres: x, y, z
 PARTS = ("misa_maszty", "misa_iglice", "misa_krople")
 
 
 def figure():
     root = k.empty("misa")
-    red = d.carved("misa_rdza", ["#2A120A", "#5E2814", "#8E4420"], "#C07038", "#0E0A08", scale=1.1, depth=0.09, wear="#24302C", rough=0.85)  # fmt: skip
+    red = d.carved("misa_rdza", ["#2A120A", "#5E2814", "#8E4420"], "#8E5028", "#0E0A08", scale=2.2, depth=0.06, wear="#24302C", rough=0.85)  # fmt: skip
     deck = k.paint(
         "misa_poklad",
         ["#4A1E10", "#8A3E20", "#BC6A3C"],
@@ -39,6 +39,13 @@ def figure():
         wrinkles=0.8,
         rough=0.7,
     )
+    spine = k.paint(
+        "misa_kregoslup",
+        ["#3A1A0E", "#7E3E1E", "#B87444"],
+        scale=2,
+        wrinkles=0.8,
+        rough=0.7,
+    )
     rng = np.random.default_rng(9)
     plates = rng.uniform(-1, 1, (40, 60))
 
@@ -46,7 +53,7 @@ def figure():
         """Hanging plates of different length."""
         i = np.clip((s * 1.9).astype(int), 0, 39)
         j = (t / f.TAU * 60).astype(int) % 60
-        return 0.022 * plates[i, j] * (s > 3)
+        return 0.055 * plates[i, j] * (s > 3)
 
     side = [(3.0, 1.15), (3.8, 1.35), (5.0, 2.2), (6.4, 3.4), (8.0, 4.9), (8.5, 5.45), (8.55, 5.7), (8.7, 5.75), (8.76, 5.5), (8.8, 5.0), (9.3, 5.1), (11.2, 5.75), (11.4, 5.9), (11.5, 5.85), (11.55, 5.6), (11.6, 0.02)]  # fmt: skip
     k.add("misa_kadlub", f.upright(f.lathe(side, 260, 240, relief=relief)), red, root)
@@ -85,16 +92,21 @@ def figure():
         "misa_pien", f.upright(f.lathe(trunk, 110, 160, relief=root_relief)), dark, root
     )
     spur = [
-        (0, -5.75, 9.7, 0.16),
-        (0, -5.75, 9.2, 0.26),
-        (0, -5.5, 8.0, 0.24),
-        (0, -3.6, 5.6, 0.2),
-        (0, -1.7, 3.2, 0.2),
-        (0, -1.6, 1.4, 0.16),
-        (0, -3.2, 0.2, 0.1),
+        (0, -5.75, 9.7, 0.1),
+        (0, -5.78, 9.1, 0.19),
+        (0, -5.55, 8.4, 0.19),
+        (0, -4.95, 7.9, 0.18),
+        (0, -3.48, 6.4, 0.17),
+        (0, -2.28, 5.0, 0.17),
+        (0, -1.42, 3.8, 0.17),
+        (0, -1.22, 3.0, 0.17),
+        (0, -1.28, 2.1, 0.16),
+        (0, -1.75, 1.1, 0.14),
+        (0, -2.6, 0.45, 0.12),
+        (0, -4.0, 0.12, 0.07),
     ]
     k.add(
-        "misa_ostroga", f.tube(spur, 160, 20, relief=f.folds(2.5, 0.14, 2)), gold, root
+        "misa_ostroga", f.tube(spur, 160, 20, relief=f.folds(2.5, 0.14, 2)), spine, root
     )
     veins = []
     for a in rng.uniform(0, f.TAU, 46):
@@ -148,13 +160,13 @@ def figure():
     places = []
     for a in np.concatenate(
         [
-            rng.uniform(-0.15, np.pi + 0.15, 74),
+            rng.uniform(-0.15, np.pi + 0.15, 52),
             [np.pi * q for q in (0.98, 0.9, 0.82, 0.03, 0.1, 0.2)],
         ]
     ):
         q = rng.uniform(5.0, 5.7)
-        high = 0.5 + 2.7 * rng.random() ** 3
-        places.append((q * np.cos(a), q * np.sin(a), 11.55, high, 0.09 + 0.09 * high))
+        high = 0.5 + 3.4 * rng.random() ** 2.6
+        places.append((q * np.cos(a), q * np.sin(a), 11.55, high, 0.05 + 0.05 * high))
     k.add("misa_iglice", m.spires(places, 40), gold, root)
     a = rng.uniform(0, f.TAU, 620)
     low = rng.random(620) < 0.6
