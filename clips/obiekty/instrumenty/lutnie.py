@@ -8,22 +8,22 @@ import forma as f
 import kit as k
 
 PATTERN = "itoito 57247846b34126d5_6.jpg: trzy wiszące gitary z ząbkowanym brzegiem, wycięcie w boku, srebrne zawijasy pod mostkiem"
-SIZE = (7.24, 2.64, 7.30)  # metres: x, y, z
+SIZE = (7.08, 2.96, 7.85)  # metres: x, y, z
 PARTS = ("lutnie_0", "lutnie_1", "lutnie_2")
 BODY = (  # half pear with a horn and a bite in the right side, in metres
-    (0.15, 3.35), (0.55, 2.95), (1.0, 2.55), (1.25, 2.1), (1.2, 1.85), (0.78, 1.8), (0.62, 1.45), (0.8, 1.05),
-    (1.1, 0.7), (1.15, 0.25), (0.85, -0.2), (0.3, -0.42), (-0.35, -0.25), (-0.85, 0.15), (-1.0, 0.7), (-0.8, 1.25),
+    (0.15, 3.35), (0.5, 2.98), (0.88, 2.6), (1.2, 2.15), (1.2, 1.85), (0.78, 1.8), (0.62, 1.45), (0.8, 1.05),
+    (1.12, 0.62), (1.22, 0.05), (0.98, -0.5), (0.35, -0.78), (-0.38, -0.62), (-0.9, -0.1), (-1.04, 0.6), (-0.8, 1.25),
     (-0.68, 1.7), (-0.85, 2.15), (-1.02, 2.5), (-0.75, 2.8), (-0.35, 3.05), (-0.15, 3.4),
 )  # fmt: skip
 PLACES = (
-    (-3.0, 1.1, 1.35, 0.8, 2.3, True),
-    (-0.95, -0.4, 0.65, 1.05, 3.0, False),
-    (2.05, -0.1, 0.5, 1.0, 3.4, False),
+    (-3.0, 1.1, 1.95, 0.8, 2.3, True),
+    (-0.95, -0.4, 1.35, 1.05, 2.8, False),
+    (1.75, -0.7, 0.9, 1.1, 2.9, False),
 )
 
 
 def lute(name, parent, neck, head, looks, seed):
-    """One lute. Its lowest point is near z = -0.4, its neck ends at 3.3 + neck."""
+    """One lute. Its lowest point is near z = -0.8, its neck ends at 3.3 + neck."""
     hide, dark, bead, silver, string = looks
     line = d.outline(BODY, 220)
     p = np.arange(220)
@@ -75,6 +75,12 @@ def lute(name, parent, neck, head, looks, seed):
     metal += [
         f.box((0.05, 0.07, 0.32), (a, -0.26, 0.62)) for a in np.linspace(-0.38, 0.38, 6)
     ]
+    k.add(
+        f"{name}_podstrunnica",
+        f.box((0.24, 0.16, top - 0.9), (0, -0.17, 0.5 * (top + 0.9))),
+        dark,
+        parent,
+    )
     k.add(f"{name}_mostek", f.gather(metal), dark, parent)
     rng = np.random.default_rng(seed)
     scrolls = []
@@ -84,7 +90,7 @@ def lute(name, parent, neck, head, looks, seed):
             d.coil(rng.uniform(0.06, 0.12), 0.016, 1.5), rng.uniform(0, 360), 1
         )
         scrolls.append(
-            f.turned(form, rng.uniform(-35, 35), 2, (a, -0.3 - 0.05 * rng.random(), b))
+            f.turned(form, rng.uniform(-35, 35), 2, (a, -0.25 - 0.04 * rng.random(), b))
         )
     studs = []
     for _ in range(400):
@@ -97,6 +103,17 @@ def lute(name, parent, neck, head, looks, seed):
             studs.append((a, b))
     bosses = [f.Shape((q := d.dial(rng.uniform(0.05, 0.1), i)).verts + (a, -0.21, b), q.faces, q.s, q.c) for i, (a, b) in enumerate(studs)]  # fmt: skip
     k.add(f"{name}_okucia", f.gather(scrolls + bosses), silver, parent)
+    if seed == 1:  # the ear with a hole, at the right side of the middle lute
+        ear = f.tube(
+            f.ring(0.46, 0.5, 0.24, n=49),
+            90,
+            16,
+            closed=True,
+            hint=(0, 1, 0),
+            relief=lambda s, t: 0.04 * np.sign(np.sin(30 * s)),
+        )
+        ear.verts[:] = ear.verts * (1, 0.4, 1) + (1.4, 0.1, 1.42)
+        k.add(f"{name}_ucho", ear, dark, parent)
     if head:
         hook = [
             (0, -0.1, top - 0.05, 0.12),
