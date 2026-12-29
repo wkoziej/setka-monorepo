@@ -27,8 +27,9 @@ NEAR, FAR = -3.0, 4.5  # the lanes of the hero and of the rival
 START, FINISH = -21.0, 15.0
 NOSE, TAIL = 5.5, 4.6  # the hero, from his root to his ends
 K_NOSE, K_TAIL = 2.5, 1.9  # the rival
-TOUCH = NOSE + K_TAIL - 0.2  # from the hero to the rival that he pushes
+TOUCH = NOSE + K_TAIL - 1.6  # from the hero to the rival that he pushes
 BROKEN = -3.0  # here the rival stops
+SKID = 78.0  # turn of the broken rival: his crank looks to the camera; 116 is straight ahead
 CUP = (21.5, 10.0, 0.0)
 WHEEL = 0.41
 SPEED = 0.3  # metres in a frame, on the plain
@@ -85,6 +86,20 @@ def rival(last, way, crank=None, side=FAR, turn=None):
     spin = crank or (lambda i: 60 * way(i))
     z.move_part("kociol_korba", last, rot=lambda i: (0, spin(i), 0))
     return root
+
+
+def broken(last):
+    """The rival stands where he broke down."""
+    return rival(
+        last, lambda i: BROKEN, crank=lambda i: 0.0, turn=lambda i: (0, 0, SKID)
+    )
+
+
+def bow_to(root, last, power, angle, target):
+    """The figure looks half way to the target (x, y) and bows to it. power(frame): 0 = upright, 1 = deepest."""
+    x, y = target[0] - root.location.x, target[1] - root.location.y
+    turn = float(np.clip(np.degrees(np.arctan2(x, -y)), -60, 60))
+    k.act(root, last, rot=lambda i: (angle * power(i), 0, turn))
 
 
 def hero(last, way, side=NEAR):
@@ -202,7 +217,7 @@ def fast_rival(last, way):
 
 def przewaga(last):
     plain(last, (gitary, 28, 15, 1.2, 0), (piechur, 44, 14, 1.3, 20))
-    fast_rival(last, lambda i: z.beats(i, (0, -2), (3, -2), (9, 6), (12, 7)))
+    fast_rival(last, lambda i: z.beats(i, (0, 2.5), (3, 3.0), (9, 6.5), (12, 7.5)))
     fast_rider(last, lambda i: z.beats(i, (0, -2), (4, -1.5), (10, -5), (12, -5.5)))
     z.camera(last, lambda i: (1 + 1.5 * z.go(i, 2, 10), -27, 4.5), lambda i: (0.5 + 1.0 * z.go(i, 2, 10), 0, 4.6), 32)  # fmt: skip
     return z.LOOK
@@ -232,18 +247,23 @@ def zaciecie(last):
         (16, BROKEN),
     )
     turns = [(-1, 0), (1, 360), (3, 720), (5, 960), (6, 935), (7.5, 1060), (8.5, 1040), (10, 1100), (11, 1088), (12, 1103), (13, 1103)]  # fmt: skip
-    rival(last, way, crank=lambda i: z.beats(i, *turns))
+    rival(
+        last,
+        way,
+        crank=lambda i: z.beats(i, *turns),
+        turn=lambda i: (0, 0, 116 + (SKID - 116) * z.go(i, 7.5, 11.5)),
+    )
     jerk = lambda i: sum(
         z.bump(i, b, b + 0.2, b + 0.3, b + 1) for b in (5, 7.5, 10, 12)
     )
     z.move_part(
-        "kociol_komin", last, rot=lambda i: (0, 16 * jerk(i) + 9 * z.go(i, 12, 13), 0)
+        "kociol_komin", last, rot=lambda i: (0, 26 * jerk(i) + 12 * z.go(i, 12, 13), 0)
     )
     hero(last, lambda i: -17 + 0.02 * i + 0.00118 * i * i)
     puffs(last, beat(10), lambda i: (way(i), FAR, 6.4), 12)
     z.move_part("blaszak_glowa", last, rot=lambda i: (0, 0, -35 * z.go(i, 12.5, 13.5)))
     near = lambda i: z.go(i, 3, 11)
-    z.camera(last, lambda i: (way(i) + 1.5, -30 + 9 * near(i), 5.5), lambda i: (way(i) + 1.0, FAR, 4.6 - 0.6 * near(i)), 34)  # fmt: skip
+    z.camera(last, lambda i: (way(i) + 1.5, -30 + 15 * near(i), 5.5), lambda i: (way(i) + 1.0, FAR, 4.6 - 0.6 * near(i)), 34)  # fmt: skip
     return z.LOOK
 
 
@@ -254,8 +274,8 @@ def prawie(last):
     deck()
     finish()
     z.put(kolyska, (FINISH + 2, 13, 13), 1.0)
-    z.put(zamiatacz, (FINISH - 5, 12, 0), 1.1, 10)
-    rival(last, lambda i: BROKEN, crank=lambda i: 0.0)
+    z.put(zamiatacz, (FINISH - 14, 13, 0), 1.1, 10)
+    broken(last)
     puffs(last, 1 - 90, lambda i: (BROKEN, FAR, 6.4), 34)
     way = lambda i: z.beats(i, (-2, -14.0), (4, 0.0), (9, STOP), (20, STOP))
     hero(last, way)
@@ -272,12 +292,12 @@ def wstecz(last):
     deck()
     finish()
     z.put(kolyska, (FINISH + 2, 13, 13), 1.0)
-    rival(last, lambda i: BROKEN, crank=lambda i: 0.0)
+    broken(last)
     way = lambda i: z.beats(
         i,
         (0, STOP),
-        (3, STOP),
-        (5, STOP - 1.2),
+        (0.5, STOP),
+        (2.5, STOP - 1.2),
         (12, BROKEN - 4),
         (17, BACK),
         (20, BACK),
@@ -302,8 +322,13 @@ def za_nim(last):
     place = lambda i: (x(i), y(i))
     slope = lambda i: np.degrees(np.arctan2(NEAR + (FAR - NEAR) * r.ease(x(i) + 0.1, BACK + 0.2, BACK + 6.0) - y(i), 0.1))  # fmt: skip
     z.driver(last, place, lambda i: 0.62 * slope(i))
-    nudge = lambda i: 0.25 * z.bump(i, 13, 13.3, 13.6, 14.4)
-    rival(last, lambda i: BROKEN + nudge(i), crank=lambda i: 0.0)
+    nudge = lambda i: 0.45 * z.bump(i, 13, 13.3, 13.6, 14.4)
+    rival(
+        last,
+        lambda i: BROKEN + nudge(i),
+        crank=lambda i: 0.0,
+        turn=lambda i: (0, 0, SKID + (116 - SKID) * z.go(i, 12.6, 14)),
+    )
     z.move_part("nosiciel_jezdziec", last, rot=lambda i: (14 * z.go(i, 6, 9), 0, 0))
     puffs(last, 1 - 90, lambda i: (BROKEN, FAR, 6.4), 30)
     down = lambda i: z.go(i, 3, 13)
@@ -315,14 +340,16 @@ def pchaj(last):
     deck()
     z.put(basetla, (BROKEN + 13, 14, 0), 1.2, -8)
     z.put(piechur, (BROKEN + 1, 13, 0), 1.2, 10)
-    roll = lambda i: BROKEN + z.beats(i, (1, 0.0), (2, 0.25), (3, 0.0), (5, 0.0), (6, 0.7), (7, 0.25), (8.4, 0.25), (16, 9.0))  # fmt: skip
+    roll = lambda i: BROKEN + z.beats(i, (1, 0.0), (2, 0.5), (3, 0.0), (5, 0.0), (6, 1.1), (7, 0.3), (8.4, 0.3), (16, 9.0))  # fmt: skip
     rival(last, roll, crank=lambda i: 0.0)
     push = lambda i: 0.0 - 0.9 * z.bump(i, 0, 0.7, 0.9, 1.4) - 1.2 * z.bump(i, 3, 4.2, 4.6, 5.2) - 1.6 * z.bump(i, 6.6, 7.6, 7.9, 8.5)  # fmt: skip
     hero(last, lambda i: roll(i) - TOUCH + push(i), FAR)
     z.move_part("basetla_korpus", last, rot=lambda i: (12 * z.bump(i, 9, 10, 11, 12) + 12 * z.bump(i, 12.5, 13.5, 14.5, 15.5), 0, 0))  # fmt: skip
     puffs(last, beat(5), lambda i: (roll(i), FAR, 6.4), 20)
     wide = lambda i: z.go(i, 8, 14)
-    z.camera(last, lambda i: (roll(i) - 3.2 + 1.5 * wide(i), -13 - 13 * wide(i), 2.6 + 2.4 * wide(i)), lambda i: (roll(i) - 3.2 + 1.5 * wide(i), FAR, 3.2 + 1.4 * wide(i)), 32)  # fmt: skip
+    # the camera stands still until he really moves, so each small push is visible
+    eye = lambda i: BROKEN - 3.2 + (roll(i) - BROKEN) * z.go(i, 8.5, 12) + 1.5 * wide(i)
+    z.camera(last, lambda i: (eye(i), -13 - 13 * wide(i), 2.6 + 2.4 * wide(i)), lambda i: (eye(i), FAR, 3.2 + 1.4 * wide(i)), 32)  # fmt: skip
     return z.LOOK
 
 
@@ -342,26 +369,29 @@ def meta(last):
     return z.LOOK
 
 
+HOST = (-0.5, -5.0)  # the hero in the middle of the crowd
+
+
 def uklon(last):
     deck()
     cup()
-    hero(last, lambda i: -0.5, -5)
+    hero(last, lambda i: HOST[0], HOST[1])
     root = z.put(kociol, (10.5, -2, 0), 1.0, 0)
-    z.bow(root, last, lambda i: z.go(i, 13, 14.5), 9)
+    bow_to(root, last, lambda i: z.go(i, 12, 13.5), 22, HOST)
     wave = [
-        (zamiatacz, -9.5, 6, 1.0, 10, 2),
-        (blaszak, 9.5, 8, 1.1, -5, 3.5),
-        (piechur, -16.5, 8, 1.1, 15, 5),
-        (nosiciel, 16.5, 10, 1.1, -10, 6.5),
-        (kolos, 0.5, 9, 1.35, 0, 8),
-        (gitary, -9, 13, 1.1, 5, 10),
-        (basetla, 10.5, 14.5, 1.1, -5, 11),
+        (zamiatacz, -9.5, 6, 1.0, 2),
+        (blaszak, 9.5, 8, 1.1, 3.5),
+        (piechur, -16.5, 8, 1.1, 5),
+        (nosiciel, 16.5, 10, 1.1, 6.5),
+        (kolos, 0.5, 9, 1.35, 8),
+        (gitary, -9, 13, 1.1, 10),
+        (basetla, 10.5, 14.5, 1.1, 11),
     ]
-    for module, x, y, size, turn, at in wave:
-        root = z.put(module, (x, y, 0), size, turn)
-        z.bow(root, last, lambda i, t=at: z.go(i, t, t + 1.4), 20)
+    for module, x, y, size, at in wave:
+        root = z.put(module, (x, y, 0), size)
+        bow_to(root, last, lambda i, t=at: z.go(i, t, t + 1.4), 30, HOST)
     z.look_back(last, lambda i: z.bump(i, 8, 9.5, 12, 13.5))
-    a = lambda i: np.radians(-22 + 22 * z.go(i, 0, 12))
+    a = lambda i: np.radians(-22 + 22 * z.go(i, 0, 4))
     z.camera(
         last,
         lambda i: (36 * np.sin(a(i)), -5 - 36 * np.cos(a(i)), 8.5),
@@ -376,9 +406,9 @@ def nagroda(last):
     finish()
     z.put(kolyska, (FINISH + 2, 13, 13), 1.0)
     x, y, _ = CUP
-    hero(last, lambda i: z.beats(i, (0, x - 17), (4, x - 9.5), (12, x - 9.5)), y - 4)
+    hero(last, lambda i: x - 9.5, y - 4)
     root = z.put(kociol, (x + 8.4, y - 2, 0), 1.0, -40)
-    z.bow(root, last, lambda i: z.bump(i, 4, 5, 6, 7), 7)
+    z.bow(root, last, lambda i: z.bump(i, 1, 2.2, 3.4, 4.6), 18)
     t = lambda i: r.ease(i, beat(5), last)
     z.camera(last, lambda i: between((x - 2, y - 32, 7), CLOSE[0], t(i)), lambda i: between((x - 1.5, y, 4.4), CLOSE[1], t(i)), 34)  # fmt: skip
     return z.LOOK
