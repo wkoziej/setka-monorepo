@@ -160,3 +160,4 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | budowle | `kolyska` | itoito 6878043e_4 | `kolyska_siec`, `kolyska_krople` | `kolyska_siec` kołysze się od belki; recenzja: tak |
 | swiaty | `swiat_przepasc` | itoito 7c8436c1_0 | `swiat_przepasc_wieze`, `swiat_przepasc_sople` | podłogą jest pomost, `scroll` nie działa; wieże świecą, `light` je przyciemnia; recenzja: częściowo |
 | maszyny | `muchomor` | itoito 61883bb9_5 | `muchomor_kopula`, `muchomor_skrzynka`, `muchomor_strzepy`, `muchomor_kolo_0`, `muchomor_kolo_1`, `muchomor_kolo_2`, `muchomor_kolo_3` | koła obracają się wokół osi y; skrzynka jest częścią kopuły; recenzja: tak |
+| maszyny | `miotlarz` | itoito 32b7e943_2 | `miotlarz_korpus`, `miotlarz_noga_0`, `miotlarz_noga_1`, `miotlarz_noga_2`, `miotlarz_noga_3`, `miotlarz_czapka`, `miotlarz_drut` | nogi i czapka są podrzędne wobec korpusu; korpus stoi na pustym obiekcie obróconym o 44°; recenzja: tak |
