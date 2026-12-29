@@ -87,8 +87,21 @@ def night_plain(near=60, end=420, dunes=0.25):
         dunes=dunes,
         bump=0.06,
     )
+    # the camera goes 760 m away: the plain must reach behind it
+    for v in k.obj("ground").data.vertices:
+        for q in (0, 1):
+            if abs(v.co[q]) > 14:
+                v.co[q] += np.sign(v.co[q]) * 5 * (abs(v.co[q]) - 14)
     w.stars(260)
     s.moon()
+
+
+def only(light, things):
+    """The light falls on these things and on nothing else."""
+    group = bpy.data.collections.new(f"{light.name}_receivers")
+    for o in things:
+        group.objects.link(o)
+    light.light_linking.receiver_collection = group
 
 
 FAR, NEAR = 760.0, 40.0
@@ -210,7 +223,7 @@ def below(name):
     return s.family(k.obj(name))
 
 
-def child(last, place, lean, size=0.9):
+def child(last, place, lean, size=1.15):
     """The child at place(frame). lean(frame): 0 = awake, 1 = asleep on its side."""
     stage = k.empty("child_stage")
     figure = dziecko.figure()
@@ -278,10 +291,12 @@ def wiosna():
     way = lambda i: r.between(i, [(-60, -40.0), (MOSS, -12.0)])
     lamp_rider(last, way, -4)
     # who sits on an egg wants to sleep
-    root = k.empty("sitter", loc=(17, 5, 0))
+    root = k.empty("sitter", loc=(15, -1, 0))
     turn = k.empty("sitter_turn", root, rot=(0, 0, -jazda.HEADING))
     jajonosz.figure().parent = turn
-    k.act(root, last, loc=lambda i: (17, 5, 0.1 * abs(r.wave(i, 2))), rot=lambda i: (0, 1.5 * r.wave(i, 1), 180 * (1 - r.ease(i, TURN, TURN + 40))))  # fmt: skip
+    turn.scale = (1.3,) * 3
+    k.shrink(turn, 1.3)
+    k.act(root, last, loc=lambda i: (15, -1, 0.1 * abs(r.wave(i, 2))), rot=lambda i: (0, 1.5 * r.wave(i, 1), 180 * (1 - r.ease(i, TURN, TURN + 40))))  # fmt: skip
     cam = k.camera((0, -44, 8), (2, 0, 9), 36)
     go = lambda i: r.ease(i, 1, last)
     k.film(
@@ -308,10 +323,10 @@ def stones(last, shut):
     for j, n in enumerate(order):
         a = j * 2.39996
         small = j == len(order) - 1
-        lid = 0.0 if small else 1.9 + 3.0 * np.sqrt(j / len(order))
+        lid = 0.0 if small else 2.5 + 2.6 * np.sqrt(j / len(order))
         ring = 6.6 + 3.2 * rng.random()
         deep, spin = rng.uniform(-0.5, 0.5), rng.uniform(-60, 60)
-        turn = 8.0 if small else 2.0
+        turn = 13.0 if small else 2.0
 
         def place(i, a=a, lid=lid, ring=ring, deep=deep, j=j, small=small):
             q = shut(i, 1.0 if small else 0.9 * j / len(order), small)
@@ -343,7 +358,7 @@ def stone_eye(last, light, lamp):
     k.act(
         k.obj("glowica_wahadlo"),
         last,
-        rot=lambda i: (0, 7 * lamp(i) * np.cos(np.pi * (i - 1) / plan.BAR), 0),
+        rot=lambda i: (0, 17 * lamp(i) * np.cos(np.pi * (i - 9) / plan.BAR), 0),
     )
     s.point(
         "eye",
@@ -377,11 +392,15 @@ def oko():
 
 def zacmienie():
     last = plan.length("zacmienie")
-    LATE = beat(15)
+    LATE = beat(17)
     left = lambda i: (
         1 - 0.75 * r.ease(i, beat(2), beat(12)) - 0.22 * r.ease(i, LATE, LATE + 14)
     )
-    stone_eye(last, lambda i: 0.05 + 0.75 * left(i), lambda i: 1.0)
+    stone_eye(
+        last,
+        lambda i: 0.05 + 0.75 * left(i),
+        lambda i: 1 - 0.95 * r.ease(i, LATE - 6, LATE + 4),
+    )
 
     def shut(i, row, small):
         t = LATE - 22 if small else beat(1 + round(10 * row / 0.9))
@@ -404,7 +423,7 @@ def zacmienie():
 def swieto():
     last = plan.length("swieto")
     first = beat(4)
-    light = lambda i: 0.06 + 0.5 * r.ease(i, first, beat(20))
+    light = lambda i: 0.06 + 0.2 * r.ease(i, first, beat(20))
     world(swiat_namiot, light, last)
     SIZE = 2.1
     lamp = put(zyrandol, (8, 16, 12.5), SIZE)
@@ -429,9 +448,17 @@ def swieto():
             0.6,
         )
     way = lambda i: r.between(i, [(-90, -34.0), (beat(6), -5.0)])
-    lamp_rider(last, way, 0, lambda i: 14000.0)
+    lamp_rider(last, way, 0, lambda i: 14000 - 9000 * r.ease(i, beat(6), beat(12)))
+    # a low lamp throws his shadow on the cloth; it sways, so the shadow dances
+    low = s.point(
+        "dance", lambda i: 42000 * r.ease(i, beat(6), beat(12)), last, size=0.3
+    )
+    k.move(low, "location", lambda i: (way(i) + 7 + 3.0 * r.wave(i, 1) * r.ease(i, beat(6), beat(12)), -11, 1.6 + 1.2 * abs(r.wave(i, 1))), None, last)  # fmt: skip
+    only(low, [k.obj("swiat_namiot_sciany"), k.obj("swiat_namiot_sufit")])
+    for o in s.family(lamp):
+        o.visible_shadow = False
     cam = k.camera((0, -44, 8), (0, 0, 9), 32)
-    a = lambda i: np.radians(24 - 50 * r.ease(i, 30, last + 20))
+    a = lambda i: np.radians(24 - 40 * r.ease(i, 30, last + 20))
     k.film(
         cam,
         last,
@@ -445,7 +472,7 @@ def poludnie():
     last = plan.length("poludnie")
     FLAME, ARC, SUN = beat(2), beat(6), beat(9)
     light = lambda i: (
-        0.1 + 0.25 * r.ease(i, FLAME, ARC) + 0.95 * r.ease(i, SUN, beat(18))
+        0.1 + 0.25 * r.ease(i, FLAME, ARC) + 1.5 * r.ease(i, SUN, beat(20))
     )
     world(swiat_rownina, light, last)
     face = put(profil, (-17, 8, 0), 1.8, 12)
@@ -482,11 +509,11 @@ def poludnie():
             sun,
             last,
             loc=lambda i, h=home, o=out, go=go: tuple(h + np.multiply(o, go(i))),
-            size=lambda i, go=go: 1 + 2.2 * go(i),
+            size=lambda i, go=go: 1 + 3.4 * go(i),
         )
         s.point(
             f"sun_{name}",
-            lambda i, go=go: 9000 * go(i),
+            lambda i, go=go: 26000 * go(i),
             last,
             sun,
             (0, -0.8, 0),
@@ -518,10 +545,10 @@ def bezsennosc():
     for o in s.family(lamp):
         # one disc is enough: the others would hide the child
         o.hide_render = o not in below(f"zyrandol_tarcza_{N}")
-    STOP, TURN = beat(19), beat(21)
-    swing = lambda i: (
-        26 * np.sin(np.pi * (i - 1) / plan.BAR) * (1 - r.ease(i, beat(15), STOP))
-    )
+    TURN = beat(22)
+    # the shadow waits, the child lies down, the shadow runs away; three times, faster and faster
+    REST = [(beat(6), -24.0), (beat(8), 24.0), (beat(13), 24.0), (beat(15), -14.0), (beat(18), -14.0), (beat(19), 0.0)]  # fmt: skip
+    swing = lambda i: r.between(i, REST) + 1.5 * r.wave(i, 1)
     k.act(
         k.obj(f"zyrandol_tarcza_{N}"),
         last,
@@ -537,20 +564,31 @@ def bezsennosc():
         d = np.array((-cord * np.sin(a), 4.0, HIGH_UP + cord * (1 - np.cos(a))))
         return top + (d - top) * top[2] / (top[2] - d[2])
 
-    asleep = lambda i: 0.55 * (1 - r.ease(i, TURN + 6, TURN + 20))
+    # the child stays visible in the shadow
+    soft = s.point("soft", lambda i: 5000.0, last, None, (-8, -26, 12), "#FFE0B8", 2)
+    TRIES = [
+        (beat(2), beat(6) + 4),
+        (beat(10), beat(13) + 4),
+        (beat(16), beat(18) + 4),
+        (beat(20), TURN + 8),
+    ]
+    asleep = lambda i: sum(
+        0.9 * r.ease(i, a, a + 22) * (1 - r.ease(i, b, b + 9)) for a, b in TRIES
+    )
     child(
         last,
         lambda i: (
-            shade(max(i - 7, 1))[0],
+            shade(i - 7)[0],
             shade(i)[1] - 1.0,
-            0.25 * abs(r.wave(i, 2)) * (i < STOP),
+            0.5 * abs(np.sin(np.pi * i / 10)) * (abs(swing(i) - swing(i - 7)) > 3.5),
         ),
         asleep,
-        1.0,
+        1.5,
     )
-    put(profil, (-24, 20, 0), 2.2, 20)
-    cam = k.camera((0, -40, 8), (0, 6, 8), 34)
-    k.film(cam, last, lambda i: (0, -40, 8), lambda i: (0, 6, 8))
+    only(soft, [o for o in s.family(k.obj("child_stage")) if o.type == "MESH"])
+    put(profil, (-23, 17, 0), 2.0, 20)
+    cam = k.camera((0, -32, 7), (0, 6, 7.2), 30)
+    k.film(cam, last, lambda i: (0, -32, 7), lambda i: (0, 6, 7.2))
     return LOOK
 
 
@@ -558,13 +596,26 @@ HOME = (-10.0, 0.0, 0.0)  # where the child sleeps
 OPEN, SHUT = 6.0, -4.8  # the rider: far from the child, and with his shadow on it
 
 
+def covered(way):
+    """How much of the child is in the shadow of the rider at x = way(frame). The child is a little late."""
+    return lambda i: 1 - r.ease(way(i - 8), SHUT + 1.0, SHUT + 6.5)
+
+
+def look_back(last, *spans):
+    """The rider turns his head to the child between the frames of each span."""
+    turn = lambda i: sum(
+        r.ease(i, a, a + 12) * (1 - r.ease(i, b, b + 12)) for a, b in spans
+    )
+    k.act(k.obj("gaze"), last, rot=lambda i: (0, 8 * turn(i), -150 * turn(i)))
+
+
 def proba():
     last = plan.length("proba")
     world(swiat_namiot, lambda i: 0.09, last)
-    way = lambda i: r.between(i, [(beat(4), OPEN), (beat(6), SHUT), (beat(11), SHUT), (beat(13), OPEN), (beat(17), OPEN), (beat(22), SHUT), (beat(26), SHUT), (beat(27), SHUT + 2.2), (beat(28), SHUT + 2.2), (beat(30), SHUT)])  # fmt: skip
+    way = lambda i: r.between(i, [(beat(3), OPEN), (beat(6), SHUT), (beat(10), SHUT), (beat(12), OPEN), (beat(16), OPEN), (beat(19), SHUT), (beat(22), SHUT), (beat(24), OPEN), (beat(27), OPEN), (beat(30), SHUT)])  # fmt: skip
     lamp_rider(last, way, 0, lambda i: 16000.0)
-    dark = lambda i: 1 - r.ease(way(i - 8), SHUT + 1.0, SHUT + 6.5)
-    child(last, lambda i: HOME, dark)
+    child(last, lambda i: HOME, covered(way))
+    look_back(last, (beat(12), beat(16)), (beat(20), beat(22)), (beat(24), last + 20))
     k.camera((-1, -40, 6), (-1, 0, 6.9), 36)
     return LOOK
 
@@ -572,19 +623,18 @@ def proba():
 def koldra():
     last = plan.length("koldra")
     world(swiat_namiot, lambda i: 0.05, last)
-    lamp_rider(
-        last, lambda i: SHUT + 1.4 * (1 - r.ease(i, 1, 70)), 0, lambda i: 14000.0
-    )
-    child(last, lambda i: HOME, lambda i: 0.75 + 0.25 * r.ease(i, 40, 120))
+    way = lambda i: r.between(i, [(20, OPEN - 1), (120, SHUT)])
+    lamp_rider(last, way, 0, lambda i: 16000.0)
+    child(last, lambda i: HOME, covered(way))
     face = put(profil, (-20, 9, 0), 1.5, 15)
     s.glow(s.family(face), lambda i: 0.6, last)
     k.act(
         k.obj("profil_plomien"),
         last,
-        rot=lambda i: (0, 14 * r.ease(i, 60, 150) + 3 * r.wave(i, 1), 0),
+        rot=lambda i: (0, 18 * r.ease(i, 90, 150) + 3 * r.wave(i, 1), 0),
     )
     cam = k.camera((-1, -40, 6), (-1, 0, 6.9), 36)
-    go = lambda i: r.ease(i, 1, last + 30)
+    go = lambda i: r.ease(i, 90, last + 30)
     k.film(cam, last, lambda i: (-1 - 9 * go(i), -40 + 13 * go(i), 6 - 1 * go(i)), lambda i: (-1 - 9 * go(i), 0, 6.9 - 2 * go(i)))  # fmt: skip
     return LOOK
 
@@ -593,11 +643,11 @@ def dyzur():
     last = plan.length("dyzur")
     night_plain()
     way = lambda i: r.between(
-        i, [(20, SHUT), (55, SHUT + 4.5), (75, SHUT + 4.5), (125, SHUT)]
+        i, [(15, SHUT), (50, SHUT + 7), (80, SHUT + 7), (125, SHUT)]
     )
-    lamp_rider(last, way)
-    dark = lambda i: 1 - r.ease(way(i - 8), SHUT + 1.0, SHUT + 6.5)
-    child(last, lambda i: HOME, dark)
+    lamp_rider(last, way, 0, lambda i: 16000 - 7000 * r.ease(i, 130, last))
+    child(last, lambda i: HOME, covered(way))
+    look_back(last, (55, 90))
     grit = k.paint("grit", ["#2C2A26", "#5E5A4E", "#947C5D"], scale=2)
     k.add("pebbles", f.pebbles(5000, (-60, 60, -36, 40), (0.03, 0.3), seed=4), grit)
     dolly(k.camera((0, -40, 3), (0, 0, 6), 40), last, lambda i: r.ease(i, 130, last), lambda i: SHUT - 3 * (1 - r.ease(i, 130, last)))  # fmt: skip
@@ -619,7 +669,7 @@ def olbrzym():
     swiat.sea(shore, far, near=8)
     FIRST, SECOND = beat(12), beat(18)
     left = lambda i: (
-        1 - 0.55 * r.ease(i, FIRST - 20, FIRST) - 0.4 * r.ease(i, SECOND - 20, SECOND)
+        1 - 0.55 * r.ease(i, FIRST - 20, FIRST) - 0.27 * r.ease(i, SECOND - 20, SECOND)
     )
     s.daylight(left, last, [o for o in bpy.data.objects if o.type == "MESH"])
     loop = petla.figure()
@@ -639,6 +689,14 @@ def olbrzym():
         k.lamp("sun", (30, -40, 50), (0, 20, 10), 90000, "#FFE0A8", 8).data,
         "energy",
         lambda i: 90000 * left(i),
+        None,
+        last,
+    )
+    night = k.lamp("night", (50, 0, 60), (13, 62, 15), 1, "#8AA4D8", 10)
+    k.move(
+        night.data,
+        "energy",
+        lambda i: 90000 * r.ease(i, SECOND - 20, SECOND),
         None,
         last,
     )
