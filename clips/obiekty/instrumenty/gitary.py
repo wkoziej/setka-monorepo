@@ -6,22 +6,23 @@ import numpy as np
 import deska as d
 import forma as f
 import kit as k
+import zielnik as z
 
 PATTERN = "itoito 3510b88e586eb06a_3.jpg: grupa rzeźbionych gitar i żebrowanych skrzynek, długie gryfy, owalne ozdobne główki, turkusowe oczka"
-SIZE = (7.11, 5.18, 7.18)  # metres: x, y, z
+SIZE = (7.41, 5.41, 7.18)  # metres: x, y, z
 GUITARS = (  # x, y, height of the body, length of the neck, half width, turn, lean, head
-    (0.55, -1.7, 3.3, 2.9, 1.15, 14, 2, 0.42),
-    (-1.0, -1.6, 2.1, 1.0, 0.8, 24, 4, 0.0),
+    (0.85, -1.7, 3.3, 2.9, 1.15, 14, 2, 0.42),
+    (-1.45, -1.9, 2.1, 1.0, 0.8, 24, 4, 0.0),
     (-1.75, -0.3, 2.7, 2.6, 0.95, 26, 0, 0.18),
     (-2.75, 0.2, 2.6, 1.6, 0.85, 20, -5, 0.28),
     (-0.75, 0.9, 3.3, 2.0, 0.85, 12, 3, 0.16),
     (-2.3, 1.3, 2.9, 2.3, 0.8, 16, -7, 0.28),
 )
 BOXES = (  # x, y, height, neck, half width, turn, head
-    (2.75, -0.35, 3.1, 1.1, 0.42, 24, 0.36),
-    (1.75, 0.35, 3.3, 1.5, 0.36, 24, 0.24),
-    (1.15, 0.8, 3.4, 1.4, 0.36, 24, 0.0),
-    (0.35, 1.6, 3.5, 1.9, 0.5, 20, 0.0),
+    (3.05, -0.35, 3.1, 1.6, 0.42, 24, 0.36),
+    (2.05, 0.35, 3.3, 2.0, 0.36, 24, 0.24),
+    (1.3, 0.8, 3.4, 1.9, 0.36, 24, 0.17),
+    (0.35, 1.6, 3.5, 2.2, 0.5, 20, 0.17),
     (-1.5, 2.0, 3.4, 0.0, 0.55, 20, 0.0),
 )
 PARTS = tuple(f"gitary_{i}" for i in range(len(GUITARS) + len(BOXES)))
@@ -82,14 +83,54 @@ def neck(name, parent, low, long, wide, y, looks):
     k.add(f"{name}_progi", f.gather(frets), gold, parent)
 
 
+def hollow(name, parent, wide, high, skin):
+    """Open case behind a small guitar: a shell with a rolled edge and a black inside."""
+    black = k.paint(f"{name}_wnetrze", ["#040303", "#0E0A08"], rough=0.9)
+    line = guitar_line(1.12 * wide, 1.3 * high, 160) + (0.34 * wide, 0.0)
+    loop = np.vstack([line, line[:1]])
+    middle = line.mean(0)
+
+    def wall(scale, front, back):
+        way = np.linspace(0, 1, 161)
+        x, w = (middle[j] + scale * (loop[:, j] - middle[j]) for j in (0, 1))
+        return z.sheet(
+            lambda u, v: (
+                np.interp(u, way, x),
+                front + (back - front) * v,
+                np.interp(u, way, w).clip(0.01),
+            ),
+            200,
+            8,
+        )
+
+    k.add(f"{name}_plaszcz", wall(1.0, -0.3, 1.0), skin, parent)
+    k.add(f"{name}_wnetrze", wall(0.93, -0.3, 0.95), black, parent)
+    k.add(
+        f"{name}_dno",
+        d.board(middle + 0.97 * (line - middle), 0.92, 1.0, 0.04),
+        black,
+        parent,
+    )
+    rim = [
+        (
+            middle[0] + 0.965 * (x - middle[0]),
+            -0.32,
+            max(middle[1] + 0.965 * (w - middle[1]), 0.07),
+            0.07,
+        )
+        for x, w in loop
+    ]
+    k.add(f"{name}_rant", f.tube(rim, 300, 10), skin, parent)
+
+
 def figure():
     root = k.empty("gitary")
     wood = d.carved(
         "gitary_drewno",
         ["#4A2010", "#7E3C1C", "#A8602E"],
-        "#D8A860",
-        scale=1.7,
-        depth=0.07,
+        "#A06C3A",
+        scale=2.8,
+        depth=0.05,
     )
     side = k.paint(
         "gitary_bok",
@@ -101,7 +142,7 @@ def figure():
     )
     grey = k.paint(
         "gitary_szare",
-        ["#4A4038", "#7E7060", "#A89884"],
+        ["#221C18", "#44382E", "#6E5E4E"],
         scale=1.5,
         wrinkles=1.0,
         rough=0.9,
@@ -111,7 +152,7 @@ def figure():
     )
     gold = k.paint(
         "gitary_zloto",
-        ["#6E4A20", "#B88C48", "#E8C888"],
+        ["#4A3014", "#8E6A34", "#CCA868"],
         rough=0.35,
         coat=0.2,
         metal=0.2,
@@ -143,16 +184,23 @@ def figure():
         clear = lambda a, b, h=hole, w=wide: (
             abs(a) < 0.2 * w and b > 0.25 * h[1] or np.hypot(a, b - h[1]) < 0.42 * w
         )
-        spirals = d.swirls(line, 34, (0.09 * wide, 0.2 * wide), -0.46, 0.017, i, clear)
+        spirals = d.swirls(line, 64, (0.06 * wide, 0.13 * wide), -0.46, 0.014, i, clear)
         rosette = d.dial(0.36 * wide, i)
         rosette.verts += (0, -0.46, hole[1])
-        k.add(f"{name}_ozdoby", f.gather([edge, spirals, rosette]), gold, part)
+        k.add(
+            f"{name}_ozdoby",
+            f.gather([edge, spirals] + [rosette] * (i > 0)),
+            gold,
+            part,
+        )
+        if i == 1:
+            hollow(name, part, wide, high, side)
         k.add(
             f"{name}_rozeta",
-            f.ball((0.15 * wide, 0.05, 0.2 * wide)),
+            f.ball((0.15 * wide, 0.05, 0.2 * wide) if i else (0.2, 0.05, 0.36)),
             stone,
             part,
-            loc=(0, -0.5, hole[1]),
+            loc=(0, -0.5, hole[1]) if i else (0.36, -0.44, 0.45 * high),
         )
         neck(name, part, 0.74 * high, 0.26 * high + long, 0.13, -0.48, looks)
         cords = d.strings(
@@ -188,8 +236,8 @@ def figure():
             part,
         )
         slats = [
-            f.tube([(0.1 - wide, -0.57, q, 0.035), (wide - 0.1, -0.57, q, 0.035)], 4, 8)
-            for q in np.arange(0.2, high - 0.15, 0.105)
+            f.tube([(0.1 - wide, -0.56, q, 0.024), (wide - 0.1, -0.56, q, 0.024)], 4, 8)
+            for q in np.arange(0.2, high - 0.15, 0.068)
         ]
         k.add(f"{name}_zebra", f.gather(slats), gold, part)
         if long:

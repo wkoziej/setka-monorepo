@@ -137,7 +137,7 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | przyroda | `kamienie` | stone hiperrealistic_0 | `kamienie_0`–`62` | 0–2 stoją, reszta wisi w powietrzu |
 | lampy | `zarnik` | stone hiperrealistic_9 | `zarnik_kula_0`–`2` | 0 stoi na słupie |
 | instrumenty | `lutnie` | itoito 57247846_6 | `lutnie_0`–`2` | wiszą i kołyszą się od końca gryfu; recenzja: częściowo |
-| instrumenty | `gitary` | itoito 3510b88e_3 | `gitary_0`–`10` | 0–5 gitary, 6–10 skrzynki; punkt 0 na stopie |
+| instrumenty | `gitary` | itoito 3510b88e_3 | `gitary_0`–`10` | 0–5 gitary, 6–10 skrzynki; punkt 0 na stopie; recenzja: częściowo |
 | swiaty | `swiat_gaj` | light buble_1 | `swiat_gaj_lampa_0_wahadlo`–`5`, `swiat_gaj_ognik` | łuk z konarów z lampami, trawa, las |
 | swiaty | `swiat_namiot` | light buble_2 | `swiat_namiot_luka` | wnętrze z tkaniny; `luka` świeci w szwie |
 | swiaty | `swiat_sciana` | stone hiperrealistic_0 i _9 | brak | ściana z kamieniami, 30 m od środka |
