@@ -5,18 +5,25 @@ import numpy as np
 
 import deska as d
 import forma as f
+import gitary
 import kamien
 import kit as k
 import mechanika as m
 import rzezba as r
 
 PATTERN = "itoito 3600effe3e31de48_1.jpg: jasny rzeźbiony korpus, pęk złotych strun wysoki jak kolumna, skały, totem z garnków, stela z tarczami"
-SIZE = (7.97, 4.14, 8.18)  # metres: x, y, z
-PARTS = ("basetla_korpus", "basetla_struny", "basetla_totem", "basetla_stela")
+SIZE = (8.97, 5.00, 8.71)  # metres: x, y, z
+PARTS = (
+    "basetla_korpus",
+    "basetla_struny",
+    "basetla_gitara",
+    "basetla_totem",
+    "basetla_stela",
+)
 BODY = (
-    (525, 300), (575, 318), (610, 362), (620, 415), (608, 468), (572, 482), (566, 505), (584, 530), (610, 575),
+    (525, 300), (575, 318), (610, 362), (620, 415), (608, 468), (546, 482), (541, 505), (584, 530), (610, 575),
     (628, 640), (620, 672), (560, 692), (500, 705), (440, 712), (385, 700), (330, 678), (322, 645), (336, 600),
-    (372, 550), (410, 505), (418, 482), (398, 458), (390, 405), (408, 350), (450, 312),
+    (372, 550), (434, 505), (440, 482), (398, 458), (390, 405), (408, 350), (450, 312),
 )  # fmt: skip
 
 
@@ -24,13 +31,107 @@ def spot(x, y):
     return (x - 480) / 85, (712 - y) / 85
 
 
-def rock(low, high, forms, seed):
+def rock(low, high, forms, seed, rough=0.2):
     clay = r.Clay(low, high, 0.06)
     for form in forms:
         clay.add(form, 0.5)
-    clay.carve(kamien.rough(1.2, 0.07, seed)).carve(kamien.rough(5, 0.025, seed + 1))
+    clay.carve(kamien.rough(0.8, rough, seed)).carve(kamien.rough(5, 0.025, seed + 1))
     clay.cut(r.slab((0, 0, -0.5), (30, 30, 1.0), 0.0))
     return clay.shape()
+
+
+def guitar(root, gold):
+    """The brown guitar between the totem and the cello."""
+    skin = d.carved(
+        "basetla_gitara_drewno",
+        ["#4A2C12", "#85582A", "#B4854A"],
+        "#A2743E",
+        scale=3.4,
+        depth=0.03,
+    )
+    black = k.paint("basetla_gitara_otwor", ["#060403", "#120B07"], rough=0.8)
+    part = k.empty("basetla_gitara", root, (-2.95, -0.75, 0), (-4, 5, 14))
+    line = gitary.guitar_line(1.2, 3.5)
+    k.add(
+        "basetla_gitara_boki",
+        d.board(line * 0.98 + (0, 0.03), -0.3, 0.6, 0.08, (0, 1.6)),
+        skin,
+        part,
+    )
+    k.add(
+        "basetla_gitara_wierzch",
+        d.board(line, -0.4, -0.28, 0.05, (0, 1.6), 0.03),
+        skin,
+        part,
+    )
+    k.add(
+        "basetla_gitara_brzeg",
+        d.beads(line * 0.97 + (0, 0.05), -0.41, 0.04, 0.12),
+        gold,
+        part,
+    )
+    k.add(
+        "basetla_gitara_otwor",
+        f.ball((0.34, 0.04, 0.34), (0, -0.42, 2.35)),
+        black,
+        part,
+    )
+    hole = [
+        (0.62, 1.55, 0.02),
+        (0.55, 1.3, 0.06),
+        (0.68, 1.05, 0.07),
+        (0.82, 0.95, 0.02),
+    ]
+    k.add(
+        "basetla_gitara_szczelina",
+        f.tube([(x, -0.41, w, q) for x, w, q in hole], 30, 8),
+        black,
+        part,
+    )
+    rims = [
+        f.tube(f.ring(q, q, 0.025, n=33), 60, 7, closed=True, hint=(0, 1, 0))
+        for q in (0.38, 0.47)
+    ]
+    rims = [f.Shape(q.verts + (0, -0.43, 2.35), q.faces, q.s, q.c) for q in rims]
+    rims.append(f.box((0.7, 0.12, 0.12), (0, -0.46, 1.05)))
+    rims += [
+        f.box((0.34, 0.04, 0.03), (0, -0.62, w)) for w in np.arange(2.8, 6.0, 0.16)
+    ]
+    k.add("basetla_gitara_okucia", f.gather(rims), gold, part)
+    k.add(
+        "basetla_gitara_gryf",
+        f.gather(
+            [
+                f.box((0.32, 0.22, 3.5), (0, -0.5, 4.4)),
+                f.box((0.46, 0.18, 0.75), (0, -0.46, 6.4)),
+            ]
+        ),
+        skin,
+        part,
+    )
+    k.add(
+        "basetla_gitara_struny",
+        d.strings(
+            ((-0.13, -0.56, 1.05), (0.13, -0.56, 1.05)),
+            ((-0.1, -0.65, 6.1), (0.1, -0.65, 6.1)),
+            6,
+            0.012,
+        ),
+        gold,
+        part,
+    )
+    k.add(
+        "basetla_gitara_kolki",
+        f.gather(
+            [
+                f.ball((0.09, 0.05, 0.05), (s * 0.29, -0.46, w))
+                for s in (-1, 1)
+                for w in (6.2, 6.4, 6.6)
+            ]
+        ),
+        gold,
+        part,
+    )
 
 
 def figure():
@@ -57,8 +158,8 @@ def figure():
         "basetla_skala",
         ["#6E4A24", "#A87C48", "#D0A874"],
         pores=2.6,
-        amount=0.25,
-        dark="#3A2410",
+        amount=0.1,
+        dark="#5A3C1C",
         bump=0.06,
         wide=1.4,
     )
@@ -142,8 +243,22 @@ def figure():
     k.add("basetla_naciag", tail, gold, cords)
 
     slabs = [
-        r.slab((-0.4, 2.0, 3.6), (3.0, 1.5, 7.4), 0.7),
-        r.slab((0.9, 2.2, 4.0), (1.5, 1.2, 8.0), 0.6),
+        r.limb(
+            [
+                (-1.0, 2.0, 0, 1.7),
+                (-0.8, 2.0, 4.5, 1.45),
+                (-0.3, 2.1, 7.2, 0.8),
+                (0.1, 2.1, 8.2, 0.3),
+            ]
+        ),
+        r.limb(
+            [
+                (1.1, 2.2, 0, 1.3),
+                (1.0, 2.2, 4.5, 1.1),
+                (0.8, 2.2, 6.8, 0.6),
+                (0.9, 2.2, 7.5, 0.25),
+            ]
+        ),
     ]
     slabs.append(
         r.limb(
@@ -194,6 +309,7 @@ def figure():
             )
         ],
         7,
+        0.05,
     )
     k.add("basetla_stela_kamien", stone, sand, stele)
     # the front of the stele at (x, z)
@@ -237,7 +353,7 @@ def figure():
         stele,
     )
 
-    totem = k.empty("basetla_totem", root, (-3.7, 0.4, 0))
+    totem = k.empty("basetla_totem", root, (-4.7, 0.7, 0))
     pots = [
         (0, 0.02),
         (0.01, 0.36),
@@ -281,4 +397,5 @@ def figure():
         for q, w in ((0.76, 3.95), (0.74, 4.35), (0.54, 6.2))
     ]
     k.add("basetla_totem_ozdoby", f.gather(curls + belts), pale, totem)
+    guitar(root, gold)
     return root
