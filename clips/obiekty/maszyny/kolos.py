@@ -9,11 +9,31 @@ import kit as k
 import mechanika as m
 
 PATTERN = "itoito a1ce3d531dfd1907_1.jpg: skrzynia bez głowy z kratą, kuliste barki, żebrowane stawy, beczkowate przedramiona, noga na pięści"
-SIZE = (6.03, 3.35, 7.17)  # metres: x, y, z
+SIZE = (6.09, 4.27, 7.17)  # metres: x, y, z
 PARTS = (
     "kolos_tulow", "kolos_ramie_l", "kolos_przedramie_l", "kolos_dlon_l",
     "kolos_ramie_p", "kolos_przedramie_p", "kolos_dlon_p", "kolos_noga", "kolos_golen", "kolos_piesc", "kolos_noga_tyl",
 )  # fmt: skip
+
+
+def hoops(r, long):
+    """Two metal bands round a barrel that hangs from the origin."""
+    rings = [
+        f.turned(
+            f.tube(
+                f.ring(0.93 * r, 0.93 * r, 0.055, n=33),
+                60,
+                8,
+                closed=True,
+                hint=(0, 1, 0),
+            ),
+            90,
+            0,
+            (0, 0, w),
+        )
+        for w in (-0.14 * long, -0.88 * long)
+    ]
+    return f.gather(rings)
 
 
 def figure():
@@ -21,17 +41,17 @@ def figure():
     red = d.carved(
         "kolos_rzezba",
         ["#3A1C12", "#6E3420", "#985034"],
-        "#B87850",
-        scale=1.3,
-        depth=0.07,
+        "#94603E",
+        scale=2.5,
+        depth=0.05,
         wear="#4A463C",
     )
     dark = d.carved(
         "kolos_ciemny",
         ["#1E1C18", "#3C3830", "#5A5448"],
         "#8A7458",
-        scale=1.6,
-        depth=0.06,
+        scale=2.8,
+        depth=0.05,
         wear="#5C2C1A",
     )
     wood = k.paint("kolos_deski", ["#2A1610", "#64301C", "#96543A"], scale=1.4, wrinkles=1.0, patches=("#2C2A24", 0.4), rough=0.8)  # fmt: skip
@@ -111,8 +131,9 @@ def figure():
         k.add(f"kolos_harmonia_{side}", m.ribbed(path, 6, 0.14), iron, arm)
         fore = k.empty(f"kolos_przedramie_{side}", arm, elbow, (0, 6 * way, 0))
         k.add(
-            f"kolos_beczka_{side}", m.barrel(0.5, 1.95, 13, 0.08, way + 3), wood, fore
+            f"kolos_beczka_{side}", m.barrel(0.5, 1.95, 13, 0.14, way + 3), wood, fore
         )
+        k.add(f"kolos_obrecze_{side}", hoops(0.5, 1.95), iron, fore)
         palm = k.empty(
             f"kolos_dlon_{side}", fore, (0, 0, -2.1), (0, -6 * way, 25 * way)
         )
@@ -134,7 +155,8 @@ def figure():
         leg,
     )
     shin = k.empty("kolos_golen", leg, (-0.05, 0, -0.85))
-    k.add("kolos_golen_beczka", m.barrel(0.58, 2.1, 15, 0.08, 9), wood, shin)
+    k.add("kolos_golen_beczka", m.barrel(0.58, 2.1, 15, 0.14, 9), wood, shin)
+    k.add("kolos_golen_obrecze", hoops(0.58, 2.1), iron, shin)
     k.add(
         "kolos_golen_sruby",
         m.bolts([(-0.3, -0.52, -0.2), (0.25, -0.54, -0.2)], 0.1),
@@ -159,7 +181,7 @@ def figure():
         )
     )
     k.add("kolos_kulak", f.gather(knuckles), red, fist)
-    back = k.empty("kolos_noga_tyl", root, (0.75, 0.55, 4.4), (-14, -8, 0))
+    back = k.empty("kolos_noga_tyl", root, (0.5, 0.6, 4.4), (28, -4, 0))
     k.add(
         "kolos_udo_tyl",
         m.ribbed([(0, 0, 0.1, 0.42), (0, 0, -0.9, 0.4)], 6, 0.14),
@@ -168,8 +190,13 @@ def figure():
     )
     k.add(
         "kolos_golen_tyl",
-        f.turned(m.barrel(0.52, 1.9, 11, 0.09, 4), 0, 0, (0.05, 0.1, -0.8)),
+        m.moved(m.barrel(0.5, 1.7, 11, 0.12, 4), (0, 0, -0.8)),
         dark,
         back,
     )
+    stump = [
+        m.ribbed([(0, 0, -2.4, 0.3), (0, 0.05, -2.8, 0.26)], 8, 0.13),
+        f.ball((0.34, 0.36, 0.28), (0, 0.08, -2.95)),
+    ]
+    k.add("kolos_stopa_tyl", f.gather(stump), iron, back)
     return root
