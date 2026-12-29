@@ -163,3 +163,4 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | maszyny | `miotlarz` | itoito 32b7e943_2 | `miotlarz_korpus`, `miotlarz_noga_0`, `miotlarz_noga_1`, `miotlarz_noga_2`, `miotlarz_noga_3`, `miotlarz_czapka`, `miotlarz_drut` | nogi i czapka są podrzędne wobec korpusu; korpus stoi na pustym obiekcie obróconym o 44°; recenzja: tak |
 | budowle | `kubel` | itoito 66fe0dac_6 | `kubel_wieza`, `kubel_kula`, `kubel_ramie_l`, `kubel_ramie_p`, `kubel_krople` | unosi się nad ziemią, najniższe nici są przy z = 0; ramiona mają punkt 0 przy kadłubie; recenzja: tak |
 | swiaty | `swiat_aleja` | itoito ff2dc4f9_6 | `swiat_aleja_slup` | słup światła `swiat_aleja_slup` świeci; prosta droga wzdłuż y, x od −7 do 7; recenzja: tak |
+| budowle | `krag` | itoito 941948a9_2 | `krag_widok`, `krag_wlosie`, `krag_stopnie` | obraz w otworze `krag_widok` świeci; pokazuj od przodu, tył jest gładki; po recenzji: duże płyty, kręte stopnie; recenzja: częściowo |
