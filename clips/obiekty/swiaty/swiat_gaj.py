@@ -11,14 +11,14 @@ import pogoda
 import zielnik as z
 
 PATTERN = "organic inside light buble_1.jpg: łuk z konarów, wiszące szklane lampy, okrągłe liście przy ziemi, zamglona trawa"
-SIZE = (181.19, 117.62, 78.13)  # metres: x, y, z
-LAMPS = (  # x, y, height of the ball, height of the bough, scale, look, disc
-    (-9, 21, 8.5, 28.5, 2.3, "bursztyn", True),
-    (8, 21, 20.5, 30, 2.3, "zielen", False),
-    (-16, 32, 13.5, 44, 1.9, "zielen", False),
-    (-1, 38, 18, 46, 1.8, "roza", False),
-    (15.5, 27, 14.5, 38, 1.9, "bursztyn", True),
-    (22, 31, 14, 40, 1.7, "bursztyn", False),
+SIZE = (178.47, 126.87, 79.20)  # metres: x, y, z
+LAMPS = (  # x, y, height of the ball, scale, look, disc
+    (-9, 21, 8.5, 2.3, "bursztyn", True),
+    (8, 21, 20.5, 2.3, "zielen", False),
+    (-16, 32, 13.5, 1.9, "zielen", False),
+    (-1, 38, 18, 1.8, "roza", False),
+    (15.5, 27, 14.5, 1.9, "bursztyn", True),
+    (22, 31, 14, 1.7, "bursztyn", False),
 )
 PARTS = (
     *(f"swiat_gaj_lampa_{i}_wahadlo" for i in range(len(LAMPS))),
@@ -26,12 +26,16 @@ PARTS = (
 )
 CAMERA = ((0, -40, 9), (0, 20, 15), 35)  # place, aim, lens
 BOUGHS = (
-    [(-29, 22, -1, 5.6), (-26.5, 22, 5, 4.2), (-26, 22, 14, 3.6), (-27, 22, 24, 3.6), (-30, 22, 36, 3.2), (-34, 22, 48, 2.6)],
-    [(-26, 22, 19, 2.6), (-20, 22, 27, 2.3), (-10, 21.5, 31, 2.0), (0, 21, 33, 1.9), (10, 21, 32.5, 1.8), (20, 22, 29, 2.0), (28, 23, 21, 2.4)],
+    [(-30, 22, -1, 6.6), (-27, 22, 5, 4.8), (-24.5, 22, 14, 3.9), (-25.5, 22, 24, 4.0), (-30, 22, 36, 3.2), (-34, 22, 48, 2.6)],
+    [(-26, 22, 17, 3.6), (-20.5, 22, 26, 2.8), (-10, 21.5, 31, 2.0), (0, 21, 33, 1.9), (10, 21, 32.5, 1.8), (20, 22, 29, 2.3), (30.5, 24, 20, 2.6)],
     [(-26, 23, 22, 2.2), (-17, 25, 31, 1.8), (-5, 27, 36, 1.6), (6, 28, 42, 1.2)],
-    [(32, 24, -1, 5.0), (30, 24, 6, 3.6), (30, 24, 18, 3.2), (32, 24, 32, 3.0), (30, 24, 48, 2.6)],
+    [(33, 24, -1, 6.2), (30.5, 24, 6, 4.2), (30, 24, 18, 3.2), (32, 24, 32, 3.0), (30, 24, 48, 2.6)],
     [(22, 18, -1, 1.5), (22.5, 18, 8, 0.95), (22, 18, 18, 0.9), (23, 19, 27, 0.9), (22, 20, 44, 0.8)],
     [(-4, 38, 40, 1.4), (8, 36, 36, 1.5), (20, 33, 33, 1.7), (31, 26, 27, 2.0)],
+    [(-27, 22, 33, 2.4), (-22, 29, 37, 1.7), (-14, 33, 39, 1.3), (-4, 38, 40, 1.4)],
+    [(9, 21, 32.5, 1.3), (15.5, 27, 35, 0.9), (20, 33, 33, 1.2)],
+    [(-14, 21.6, 30, 1.2), (-10, 21, 35, 0.8), (-9, 20, 41, 0.5), (-5, 19, 48, 0.3)],
+    [(14, 21.4, 31.5, 1.1), (17, 20.5, 36, 0.8), (15, 20, 42, 0.5)],
 )  # fmt: skip
 
 
@@ -43,9 +47,9 @@ def bush(rng, x, y, wide, high, count):
         h = high * (1 - q**2) * rng.uniform(0.5, 1.0)
         place = (x + wide * q * np.cos(a), y + 0.4 * wide * q * np.sin(a), h)
         way = (np.cos(a) + rng.normal(0, 0.4), 0.6 * np.sin(a), rng.uniform(0.1, 0.9))
-        size = rng.uniform(1.3, 2.9)
+        size = rng.uniform(2.0, 4.2)
         form = z.leaf(
-            size, 1.05 * size, 0.2, 0.22, 0.45, 0.05, int(rng.integers(9999)), 12, 9
+            size, 1.05 * size, 0.2, 0.14, 0.45, 0.025, int(rng.integers(9999)), 12, 9
         )
         out.append(z.aim(form, place, way, (rng.uniform(-0.4, 0.4), -1, 0.8)))
     return f.gather(out)
@@ -54,11 +58,12 @@ def bush(rng, x, y, wide, high, count):
 def figure():
     root = k.empty("swiat_gaj")
     rng = np.random.default_rng(8)
-    bark = k.paint("swiat_gaj_kora", ["#3A2A1C", "#74593F", "#AC9070"], scale=0.35, wrinkles=1.0, ribs=0.35, rib_rate=1.6, bands=0.7, rough=0.95)  # fmt: skip
+    bark = k.paint("swiat_gaj_kora", ["#2A1E14", "#5A4430", "#8E765A"], scale=0.35, wrinkles=1.0, ribs=0.3, rib_rate=2.3, bands=0.25, rough=0.95)  # fmt: skip
     boughs = [
         f.tube(q, 120, 40, relief=f.folds(0.35, 0.05, i)) for i, q in enumerate(BOUGHS)
     ]
     k.add("swiat_gaj_konary", f.gather(boughs), bark, root)
+    k.air("#3C381C", 60, 135, 0.85)  # olive mist between the far trees
     far = k.paint(
         "swiat_gaj_dalekie_pnie",
         ["#2E2A16", "#4E4624", "#6E6236"],
@@ -66,16 +71,17 @@ def figure():
         bands=0.5,
     )
     trunks = []
-    for i in range(34):
+    for i in range(18):
         y = rng.uniform(55, 130)
         x = rng.uniform(-0.75, 0.75) * (y + 40)
-        r = rng.uniform(0.7, 1.9)
-        trunks.append(f.tube([(x, y, -1, 1.4 * r), (x + rng.normal(0, 1), y, 20, r), (x + rng.normal(0, 3), y, 70, 0.8 * r)], 24, 14))  # fmt: skip
+        r = rng.uniform(0.35, 2.3)
+        trunks.append(f.tube([(x, y, -1, 1.4 * r), (x + rng.normal(0, 1.2), y, 20, r), (x + rng.normal(0, 4), y, 70, 0.7 * r)], 24, 14))  # fmt: skip
     k.add("swiat_gaj_pnie", f.gather(trunks), far, root)
+    k.air()
     green = z.leaf_paint(
-        "swiat_gaj_liscie", ["#26300E", "#566018", "#8E8E34"], "#A8A04C", 0.04
+        "swiat_gaj_liscie", ["#26300E", "#566018", "#8E8E34"], "#7C7A34", 0.04
     )
-    bushes = [(-28, 17, 7, 6, 60), (-24, 23, 5, 4, 30), (27, 17, 8, 9, 90), (33, 20, 7, 8, 50), (-4, 24, 5, 3.2, 34), (12, 26, 6, 4.5, 40)]  # fmt: skip
+    bushes = [(-27, 11, 8, 6.5, 52), (-22, 18, 5, 4, 34), (25, 9, 9, 9, 76), (31, 14, 8, 10, 54), (16, 14, 6, 4.5, 44), (-6, 24, 5, 2.8, 24), (12, 26, 6, 4, 30)]  # fmt: skip
     k.add("swiat_gaj_krzewy", f.gather([bush(rng, *q) for q in bushes]), green, root)
     twigs = []
     for path in (BOUGHS[1], BOUGHS[2], BOUGHS[5]):
@@ -111,15 +117,28 @@ def figure():
     blades = czesci.hairs(
         roots, ways, rng.uniform(3, 9, count), 0.16, (0, -0.1, -0.25), 0.05, 7, 3, 1
     )
+    k.air("#3C381C", 60, 135, 0.7)
     grass = k.paint("swiat_gaj_trawa", ["#2C3010", "#5C6020", "#8E8A3C"], scale=0.4)
+    k.air()
     k.add("swiat_gaj_trawa", blades, grass, root)
-    for i, (x, y, ball, bough, size, look, disc) in enumerate(LAMPS):
+    lines = np.vstack([f.curve(q, 80) for q in BOUGHS])
+    for i, (x, y, ball, size, look, disc) in enumerate(LAMPS):
+        over = lines[lines[:, 2] > ball + 5]  # the cords go up to the nearest bough
+        bough = over[np.argmin(np.hypot(over[:, 0] - x, over[:, 1] - y)), 2]
         low = ball - size * (banka.R + 0.36)
         place = k.empty(f"swiat_gaj_lampa_{i}", root, (x, y, low), size=size)
         banka.build(
             f"swiat_gaj_lampa_{i}", place, (bough - low) / size, look, disc, 220, i
         )
-    wisp = k.empty("swiat_gaj_ognik", root, (9, 48, 11))
+    tuft = []  # narrow leaves that the wisp lights from inside
+    for i in range(26):
+        a = np.pi * (i + 0.5) / 26 + rng.normal(0, 0.08)
+        form = z.leaf(rng.uniform(5, 9), rng.uniform(0.5, 0.9), 0.15, 0.2, 1.4, 0.02, i, 14, 7)  # fmt: skip
+        way = (np.cos(a), rng.normal(0, 0.35), 0.35 + np.sin(a))
+        tuft.append(z.aim(form, (9 + rng.normal(0, 1), 48, 1.5), way, (0, -1, 0.3)))
+    lime = z.leaf_paint("swiat_gaj_kepa", ["#6E7414", "#A2AC1E", "#CCD040"], "#D8DC60", 0.35)  # fmt: skip
+    k.add("swiat_gaj_kepa", f.gather(tuft), lime, root)
+    wisp = k.empty("swiat_gaj_ognik", root, (9, 48, 8.5))
     k.add(
         "swiat_gaj_ognik_jadro",
         f.ball(0.9),
@@ -129,7 +148,7 @@ def figure():
     k.add(
         "swiat_gaj_ognik_blask",
         f.ball(5),
-        z.halo("swiat_gaj_ognik_blask", "#B8B030", 0.8),
+        z.halo("swiat_gaj_ognik_blask", "#B8B030", 0.55),
         wisp,
     )
     return root
@@ -138,11 +157,11 @@ def figure():
 def mood(scroll=None, light=1.0):
     """Sky, ground and light. scroll: speed of the ground, for a drive. light: 0 is night."""
     pogoda.weather(
-        [(0, "#6A602C"), (0.08, "#5A5228"), (0.25, "#34341A"), (0.6, "#14160C")],
+        [(0, "#4A4220"), (0.08, "#3E3A1C"), (0.25, "#262614"), (0.6, "#14160C")],
         "#7A7448", 0.35, ["#2A2410", "#4E4420", "#7A6C38"], scroll, light,
         near=45, end=170, dunes=0.3, bump=0.06,
     )  # fmt: skip
-    k.lamp("low_sun", (-46, -18, 22), (-10, 24, 16), 26000 * light, "#FFD8A0", 8)
-    k.lamp("lanterns", (6, 8, 16), (0, 26, 14), 9000 * light, "#FFD890", 8)
-    k.lamp("side", (40, -10, 30), (26, 24, 14), 16000 * light, "#FFCC94", 8)
+    k.lamp("low_sun", (-46, -18, 22), (-10, 24, 16), 15000 * light, "#FFD8A0", 8)
+    k.lamp("lanterns", (0, 27, 14), (-20, 22, 16), 14000 * light, "#FFD890", 8)
+    k.lamp("side", (40, -10, 30), (26, 24, 14), 9000 * light, "#FFCC94", 8)
     k.lamp("deep", (0, 60, 30), (0, 90, 5), 30000 * light, "#C8B450", 20)
