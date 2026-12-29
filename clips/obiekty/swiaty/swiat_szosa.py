@@ -11,7 +11,7 @@ import las
 import pogoda
 
 PATTERN = "itoito 899edd4120175b0c_5.jpg: mokra szosa z żółtymi liniami, dwie wody po bokach, chude drzewa z wachlarzem gałązek, ciemna chmura, błękitny blask na horyzoncie"
-SIZE = (140.00, 294.15, 113.46)  # metres: x, y, z
+SIZE = (140.00, 347.03, 113.39)  # metres: x, y, z
 PARTS = ("swiat_szosa_drzewa",)
 CAMERA = ((2, -44, 8), (4, 40, 20), 27)  # place, aim, lens
 LINE = [
@@ -24,6 +24,11 @@ LINE = [
     (12, 165, 11),
     (24, 210, 15),
 ]
+WAY = [
+    *LINE,
+    (32, 236, 6),
+    (40, 262, -14),
+]  # behind the last hill the road goes below the water
 # distance to the road, y, height of the stem, radius, seed
 TREES = ((13, 26, 24, 1.0, 1), (12, 44, 19, 0.6, 2), (13, 47, 16, 0.42, 3), (11.5, 58, 17, 0.34, 4), (12.5, 62, 18, 0.36, 5), (13, 54, 13, 0.3, 6))  # fmt: skip
 
@@ -36,7 +41,7 @@ def figure():
     root = k.empty("swiat_szosa")
     rng = np.random.default_rng(8)
     k.air("#7C9CA4", 55, 200, 0.85)
-    road = k.paint("swiat_szosa_asfalt", ["#3E4446", "#5C6464", "#828A86"], scale=0.22, wrinkles=0.35, rough=0.55, patches=("#8A5830", 0.42))  # fmt: skip
+    road = k.paint("swiat_szosa_asfalt", ["#3E4446", "#5C6464", "#828A86"], scale=0.22, wrinkles=0.35, rough=0.55, patches=("#6C5442", 0.3))  # fmt: skip
     paint = k.paint("swiat_szosa_linie", ["#8A6418", "#D0A02C", "#F0D460"], scale=0.9, wrinkles=0.7, rough=0.8, patches=("#5A5040", 0.3))  # fmt: skip
     earth = k.paint(
         "swiat_szosa_brzeg",
@@ -56,7 +61,7 @@ def figure():
     half = 9.0
     k.add(
         "swiat_szosa_droga",
-        las.ribbon(LINE, [(-half, 0.16), (0, 0.2), (half, 0.1)]),
+        las.ribbon(WAY, [(-half, 0.16), (0, 0.2), (half, 0.1)]),
         road,
         root,
     )
@@ -67,9 +72,9 @@ def figure():
         wrinkles=1.0,
         rough=0.8,
     )
-    k.add("swiat_szosa_pas", las.ribbon(LINE, [(-half - 6, 0.12), (-half, 0.16)]), side, root)  # fmt: skip
-    lines = [las.ribbon(LINE, [(a - w, 0.2), (a, 0.24), (a + w, 0.2)]) for a, w in ((-half - 5.4, 0.42), (-half, 0.3), (half - 0.3, 0.2))]  # fmt: skip
-    path = f.curve(np.array(LINE, float), 400)
+    k.add("swiat_szosa_pas", las.ribbon(WAY, [(-half - 6, 0.12), (-half, 0.16)]), side, root)  # fmt: skip
+    lines = [las.ribbon(WAY, [(a - w, 0.2), (a, 0.24), (a + w, 0.2)]) for a, w in ((-half - 5.4, 0.42), (-half, 0.3), (half - 0.3, 0.2))]  # fmt: skip
+    path = f.curve(np.array(WAY, float), 400)
     for i in range(12, 380, 17):
         lines.append(las.ribbon(path[i : i + 8 : 2], [(-0.2, 0.26), (0.2, 0.26)], 8))
     k.add("swiat_szosa_pasy", f.gather(lines), paint, root)
@@ -85,8 +90,14 @@ def figure():
         ]
         if s < 0:
             across = [(-a, w) for a, w in across[::-1]]
-        form = las.ribbon(LINE, across, 500)
+        form = las.ribbon(WAY, across, 500)
         form.verts[:, 2] += lumps(form.verts) * (np.abs(form.c) < 0.99)
+        # on the hills the foot of the bank goes farther out, down to the bottom of the water
+        rows = form.verts.reshape(500, 5, 3)
+        foot, edge = (rows[:, 0], rows[:, 1]) if s < 0 else (rows[:, 4], rows[:, 3])
+        way = f.unit((foot - edge) * (1, 1, 0))
+        foot += way * np.maximum(foot[:, 2:] + 18, 0) * 1.3
+        foot[:, 2] = -18
         banks.append(form)
     # strips of driftwood along the edges
     for i in range(150):
