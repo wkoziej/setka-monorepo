@@ -86,6 +86,12 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "jeszcze-jeden/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "Na zdrowie!",
+        "about": "Pędziwiatr wozi kwiat samotnej Czaszce, a ona ma alergię.",
+        "folder": "na-zdrowie/out",
+        "files": "*/film.mp4",
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }
