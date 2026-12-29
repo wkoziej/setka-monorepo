@@ -1,0 +1,3 @@
+# Scenes are built from the Python code; .blend1 is the previous save of Blender.
+*.blend
+*.blend1

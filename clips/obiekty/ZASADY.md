@@ -78,10 +78,10 @@ Plik zawiera:
 - Z jednego obrazu zrób zwykle jeden główny obiekt i, jeżeli warto, jeden świat.
 
 ## Niezależna recenzja
-Autor nie ocenia sam siebie. Każdy obiekt i świat z obrazu ocenia Codex, zanim trafi do commita. Jedna recenzja obejmuje 3–4 obiekty.
-- Codex dostaje parami: obraz wzorcowy i arkusz podglądu, a także plik modelu. Nie podawaj mu swojej oceny.
-- Polecenie: `codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check --ephemeral --color never -C <clips/obiekty> -o <plik wyniku> -i <obraz1>,<arkusz1>,... - < <pytanie>`. Uruchom je w tle, z limitem 25 minut.
-- Pytanie dla każdego obiektu: (1) czy widz rozpozna wzór: tak, częściowo, nie; (2) które z 3–5 cech wzoru są widoczne, a których brakuje; (3) najwyżej trzy poprawki, od najważniejszej; (4) błędy geometrii: dziury, przenikanie, wiszące części.
+Autor nie ocenia sam siebie. Każdy obiekt i świat z obrazu ocenia Codex, zanim trafi do commita. Jedna recenzja obejmuje jeden obiekt. Gdy recenzja trwa, buduj następny obiekt.
+- Codex dostaje obraz wzorcowy, arkusz podglądu i plik modelu. Nie podawaj mu swojej oceny.
+- Polecenie: `codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check --ephemeral --color never -C <clips/obiekty> -o <plik wyniku> -i <obraz>,<arkusz> - < <pytanie>`. Uruchom je w tle, z limitem 25 minut.
+- Pytanie: (1) czy widz rozpozna wzór: tak, częściowo, nie; (2) które z 3–5 cech wzoru są widoczne, a których brakuje; (3) najwyżej trzy poprawki, od najważniejszej; (4) błędy geometrii: dziury, przenikanie, wiszące części.
 - Popraw potwierdzone uwagi i zrób nowy arkusz. Gdy ocena to „nie”, powtórz recenzję. Najwyżej dwie rundy, potem zapytaj użytkownika.
 - Gdy nie zgadzasz się z uwagą, zapisz powód w meldunku.
 - Wynik wpisz do tabeli gotowych obiektów w kolumnie „Uwagi”: `recenzja: tak` albo `recenzja: częściowo`.
@@ -119,7 +119,7 @@ Nie kopiuj ich. Przeczytaj nagłówki funkcji przed pracą.
 4. Poprawiaj, aż cechy z punktu 1 będą widoczne. Zwykle potrzeba od dwóch do czterech prób.
 5. Wpisz `SIZE`. Uruchom test, `uv run ruff check .` i `uv run ruff format .`.
 6. Dopisz wiersz do tabeli poniżej, uruchom `galeria.py` i pokaż arkusz użytkownikowi.
-7. Po 3–4 obiektach zrób niezależną recenzję, popraw uwagi, potem zrób commit i push.
+7. Zrób niezależną recenzję obiektu, popraw uwagi, potem zrób commit i push tego obiektu.
 
 Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej osoby.
 
