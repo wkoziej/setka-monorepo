@@ -1,5 +1,5 @@
 #!/bin/bash
-# ABOUTME: Makes one sheet of small pictures: a row for each shot. Three shots are made at the same time.
+# ABOUTME: Makes one sheet of small pictures: a row for each shot. JOBS=3 shots are made at the same time.
 # ABOUTME: Usage: podglad_ujec.sh <film folder> <sheet.png> "<shot> 1,60,120" ...
 cd "$(dirname "$0")" || exit 1
 export film=$(cd "../$1" && pwd) dir=$(mktemp -d); sheet=$2; shift 2
@@ -10,7 +10,7 @@ shot() {
   grep -hE "BUILT|Error|line [0-9]+, in" "$dir/$1.log" | tail -5
 }
 export -f shot
-n=0; for x in "$@"; do printf '%02d %s\n' $((n++)) "$x"; done | xargs -P 3 -L1 bash -c 'shot $0 $1 $2'
+n=0; for x in "$@"; do printf '%02d %s\n' $((n++)) "$x"; done | xargs -P "${JOBS:-3}" -L1 bash -c 'shot $0 $1 $2'
 uv run --no-project --with pillow python - "$dir" "$sheet" <<'P'
 import pathlib, sys
 from PIL import Image, ImageDraw
