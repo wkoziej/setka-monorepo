@@ -1,0 +1,157 @@
+# Biblioteka obiektów: zasady
+
+Obiekt to model 3D zbudowany kodem na podstawie obrazu. Filmy importują obiekt i dodają ruch, światło i kamerę.
+Kod jest źródłem. Pliki w `out/` są wynikiem i można je zawsze odtworzyć.
+
+## Podział pracy
+- Sesja „obiekty” tworzy pliki tylko w `clips/obiekty/`.
+- Sesja „filmy” pracuje w `clips/slimak-pustkowie/` i `clips/slimak-odbicia/`. Sesja „obiekty” tylko czyta te katalogi.
+- Zmiana w tych dwóch katalogach może zepsuć film w trakcie renderu, bo każde ujęcie czyta kod od nowa. Potrzebną zmianę narzędzia zgłoś użytkownikowi.
+- Jeden Blender naraz. Karta ma 8 GB, a druga sesja może renderować film. Używaj `podglad.sh`, bo czeka na swoją kolej.
+- Nie używaj `git stash` i nie zmieniaj gałęzi. Obie sesje mają wspólny katalog roboczy i wspólny indeks git.
+
+## Commit i push
+- Sesja „obiekty” zapisuje i wypycha tylko `clips/obiekty/`. Sesja „filmy” zapisuje i wypycha katalogi filmów.
+- Rób commit i push po każdym obiekcie, który przeszedł test, `ruff` i recenzję. To jest stała zgoda użytkownika. Nie zapisuj obiektów w połowie pracy.
+- Zawsze podaj ścieżkę: `git add clips/obiekty/<pliki>`, potem `git commit -m "feat(clips): ..." -- clips/obiekty`. Nie używaj `git add -A` ani `git add .` w katalogu głównym.
+- Opis commita jest po polsku, w stylu conventional commits. Nigdy nie używaj `--no-verify`. Gdy hak zgłosi błąd, popraw go.
+- Hak ma starszą wersję `ruff`. Sprawdź przed commitem: `uvx ruff@0.12.5 check .` i `uvx ruff@0.12.5 format --check .`.
+- Push: `git push origin emdash/animacja-0mxyd`. Nigdy nie używaj `--force`. Gdy push zostanie odrzucony, zatrzymaj się i napisz do użytkownika.
+- Nie zatrzymuj procesów Blendera, których nie uruchomiłeś.
+
+## Katalogi
+Obiekt leży w katalogu według tego, czym jest. Nazwa obrazu jest w `PATTERN`, a film nie ma wpływu na katalog.
+
+| Katalog | Co zawiera |
+|---|---|
+| `postacie/` | istoty i jeźdźcy z pojazdami |
+| `glowy/` | twarze, głowy, profile |
+| `lampy/` | rzeczy, których główną cechą jest światło |
+| `przyroda/` | rośliny, kamienie, muszle |
+| `budowle/` | wieże, bramy, twierdze, rampy |
+| `instrumenty/` | instrumenty muzyczne |
+| `maszyny/` | urządzenia i pojazdy bez postaci |
+| `swiaty/` | tła `swiat_<nazwa>.py` |
+| `narzedzia/` | wspólne moduły, na przykład `kamien.py` i `zielnik.py` |
+
+- W katalogu głównym zostają: `zaplecze.py`, `podglad.py`, `podglad.sh`, `galeria.py`, `test_obiekty.py`, `ruff.toml`, `ZASADY.md`.
+- Katalog powstaje razem z pierwszym plikiem. Nie twórz pustych katalogów ani dalszych podkatalogów.
+- Nowy rodzaj katalogu dodaj dopiero wtedy, gdy trzy obiekty nie pasują do tabeli. Zapisz go w tabeli i w meldunku.
+- Nazwa obiektu jest jedyna w całej bibliotece. `zaplecze.py` dodaje wszystkie katalogi do ścieżki, więc film pisze `import banka` i nie zna katalogu.
+- `podglad.sh` i test przyjmują samą nazwę obiektu. Wyniki są zawsze w `out/<nazwa>/`.
+- `out/galeria.html` pokazuje miniatury wszystkich obiektów według katalogów. Tworzy ją `galeria.py` z arkuszy i z pól `PATTERN`, `SIZE`, `PARTS`. Uruchom go po każdym nowym obiekcie.
+
+## Jeden obiekt = jeden plik
+Wzór: `przyroda/muszla.py`. Nazwa pliku jest krótką polską nazwą obiektu bez polskich znaków, na przykład `latarnia.py`.
+Nazwa nie może się powtarzać w `clips/slimak-pustkowie/` i `clips/slimak-odbicia/`.
+
+Plik zawiera:
+- dwie linie `ABOUTME:` (co to jest, co się rusza),
+- `import zaplecze` jako pierwszy import,
+- `PATTERN`: nazwa pliku obrazu i najważniejsze cechy wzoru,
+- `SIZE`: wymiary w metrach (x, y, z); wartość podaje `podglad.sh`,
+- `PARTS`: nazwy ruchomych części,
+- `figure()`: buduje obiekt i zwraca pusty obiekt główny o nazwie pliku.
+
+## Układ i nazwy
+- Główny obiekt jest w punkcie 0. Obiekt stoi na z = 0. Widz jest po stronie −y.
+- Pojazdy i zwierzęta jadą w stronę +x. Twarze patrzą na widza, w stronę −y.
+- Pędziwiatr z pojazdem ma około 7 m wysokości. Dobierz skalę do niego albo opisz inną w `ABOUTME`.
+- Każda nazwa siatki, pustego obiektu i materiału zaczyna się od nazwy pliku: `latarnia_szyba`.
+- Ruchoma część jest osobnym obiektem. Jej punkt 0 leży w osi obrotu.
+- Długa część (róg, kabel, kolec) ma atrybut `s` od nasady (0) do końca (1). `forma.tube` ustawia go sama.
+- Bez ruchu, świateł, kamery, nieba i podłoża. To należy do filmu.
+- Czerwone światło pozostaw dla wiadomości z filmu „Nadajnik”.
+
+## Światy (tła)
+Świat to plik `swiaty/swiat_<nazwa>.py`. Wzór: `swiaty/swiat_rownina.py`. Buduj świat, gdy obraz ma ciekawe tło, światło albo krajobraz.
+- `figure()`: dalekie rzeczy, na przykład skały, wieże, las. Środek sceny (około 40 m) zostaw pusty dla postaci.
+- `mood(scroll=None, light=1.0)`: niebo, podłoże, mgła i lampy. `scroll` przesuwa podłoże podczas jazdy, `light` mnoży moc lamp i jasność nieba.
+- `CAMERA`: miejsce, cel i ogniskowa pierwszego widoku.
+- `podglad.sh` robi dla świata jeden szeroki obraz.
+- Rzecz, którą można użyć osobno (wieża, drzewo, drzwi), zrób jako obiekt. Świat może ją importować.
+
+## Jedna sesja, jeden obiekt po drugim
+- Buduj obiekty po kolei we własnym kontekście. Styl jest wtedy spójny, a karta graficzna i tak obsługuje jeden podgląd naraz.
+- Agentów użyj tylko wtedy, gdy czekają więcej niż trzy obrazy i masz ścieżki do ich plików. Najwyżej dwóch agentów naraz: jeden obraz i jeden nowy plik na agenta.
+- Po pracy agenta sam obejrzyj arkusz i uruchom test. Tylko główna sesja zmienia tabelę w tym pliku.
+- Z jednego obrazu zrób zwykle jeden główny obiekt i, jeżeli warto, jeden świat.
+
+## Niezależna recenzja
+Autor nie ocenia sam siebie. Każdy obiekt i świat z obrazu ocenia Codex, zanim trafi do commita. Jedna recenzja obejmuje 3–4 obiekty.
+- Codex dostaje parami: obraz wzorcowy i arkusz podglądu, a także plik modelu. Nie podawaj mu swojej oceny.
+- Polecenie: `codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check --ephemeral --color never -C <clips/obiekty> -o <plik wyniku> -i <obraz1>,<arkusz1>,... - < <pytanie>`. Uruchom je w tle, z limitem 25 minut.
+- Pytanie dla każdego obiektu: (1) czy widz rozpozna wzór: tak, częściowo, nie; (2) które z 3–5 cech wzoru są widoczne, a których brakuje; (3) najwyżej trzy poprawki, od najważniejszej; (4) błędy geometrii: dziury, przenikanie, wiszące części.
+- Popraw potwierdzone uwagi i zrób nowy arkusz. Gdy ocena to „nie”, powtórz recenzję. Najwyżej dwie rundy, potem zapytaj użytkownika.
+- Gdy nie zgadzasz się z uwagą, zapisz powód w meldunku.
+- Wynik wpisz do tabeli gotowych obiektów w kolumnie „Uwagi”: `recenzja: tak` albo `recenzja: częściowo`.
+- Do Codexa wysyłaj tylko obrazy i modele klipów. Nie wysyłaj danych osobowych ani firmowych.
+
+## Meldunki do sesji „filmy”
+Po każdym gotowym obiekcie wyślij `SendMessage` do `filmy`: nazwa, katalog, co to jest, wymiary, ruchome części, nazwy świecących materiałów, ścieżka arkusza, stan testu, wynik recenzji i liczba gotowych obiektów.
+Gdy gotowych jest 7 obiektów z obrazów (bez przykładów), sesja „filmy” pisze scenariusz i buduje film około 3 minut.
+Po meldunku nie zmieniaj nazwy, wymiarów ani `PARTS` obiektu. Jeżeli zmiana jest konieczna, wyślij meldunek.
+
+## Narzędzia
+Nie kopiuj ich. Przeczytaj nagłówki funkcji przed pracą.
+- `forma.py`: bryły jako siatki: `tube`, `lathe`, `shell`, `ball`, `box`, `folds`, `gather`.
+- `rzezba.py`: glina `Clay`: `add`, `cut`, `carve`, `shape`. Dobra dla ciał, twarzy i skał.
+- `czesci.py`: włosy, skorupa z części maszyn, kamienie, łańcuch.
+- `glowa.py`: ludzka twarz z parametrami.
+- `zielnik.py`: liście `leaf`, `aim`, powierzchnia `sheet`; materiały `light`, `halo`, `bubble`, `lit`, `leaf_paint`.
+- `kamien.py`: pumeks `pumice`, nierówności `rough`, taśma `strap`, blask lampy na kamieniu `warm`, brak blasku `cold` (użyj go dla brył z `lathe`, `ball` i `sheet`).
+- `deska.py`: deska o dowolnym obrysie `outline`, `board`; `beads`, `coil`, `dial`, `strings`, `swirls`; rzeźbiony materiał `carved`.
+- `mechanika.py`: części maszyn i budowli `block`, `ribbed`, `barrel`, `disc`, `hand`, `grille`, `bolts`, `spring`, `drips`, `spires`, `loft`; materiał `rust`.
+- `pogoda.py`: niebo i podłoże świata w jednym wywołaniu `weather`, z parametrem `light`.
+- `kit.py`: `empty`, `add`, `paint`, `glass`, `merge`, `cut`.
+- Przykłady: `slimak-odbicia/budowle.py`, `slimak-odbicia/glowy.py`, `slimak-pustkowie/jajonosz.py`.
+
+## Styl
+- Surrealistyczne malarstwo olejne: matowe, zużyte powierzchnie, plamy, zmarszczki, złamane kolory.
+- Najpierw kontur i proporcje, potem duże części, na końcu faktura. Filtr malarski w filmie usuwa drobne szczegóły.
+- Zachowaj cechy, po których widz rozpozna obraz. Wypisz je, zanim zaczniesz modelować.
+- Zwykle wystarcza 200 000 ścian. Test dopuszcza mniej niż 600 000.
+
+## Praca nad obiektem
+1. Obejrzyj obraz. Wypisz 3–5 cech rozpoznawczych i ruchome części. Wybierz katalog.
+2. Utwórz plik z `PATTERN`, `SIZE`, `PARTS`. Test musi najpierw nie przejść: `uv run python -m pytest . -k <nazwa>`.
+3. Zbuduj model. Uruchom `./podglad.sh <nazwa>` i obejrzyj `out/<nazwa>/arkusz.png` obok wzoru.
+4. Poprawiaj, aż cechy z punktu 1 będą widoczne. Zwykle potrzeba od dwóch do czterech prób.
+5. Wpisz `SIZE`. Uruchom test, `uv run ruff check .` i `uv run ruff format .`.
+6. Dopisz wiersz do tabeli poniżej, uruchom `galeria.py` i pokaż arkusz użytkownikowi.
+7. Po 3–4 obiektach zrób niezależną recenzję, popraw uwagi, potem zrób commit i push.
+
+Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej osoby.
+
+## Gotowe obiekty
+| Katalog | Obiekt | Wzór | Ruchome części | Uwagi |
+|---|---|---|---|---|
+| przyroda | `muszla` | własny | `muszla_rog_l`, `muszla_rog_r` | przykład kontraktu |
+| swiaty | `swiat_rownina` | własny | brak | przykład świata |
+| lampy | `banka` | light buble_1 | `banka_wahadlo`, `banka_krazek` | `figure(look=...)`: `bursztyn`, `zielen`, `roza`; `build()` do użycia w świecie |
+| przyroda | `sadzonka` | light buble_2 | `sadzonka_lisc_0`–`5`, `sadzonka_dysk`, `sadzonka_szyba` | liście mają `s` od 0 do 1 |
+| lampy | `zyrandol` | light buble_7 | `zyrandol_tarcza_0`–`6` | tarcza kołysze się od góry taśmy |
+| glowy | `glowica` | stone Beksiński_2 | `glowica_wahadlo` | blask lampki jest zapisany na kamieniu |
+| glowy | `profil` | stone Beksiński_5 | `profil_plomien` | ogólny profil, nie portret; blask zapisany na kamieniu |
+| przyroda | `petla` | stone Dali_1 | `petla_luk`, `petla_kamyk`, `petla_zab`, `petla_stozek`, `petla_slonce_gora`, `petla_slonce_dol` | blask zapisany na kamieniu |
+| przyroda | `kamienie` | stone hiperrealistic_0 | `kamienie_0`–`62` | 0–2 stoją, reszta wisi w powietrzu |
+| lampy | `zarnik` | stone hiperrealistic_9 | `zarnik_kula_0`–`2` | 0 stoi na słupie |
+| instrumenty | `lutnie` | itoito 57247846_6 | `lutnie_0`–`2` | wiszą i kołyszą się od końca gryfu |
+| instrumenty | `gitary` | itoito 3510b88e_3 | `gitary_0`–`10` | 0–5 gitary, 6–10 skrzynki; punkt 0 na stopie |
+| swiaty | `swiat_gaj` | light buble_1 | `swiat_gaj_lampa_0_wahadlo`–`5`, `swiat_gaj_ognik` | łuk z konarów z lampami, trawa, las |
+| swiaty | `swiat_namiot` | light buble_2 | `swiat_namiot_luka` | wnętrze z tkaniny; `luka` świeci w szwie |
+| swiaty | `swiat_sciana` | stone hiperrealistic_0 i _9 | brak | ściana z kamieniami, 30 m od środka |
+| maszyny | `kolos` | itoito a1ce3d53_1 | `kolos_tulow`, `kolos_ramie_l`, `kolos_przedramie_l`, `kolos_dlon_l`, `kolos_ramie_p`, `kolos_przedramie_p`, `kolos_dlon_p`, `kolos_noga`, `kolos_golen`, `kolos_piesc`, `kolos_noga_tyl` | — |
+| maszyny | `blaszak` | itoito e0c4a894_4 | `blaszak_tulow`, `blaszak_glowa`, `blaszak_ramie_l`, `blaszak_dlon_l`, `blaszak_ramie_p`, `blaszak_dlon_p`, `blaszak_rekaw`, `blaszak_linka` | — |
+| postacie | `nosiciel` | itoito e0c4a894_3 | `nosiciel_jezdziec`, `nosiciel_reka_l`, `nosiciel_reka_p`, `nosiciel_noga_0`, `nosiciel_noga_1`, `nosiciel_noga_2`, `nosiciel_kolano_2`, `nosiciel_kabel` | jeździec nie ma twarzy |
+| maszyny | `piechur` | itoito d2dabdf5_0 | `piechur_tulow`, `piechur_czapa`, `piechur_ramie_l`, `piechur_ramie_p`, `piechur_noga_l`, `piechur_golen_l`, `piechur_noga_p`, `piechur_golen_p`, `piechur_plecy` | rury i węże na `piechur_plecy` |
+| maszyny | `kociol` | itoito 3df9b1aa_6 | `kociol_korpus`, `kociol_kolo_0`, `kociol_kolo_1`, `kociol_kolo_2`, `kociol_kolo_3`, `kociol_korba`, `kociol_pokretlo`, `kociol_komin` | koła obracają się wokół osi x |
+| maszyny | `zamiatacz` | itoito 76b74ed7_6 | `zamiatacz_glowa`, `zamiatacz_oko_l`, `zamiatacz_oko_p`, `zamiatacz_miotla`, `zamiatacz_noga_l`, `zamiatacz_noga_p`, `zamiatacz_kabel` | miotła kołysze się od barku |
+| postacie | `ryjec` | itoito 5ab4e544_6 | `ryjec_tulow`, `ryjec_leb`, `ryjec_wiertlo`, `ryjec_iskra` | `ryjec_wiertlo` obraca się wokół osi x; płomień świeci |
+| instrumenty | `basetla` | itoito 3600effe_1 | `basetla_korpus`, `basetla_struny`, `basetla_totem`, `basetla_stela` | — |
+| budowle | `brama` | itoito 96dfab98_3 | `brama_piszczalki`, `brama_oko`, `brama_beben`, `brama_galka_0`, `brama_galka_1` | 11 m; przejazd u dołu |
+| budowle | `misa` | itoito 5489c1f8_3 | `misa_maszty`, `misa_iglice`, `misa_krople` | 16 m |
+| budowle | `plyta` | itoito 5489c1f8_4 | `plyta_iglice`, `plyta_krople`, `plyta_korzenie` | 15 m |
+| budowle | `twierdza` | itoito ee66375f_1 i _6 | `twierdza_zar`, `twierdza_ekran`, `twierdza_sople`, `twierdza_antena` | wisi w powietrzu; `twierdza_zar` i `twierdza_ekran` świecą |
+| budowle | `kolyska` | itoito 6878043e_4 | `kolyska_siec`, `kolyska_krople` | `kolyska_siec` kołysze się od belki |
+| swiaty | `swiat_przepasc` | itoito 7c8436c1_0 | `swiat_przepasc_wieze`, `swiat_przepasc_sople` | podłogą jest pomost, `scroll` nie działa; wieże świecą, `light` je przyciemnia |
