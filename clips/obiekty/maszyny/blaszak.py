@@ -9,7 +9,7 @@ import kit as k
 import mechanika as m
 
 PATTERN = "itoito e0c4a89433cf1f04_4.jpg: morski sześcian ze szczeliną, głowa jak puszka, cienkie łukowe ramiona, gruby rękaw, płaskie stopy, linka"
-SIZE = (4.98, 3.40, 7.00)  # metres: x, y, z
+SIZE = (4.98, 3.38, 7.00)  # metres: x, y, z
 PARTS = (
     "blaszak_tulow", "blaszak_glowa", "blaszak_ramie_l", "blaszak_dlon_l", "blaszak_ramie_p", "blaszak_dlon_p",
     "blaszak_rekaw", "blaszak_linka",
@@ -23,7 +23,7 @@ def figure():
     )
     dark = m.rust("blaszak_ciemny", ("#1C2220", "#38443E", "#5A665C"), "#6A3218", 0.32)
     edge = k.paint(
-        "blaszak_rdza", ["#5A2410", "#A04A20", "#CC7838"], scale=2, wrinkles=0.8
+        "blaszak_rdza", ["#34160E", "#6A3220", "#965A3A"], scale=2, wrinkles=0.8
     )
     body = k.empty("blaszak_tulow", root, (0, 0, 2.55), (0, 0, -28))
     k.add(
@@ -33,7 +33,7 @@ def figure():
         body,
     )
     belly = f.lathe(
-        [(-0.75, 0.02), (-0.72, 0.85), (-0.35, 1.25), (0.1, 1.55), (0.12, 0.02)], 40, 48
+        [(-0.75, 0.02), (-0.72, 0.85), (-0.35, 1.05), (0.1, 1.2), (0.12, 0.02)], 40, 48
     )
     k.add("blaszak_brzuch", f.upright(belly, (0, 0, 0.55)), dark, body)
     rng = np.random.default_rng(2)
@@ -52,13 +52,13 @@ def figure():
         ((-1.25, -1.15), (-1.25, 1.15)),
     ]
     rims = [
-        f.tube([(*p, w, 0.045), (*q, w, 0.045)], 20, 8, relief=f.folds(6, 0.3, 1))
+        f.tube([(*p, w, 0.028), (*q, w, 0.028)], 20, 8, relief=f.folds(6, 0.3, 1))
         for p, q in lines
         for w in (0.62, 2.7)
     ]
     rims += [
         f.tube(
-            [(x, -1.15, 0.62, 0.045), (x, -1.15, 2.7, 0.045)],
+            [(x, -1.15, 0.62, 0.028), (x, -1.15, 2.7, 0.028)],
             20,
             8,
             relief=f.folds(6, 0.3, 2),
@@ -67,7 +67,7 @@ def figure():
     ]
     k.add("blaszak_krawedzie", f.gather(rims), edge, body)
     spots = np.stack(
-        [rng.uniform(-1.1, 1.1, 46), np.full(46, -1.2), rng.uniform(1.1, 2.55, 46)], -1
+        [rng.uniform(-1.1, 1.1, 18), np.full(18, -1.18), rng.uniform(1.1, 2.55, 18)], -1
     )
     k.add("blaszak_nity", m.bolts(spots, 0.03), edge, body)
     mouth = [
@@ -148,9 +148,9 @@ def figure():
         sleeve,
     )
     tube = (
-        [(-0.7, 0.02), (-0.72, 0.3), (-0.8, 0.34), (-1.9, 0.34)]
-        + [(-1.95 - 0.09 * i, 0.38 - 0.05 * (i % 2)) for i in range(8)]
-        + [(-2.7, 0.3), (-2.72, 0.02)]
+        [(-0.7, 0.02), (-0.72, 0.3), (-0.8, 0.34), (-1.55, 0.34)]
+        + [(-1.6 - 0.08 * i, 0.36 - 0.05 * (i % 2) - 0.008 * i) for i in range(8)]
+        + [(-2.25, 0.26), (-2.27, 0.02)]
     )
     k.add(
         "blaszak_rekaw_puszka",
@@ -160,7 +160,13 @@ def figure():
     )
     fingers = [
         f.tube(
-            [(0.45 + x, -0.1, -2.65, 0.07), (0.45 + 1.1 * x, -0.16, -2.95, 0.05)], 8, 8
+            [
+                (0.45 + x, -0.05, -2.2, 0.065),
+                (0.45 + 1.1 * x, -0.12, -2.42, 0.06),
+                (0.45 + x, 0.04, -2.58, 0.045),
+            ],
+            14,
+            8,
         )
         for x in (-0.18, -0.06, 0.06, 0.18)
     ]
@@ -195,15 +201,23 @@ def figure():
             root,
         )
         foot = f.lathe(
-            [(0, 0.02), (0, 1.0), (0.05, 0.95), (0.16, 0.6), (0.3, 0.32), (0.32, 0.02)],
+            [
+                (0, 0.02),
+                (0, 0.8),
+                (0.08, 0.79),
+                (0.1, 0.62),
+                (0.26, 0.5),
+                (0.42, 0.3),
+                (0.44, 0.02),
+            ],
             40,
             56,
-            relief=lambda s, t: 0.05 * np.sin(9 * t),
+            relief=lambda s, t: 0.012 * np.sin(9 * t),
         )
         k.add(
             f"blaszak_stopa_{side}",
             f.Shape(
-                (g := f.upright(foot)).verts * (1, 0.8, 1) + (x, y, 0),
+                (g := f.upright(foot)).verts * (0.95, 1.15, 1) + (x, y, 0),
                 g.faces,
                 g.s,
                 g.c,

@@ -142,7 +142,7 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | swiaty | `swiat_namiot` | light buble_2 | `swiat_namiot_luka` | wnętrze z tkaniny; `luka` świeci w szwie |
 | swiaty | `swiat_sciana` | stone hiperrealistic_0 i _9 | brak | ściana z kamieniami, 30 m od środka |
 | maszyny | `kolos` | itoito a1ce3d53_1 | `kolos_tulow`, `kolos_ramie_l`, `kolos_przedramie_l`, `kolos_dlon_l`, `kolos_ramie_p`, `kolos_przedramie_p`, `kolos_dlon_p`, `kolos_noga`, `kolos_golen`, `kolos_piesc`, `kolos_noga_tyl` | recenzja: tak |
-| maszyny | `blaszak` | itoito e0c4a894_4 | `blaszak_tulow`, `blaszak_glowa`, `blaszak_ramie_l`, `blaszak_dlon_l`, `blaszak_ramie_p`, `blaszak_dlon_p`, `blaszak_rekaw`, `blaszak_linka` | — |
+| maszyny | `blaszak` | itoito e0c4a894_4 | `blaszak_tulow`, `blaszak_glowa`, `blaszak_ramie_l`, `blaszak_dlon_l`, `blaszak_ramie_p`, `blaszak_dlon_p`, `blaszak_rekaw`, `blaszak_linka` | recenzja: tak |
 | postacie | `nosiciel` | itoito e0c4a894_3 | `nosiciel_jezdziec`, `nosiciel_reka_l`, `nosiciel_reka_p`, `nosiciel_noga_0`, `nosiciel_noga_1`, `nosiciel_noga_2`, `nosiciel_kolano_2`, `nosiciel_kabel` | jeździec nie ma twarzy |
 | maszyny | `piechur` | itoito d2dabdf5_0 | `piechur_tulow`, `piechur_czapa`, `piechur_ramie_l`, `piechur_ramie_p`, `piechur_noga_l`, `piechur_golen_l`, `piechur_noga_p`, `piechur_golen_p`, `piechur_plecy` | rury i węże na `piechur_plecy` |
 | maszyny | `kociol` | itoito 3df9b1aa_6 | `kociol_korpus`, `kociol_kolo_0`, `kociol_kolo_1`, `kociol_kolo_2`, `kociol_kolo_3`, `kociol_korba`, `kociol_pokretlo`, `kociol_komin` | koła obracają się wokół osi x |
