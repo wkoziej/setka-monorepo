@@ -141,7 +141,7 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | instrumenty | `gitary` | itoito 3510b88e_3 | `gitary_0`–`10` | 0–5 gitary, 6–10 skrzynki; punkt 0 na stopie; recenzja: częściowo |
 | swiaty | `swiat_gaj` | light buble_1 | `swiat_gaj_lampa_0_wahadlo`–`5`, `swiat_gaj_ognik` | łuk z konarów z lampami, trawa, las; recenzja: tak (uwagi czekają) |
 | swiaty | `swiat_namiot` | light buble_2 | `swiat_namiot_luka` | wnętrze z tkaniny; `luka` świeci w szwie; recenzja: częściowo |
-| swiaty | `swiat_sciana` | stone hiperrealistic_0 i _9 | brak | ściana z kamieniami, 30 m od środka; recenzja: częściowo (uwagi czekają) |
+| swiaty | `swiat_sciana` | stone hiperrealistic_0 i _9 | brak | ściana z kamieniami, 30 m od środka; recenzja: częściowo |
 | maszyny | `kolos` | itoito a1ce3d53_1 | `kolos_tulow`, `kolos_ramie_l`, `kolos_przedramie_l`, `kolos_dlon_l`, `kolos_ramie_p`, `kolos_przedramie_p`, `kolos_dlon_p`, `kolos_noga`, `kolos_golen`, `kolos_piesc`, `kolos_noga_tyl` | recenzja: tak |
 | maszyny | `blaszak` | itoito e0c4a894_4 | `blaszak_tulow`, `blaszak_glowa`, `blaszak_ramie_l`, `blaszak_dlon_l`, `blaszak_ramie_p`, `blaszak_dlon_p`, `blaszak_rekaw`, `blaszak_linka` | recenzja: tak |
 | postacie | `nosiciel` | itoito e0c4a894_3 | `nosiciel_jezdziec`, `nosiciel_reka_l`, `nosiciel_reka_p`, `nosiciel_noga_0`, `nosiciel_noga_1`, `nosiciel_noga_2`, `nosiciel_kolano_2`, `nosiciel_kabel` | jeździec nie ma twarzy; recenzja: częściowo |
