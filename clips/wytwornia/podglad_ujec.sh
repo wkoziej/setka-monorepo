@@ -1,16 +1,16 @@
 #!/bin/bash
-# ABOUTME: Makes one sheet of small pictures: a row for each shot. JOBS=3 shots are made at the same time.
+# ABOUTME: Makes one sheet of small pictures: a row for each shot. Each shot waits in the queue of the object previews.
 # ABOUTME: Usage: podglad_ujec.sh <film folder> <sheet.png> "<shot> 1,60,120" ...
 cd "$(dirname "$0")" || exit 1
 export film=$(cd "../$1" && pwd) dir=$(mktemp -d); sheet=$2; shift 2
 shot() {
   mkdir -p "$dir/$1"
-  blender -b --factory-startup --python-exit-code 1 -P kadry.py -- "$film" "$2" --scale 33 --samples 8 \
+  flock "$PWD/../obiekty/out/lock" blender -b --factory-startup --python-exit-code 1 -P kadry.py -- "$film" "$2" --scale 33 --samples 8 \
     --frames "$3" --out "$dir/$1" > "$dir/$1.log" 2>&1 </dev/null
   grep -hE "BUILT|Error|line [0-9]+, in" "$dir/$1.log" | tail -5
 }
 export -f shot
-n=0; for x in "$@"; do printf '%02d %s\n' $((n++)) "$x"; done | xargs -P "${JOBS:-3}" -L1 bash -c 'shot $0 $1 $2'
+n=0; for x in "$@"; do printf '%02d %s\n' $((n++)) "$x"; done | xargs -L1 bash -c 'shot $0 $1 $2'
 uv run --no-project --with pillow python - "$dir" "$sheet" <<'P'
 import pathlib, sys
 from PIL import Image, ImageDraw

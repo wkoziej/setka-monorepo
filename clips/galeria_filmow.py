@@ -62,6 +62,18 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "pan-pierwszy/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "Prosto do misy",
+        "about": "Kocioł rzuca kamieniami do misy, a Pędziwiatr pomaga mu głową.",
+        "folder": "prosto-do-misy/out",
+        "files": "*/film.mp4",
+    },
+    {
+        "title": "Jeszcze troszeczkę",
+        "about": "Ślimak odkrywa, że szczotka w myjni łaskocze.",
+        "folder": "jeszcze-troszeczke/out",
+        "files": "*/film.mp4",
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }
