@@ -1,0 +1,6 @@
+# ABOUTME: Ruff settings of this clip: the same as in the repository, without two rules of style.
+# ABOUTME: Motions are short lambdas of the frame (E731); the tools are imported after the path is set (E402).
+extend = "../../pyproject.toml"
+
+[lint]
+extend-ignore = ["E402", "E731"]
