@@ -71,10 +71,11 @@ def nostril(lean):
     return np.array(SKULL) + (0, 0, sink(lean)) + BIG * way
 
 
-def skull(last, lean, eyes=lambda i: 0.0, wind=lambda i: 0.0, second=None, warm=lambda i: 0.0):  # fmt: skip
+def skull(last, lean, eyes=lambda i: 0.0, wind=lambda i: 0.0, second=None, warm=lambda i: 0.0, tilt=lambda i: 0.0):  # fmt: skip
     """lean(frame): degrees; + to the plant, - back. eyes(frame): 1 = down to the plant.
 
-    second(frame): the same for the other eye, if it moves alone. warm(frame): 1 = friendly light."""
+    second(frame): the same for the other eye, if it moves alone. warm(frame): 1 = friendly light.
+    tilt(frame): degrees; the head goes to its side."""
     root = z.put(czaszka, SKULL, BIG, TURN)
     mask = k.lamp("mask", (-15, -16, 13), (2, 5, 8), 9000, "#FFD8A8", 5)
     z.only(mask, [o for o in root.children_recursive if o.type == "MESH"])
@@ -83,12 +84,20 @@ def skull(last, lean, eyes=lambda i: 0.0, wind=lambda i: 0.0, second=None, warm=
         root,
         last,
         loc=lambda i: (*SKULL[:2], sink(lean(i))),
-        rot=lambda i: (lean(i), 0, TURN),
+        rot=lambda i: (lean(i), tilt(i), TURN),
     )
     for side, look in (("l", eyes), ("p", second or eyes)):
-        z.move_part(f"czaszka_oko_{side}", last, rot=lambda i, look=look: (26 * look(i), 0, -24 * look(i)))  # fmt: skip
+        z.move_part(f"czaszka_oko_{side}", last, rot=lambda i, look=look: (26 * look(i), 0, -24 * look(i)), loc=lambda i, look=look: (-0.2 * look(i), -0.08 * look(i), -0.22 * look(i)))  # fmt: skip
     z.move_part("czaszka_galezie", last, rot=lambda i: (0.7 * r.wave(i, 1) - 5 * wind(i - 4), 0, 0))  # fmt: skip
     return root
+
+
+BLOWN = (-35, -45, -125, -40, -95, -125)  # degrees of the leaves in the full storm
+
+
+def leaf(n, wind):
+    """All leaves lie along the wind that blows away from the nose, whatever side they grow on."""
+    return 34 * wind if wind > 0 else BLOWN[n] * min(-wind / 1.8, 1.0)
 
 
 def plant(
@@ -102,21 +111,21 @@ def plant(
     low = droop or (lambda n, i: 0.0)
     for n in range(6):
         side = -1 if n in (0, 3) else 1
-        z.move_part(f"sadzonka_lisc_{n}", last, rot=lambda i, n=n, side=side: (0, 2.5 * sway(i) * r.wave(i, 1, 9 * n) + 34 * wind(i - 3 * (5 - n)) + 62 * side * low(n, i), 0))  # fmt: skip
+        z.move_part(f"sadzonka_lisc_{n}", last, rot=lambda i, n=n, side=side: (0, 2.5 * sway(i) * r.wave(i, 1, 9 * n) + leaf(n, wind(i - 3 * (5 - n))) + 62 * side * low(n, i), 0))  # fmt: skip
     glow = k.lamp("moss", (0, 0, 0), (0, 0, 1), 420, "#C8E878", 0.8)
     glow.parent = root
     glow.location, glow.rotation_euler = (0.2, -2.3, 5.6), (np.radians(65), 0, 0)
     # a small shell lives in the pot; it comes up only when the storm is over
-    shell = z.put(muszla, (0, 0, 0), 0.95, -62)
+    shell = z.put(muszla, (0, 0, 0), 0.95, -30)
     shell.parent = root
     k.act(
         shell,
         last,
         size=lambda i: 0.95 * max(horns(i), 0.001),
-        loc=lambda i: (-0.05, -1.3, 0.9 + 0.8 * horns(i)),
+        loc=lambda i: (-0.05, -1.3, 0.9 + 1.1 * horns(i)),
     )
     for side, late in (("l", 45), ("r", 80)):
-        k.act(k.obj(f"muszla_rog_{side}"), last, size=lambda i, q=late: max(horns(i - q), 0.001))  # fmt: skip
+        k.act(k.obj(f"muszla_rog_{side}"), last, size=lambda i, q=late: max(1.5 * horns(i - q), 0.001))  # fmt: skip
     return root
 
 
@@ -173,12 +182,14 @@ def patrzy(last):
 
 def wdech(last):
     # a... aa... aaa... and nothing
-    breath = lambda i: 0.5 * z.bump(i, 1, 3.5, 4.5, 6) + 0.8 * z.bump(i, 8, 11, 12, 13.5) + 1.2 * z.bump(i, 15, 20, 23, 25.5)  # fmt: skip
+    breath = lambda i: 0.75 * z.bump(i, 1, 3.5, 4.5, 6) + 1.0 * z.bump(i, 8, 11, 12, 13.5) + 1.3 * z.bump(i, 15, 20, 23, 25.5)  # fmt: skip
     night(last, breath)
     plant(last, lambda i: GIFT, breath)
+    # the head shakes at the end of each breath
+    tickle = lambda i: z.bump(i, 3, 3.6, 4.2, 4.8) + z.bump(i, 10.4, 11, 11.7, 12.3) + z.bump(i, 19, 20, 22.6, 23.6)  # fmt: skip
     back = lambda i: 0.4 * z.go(i, 9, 10) + 2.2 * z.go(i, 18, 21)
     hero(last, lambda i: HERO_GIFT - back(i), gaze=lambda i: (0, -24, 0))
-    skull(last, lambda i: -3 - 13 * breath(i) + 0.5 * r.wave(i, 12) * z.go(i, 19, 21) * (1 - z.go(i, 23, 24)), lambda i: 1 - z.go(i, 18, 20) + z.go(i, 25, 26), breath)  # fmt: skip
+    skull(last, lambda i: -3 - 13 * breath(i) + 1.5 * r.wave(i, 24) * tickle(i), lambda i: 1 - z.go(i, 18, 20) + z.go(i, 25, 26), breath)  # fmt: skip
     z.camera(last, lambda i: (-5, -43, 7.5), lambda i: (-4, 4, 8.8), 35)
     return z.LOOK
 
@@ -230,7 +241,9 @@ def a_psi(last):
     fly = lambda i: z.beats(i, (BLOW + 0.2, 0.0), (BLOW + 9, 1.0))
     x = lambda i: HERO_NEAR - 15.5 * (1 - (1 - np.clip((i - beat(BLOW + 0.15)) / 130, 0, 1)) ** 2.6)  # fmt: skip
     rear = lambda i: 24 * z.bump(i, BLOW + 0.1, BLOW + 1, BLOW + 4.5, BLOW + 5.4) + 5 * r.ring_down(i, [(beat(BLOW + 5.4), 1)], 9)  # fmt: skip
-    hero(last, x, rear, lambda i: (0, -24 + 24 * fly(i), 0))
+    # he is dizzy; then he looks at the skull and at the plant
+    dizzy = lambda i: 35 * r.ring_down(i, [(beat(BLOW + 6), 1)], 16, 0.6)
+    hero(last, x, rear, lambda i: (0, -24 + 24 * fly(i) - 28 * z.go(i, 17, 19) + 14 * z.go(i, 23, 25), dizzy(i)))  # fmt: skip
     seeds(last, beat(BLOW) + 2, lean)
     shake = lambda i: 0.25 * r.ring_down(i, [(beat(BLOW), 1)], 10, 1.9)
     z.camera(last, lambda i: (-8, -46, 7.0 + shake(i)), lambda i: (-7.5, 4, 7.6 + shake(i)), 38)  # fmt: skip
@@ -250,6 +263,7 @@ def ocalala(last):
         lambda i: 5 + 9 * z.go(i, 1, 12) - 3 * z.go(i, 22, 25),
         lambda i: 1.0,
         warm=lambda i: z.go(i, 1, 14),
+        tilt=lambda i: 5 * z.bump(i, 3, 10, 22, 26),
     )
     hero(last, lambda i: HERO_AFTER - 8 * (1 - z.go(i, 8, 18)), gaze=lambda i: (0, -14, 0))  # fmt: skip
     z.camera(last, lambda i: (-6 + 1.2 * z.go(i, 1, 20), -34 + 9 * z.go(i, 3, 20), 5.6), lambda i: (-5.5 + 1.8 * z.go(i, 1, 20), 3, 6.6), 38)  # fmt: skip
