@@ -110,6 +110,8 @@ FIRST_LIGHT = keys(
     (8, 4.6, 0.08), (9, 3, 0.55), (10, 1, 0.5), (10, 3, 0.1), (12, 4, 0.1), (13, 1, 0.42), (13, 2.5, 0.42), (13, 3, 0.2), (13, 4, 0.2), (14, 1, 0.75),
     (18, 1, 1), (31, 1, 1), (31, 3, 0.35), (31, 4, 0.3), (32, 1, 0), (36, 2, 0), (36, 3, 0.02), (37, 2, 0.24), (39, 4, 0.24), (40, 1, 0.36), (40, 4, 0.34), (41, 1, 0.24),
 )  # fmt: skip
+# the window beside it answers his last small gesture
+ANSWER = keys((40, 1, 0), (40, 3, 0.3), (41, 1, 0.12), (41, 3, 0.3))
 # the part of the wall that the return of the arm has put out again
 DARK = keys(
     (24, 1.5, 0), (24, 2.5, 0.18), (27, 1.5, 0.18), (27, 2.3, 0.09), (27, 2.7, 0.09), (27, 3.3, 0.18), (28, 4, 0.2), (29, 1.3, 0.5), (29, 3, 0.75), (30, 1, 0.9), (30, 4, 0.91), (31, 3, 1.05),
@@ -194,14 +196,15 @@ def windows(last, now):
         else:
             start = T(19, 1.3) + 2.4 * (row - half) / half
         on = ignite(start)
-        return lambda frame: on(frame) * (1 - float(np.clip((DARK(frame) - rank[q]) * 25, 0, 1)))  # fmt: skip
+        late = ANSWER if q == beside else lambda frame: 0
+        return lambda frame: on(frame) * (1 - float(np.clip((DARK(frame) - rank[q]) * 25, 0, 1))) + late(frame)  # fmt: skip
 
     for n, q in enumerate(spots):
         x, h = q
         y = front(tree, x, h, wide, high)
         level = light_of(q)
         levels.append(level)
-        color, most = ("#FFAE3C", 3.4) if q == first else ("#FFE2A8", 1.25)
+        color, most = ("#FFAE3C", 3.4) if q in (first, beside) else ("#FFE2A8", 1.25)
         look = glow(f"okno_{n}", color, last, now(level), most)
         k.add(f"pobudka_rama_{n}", f.box((wide + 0.5, 0.3, high + 0.5), (x, y + 0.2, h)), frame_look)  # fmt: skip
         k.add(f"pobudka_okno_{n}", f.box((wide, 0.2, high), (x, y - 0.02, h)), look)
@@ -302,7 +305,7 @@ CAMERAS = {
     "ostatni_rzad": [(0, (15, 7, 44.6), FIRST_AT, 50), (7, (13, 11, 44.6), FIRST_AT, 50)],
     "udalo_sie": [(0, (36, -45, 16), (1, -18, 22), 24), (11, (32, -41, 16), (1, -18, 22), 24)],
     "dobranoc": [(0, (6, 18, 42.6), FIRST_AT, 85)],
-    "po_cichu": [(0, (52, -66, 35), (1, 16, 33), 24), (15, (62, -78, 39), (1, 27, 41), 24)],
+    "po_cichu": [(0, (40, -50, 30), (1, 16, 33), 28), (9, (40, -50, 30), (1, 16, 33), 28), (15, (50, -64, 34), (1, 20, 37), 26)],
 }  # fmt: skip
 
 globals().update(o.shots(fabula.SHOTS, stage, CAMERAS))
