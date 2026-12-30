@@ -13,7 +13,7 @@ beat = z.beat
 WIDE, HIGH = 4.0, 9.0  # one board
 START = (-9.0, -2.0, 6.5)  # x of the boards at the beginning
 WALL = (-1.5, 2.5, 6.5)  # x of the boards when they are one wall
-NOSE = 5.35  # from the hero to the board that he pushes
+NOSE = 4.85  # from the hero to the board that he pushes
 HIDE = 4.6  # y of the hero behind the boards
 KID, FRONT = 0.85, (15.5, -4.5)  # size of the child and its place
 DEN = (6.4, 9.8)  # the place of the child behind the wall
@@ -37,8 +37,8 @@ def morning():
         fill_strength=0.6,
     )
     k.ground(["#8C9468", "#B4BC88", "#D8DCB0"], "#E6DCC0", near=50, end=220, dunes=0.3, bump=0.05)  # fmt: skip
-    k.lamp("sun", (-46, -40, 46), (0, 6, 3), 110000, "#FFE9C4", 7)
-    k.lamp("cool", (50, -30, 34), (0, 10, 4), 26000, "#A8CCE8", 16)
+    k.lamp("sun", (-46, -40, 46), (0, 6, 3), 88000, "#FFE9C4", 7)
+    k.lamp("cool", (50, -30, 34), (0, 10, 4), 22000, "#A8CCE8", 16)
     k.lamp("behind", (-6, 34, 26), (0, 4, 3), 30000, "#E8F0E0", 10)
     z.put(profil, tuple(FACE), 1.7, -14)
 
@@ -88,15 +88,15 @@ COUNT = 78.0  # the child looks at the stone face and counts
 
 
 def counting(i):
-    return 5 * abs(np.sin(np.pi * (i - 1) / 30))
+    return 17 * abs(np.sin(np.pi * (i - 1) / 30))
 
 
 def nos(last):
     morning()
     boards(last)
     turn = lambda i: z.beats(i, (12, 180.0), (14.5, COUNT))
-    child(last, lambda i: FRONT, turn, lambda i: counting(i) * z.go(i, 15, 16) + 9 * z.bump(i, 10, 10.6, 11, 11.8))  # fmt: skip
-    hero(last, route((0, -18, -6, 0), (15.5, -18, -6, 0), (21, -15.5, -5, 14)), lambda i: (0, 0, 0), lambda i: 6 * z.bump(i, 10.8, 11.4, 11.8, 12.6))  # fmt: skip
+    child(last, lambda i: FRONT, turn, lambda i: counting(i) * z.go(i, 15, 16) + 20 * z.bump(i, 10, 10.6, 11, 11.8))  # fmt: skip
+    hero(last, route((0, -18, -6, 0), (15.5, -18, -6, 0), (21, -15.5, -5, 14)), lambda i: (0, 0, 0), lambda i: 12 * z.bump(i, 11, 11.6, 12, 12.8))  # fmt: skip
     t = lambda i: z.go(i, 1.5, 11)
     z.camera(last, lambda i: mix(CLOSE[0], (0, -45, 9), t(i)), lambda i: mix(CLOSE[1], (0, 2, 4.4), t(i)), 34)  # fmt: skip
     return z.LOOK
@@ -118,12 +118,12 @@ def tutaj(last):
     morning()
     boards(last)
     b, c = START[1], START[2]
-    way = route((0, START[0] + 3.2, HIDE, 0), (3, b, HIDE, 0), (6, b, HIDE, 0), (9.5, c, HIDE, 0), (24, c, HIDE, 0))  # fmt: skip
-    look = lambda i: 150 * z.bump(i, 3, 3.8, 5, 6) - 60 * z.go(i, 17.5, 18.5)
-    hero(last, way, lambda i: (0, 8 + 14 * z.go(i, 17.5, 18.5), look(i)), lambda i: 5 * z.bump(i, 20, 20.6, 21, 21.8))  # fmt: skip
+    way = route((0, START[0] + 3.2, HIDE, 0), (3, b, HIDE, 0), (6, b, HIDE, 0), (9.5, c, HIDE, 0), (15.5, c, HIDE, 0), (17.5, c + 3.4, HIDE, 0), (21.5, c + 3.4, HIDE, 0), (23.5, c - 1, HIDE, 0))  # fmt: skip
+    look = lambda i: 150 * z.bump(i, 3, 3.8, 5, 6) - 55 * z.go(i, 17.8, 18.6)
+    hero(last, way, lambda i: (0, 8 + 14 * z.go(i, 17.5, 18.5), look(i)), lambda i: -11 * z.bump(i, 18.5, 18.8, 19.1, 20))  # fmt: skip
     x = lambda i: z.beats(i, (10, FRONT), (16, (14.2, -0.6)), (24, (14.2, -0.6)))
     turn = lambda i: z.beats(i, (8, COUNT), (10, 180.0), (13, 112.0), (16, 128.0))
-    child(last, x, turn, lambda i: counting(i) * (1 - z.go(i, 7, 8)) + 8 * z.bump(i, 16.5, 17, 17.5, 18.2))  # fmt: skip
+    child(last, x, turn, lambda i: counting(i) * (1 - z.go(i, 7, 8)) + 22 * z.bump(i, 19.6, 20.2, 20.7, 21.5))  # fmt: skip
     z.camera(last, lambda i: (4, -34, 5.8), lambda i: (4, 1, 4.1), 34)
     return z.LOOK
 
@@ -133,9 +133,9 @@ def pomysl(last):
     boards(last)
     child(last, lambda i: mix((14.2, -0.6), FRONT, z.go(i, 1, 4)), lambda i: z.beats(i, (0, 100.0), (2, COUNT)), lambda i: counting(i) * z.go(i, 4, 5))  # fmt: skip
     x = START[0] - WIDE / 2 - NOSE
-    way = route((0, -9, -9, 0), (9.5, -9, -9, 0), (14, x - 5, -4, -14), (15, x - 5, -4, -14), (19, x - 0.1, 0, 0), (21, x - 0.1, 0, 0))  # fmt: skip
-    look = lambda i: z.beats(i, (0, 0.0), (1, 85.0), (2.5, 85.0), (3.5, 48.0), (5, 48.0), (6, 26.0), (7, 26.0), (8, 60.0), (9, 0.0))  # fmt: skip
-    hero(last, way, lambda i: (0, -8 * z.bump(i, 0.5, 1, 7.5, 9), look(i)), lambda i: -6 * z.bump(i, 8.6, 9, 9.3, 10))  # fmt: skip
+    way = route((0, START[0] - 1, HIDE, 0), (4, -18.5, 3.5, -25), (5, -18.5, 3.0, -50), (13, -18.5, 3.0, -50), (18, x - 0.1, 0, 0), (21, x - 0.1, 0, 0))  # fmt: skip
+    look = lambda i: z.beats(i, (0, 0.0), (4, 0.0), (5, 5.0), (6.2, 5.0), (7, 38.0), (8.2, 38.0), (9, 72.0), (10.2, 72.0), (11, 35.0), (13, 35.0), (15, 0.0))  # fmt: skip
+    hero(last, way, lambda i: (0, -10 * z.bump(i, 11, 11.4, 12.5, 14), look(i)), lambda i: -13 * z.bump(i, 11, 11.4, 11.8, 12.8))  # fmt: skip
     z.camera(last, lambda i: (-2, -42, 11), lambda i: (-2, 1, 3.8), 34)
     return z.LOOK
 
@@ -146,7 +146,7 @@ def push(i, *keys):
     return a, max(a + WIDE, START[1])
 
 
-HALF = -5.0  # x of the first board at the end of "razem"
+HALF = -4.3  # x of the first board at the end of "razem"
 
 
 def razem(last):
@@ -167,7 +167,7 @@ def razem(last):
 
 def szczelina(last):
     morning()
-    keys = [(1, HALF), (11, HALF + 1.0), (18, WALL[0]), (30, WALL[0])]
+    keys = [(1, HALF), (11, HALF + 0.3), (18, WALL[0]), (30, WALL[0])]
     way = lambda i: push(i, *keys)
     boards(last, lambda i: way(i)[0], lambda i: way(i)[1])
     gap = (3.15, 0.0)
@@ -178,7 +178,7 @@ def szczelina(last):
     child(last, x, turn)
     back = lambda i: 2.5 * z.go(i, 20.5, 23)
     look = lambda i: 45 * z.bump(i, 23, 24, 25.5, 28)
-    hero(last, lambda i: (way(i)[0] - WIDE / 2 - NOSE - back(i), 0, 0), lambda i: (0, 6 - 16 * z.go(i, 22, 23.5), look(i)), lambda i: 5 * z.bump(i, 0, 1, 16, 19) + 5 * z.bump(i, 26, 26.5, 26.9, 27.6))  # fmt: skip
+    hero(last, lambda i: (way(i)[0] - WIDE / 2 - NOSE - back(i), 0, 0), lambda i: (0, 6 - 16 * z.go(i, 22, 23.5), look(i)), lambda i: 5 * z.bump(i, 0, 1, 16, 19) + 14 * z.bump(i, 25.6, 26.2, 26.7, 27.6))  # fmt: skip
     z.camera(last, lambda i: (0.5, -39, 8), lambda i: (0.5, 0, 4.1), 34)
     return z.LOOK
 
@@ -190,19 +190,19 @@ def schowany(last):
     morning()
     boards(last, lambda i: WALL[0], lambda i: WALL[1])
     x = WALL[0] - WIDE / 2 - NOSE - 2.5
-    way = route((0, x, 0, 0), (1, x, 0, 0), (6, x - 6, -3.0, 24), (7, x - 6, -3.0, 24), (12, x + 1.5, HIDE - 0.4, 22), (14, x + 4, HIDE, 0), (18, *INSIDE), (29, *INSIDE))  # fmt: skip
+    way = route((0, x, 0, 0), (1, x, 0, 0), (6, x - 6, -3.0, 24), (7, x - 6, -3.0, 24), (12, x + 1.5, HIDE - 0.4, 22), (16, x + 4, HIDE, 0), (22, *INSIDE), (29, *INSIDE))  # fmt: skip
     hero(last, way, lambda i: (0, 0, 60 * z.bump(i, 5, 6, 7, 9)))
-    z.camera(last, lambda i: (0.5 + 2 * z.go(i, 12, 19), -37 + 5 * z.go(i, 12, 19), 5.0), lambda i: (0.5 + 2 * z.go(i, 12, 19), 0, 4.4), 34)  # fmt: skip
+    z.camera(last, lambda i: (0.5 + 2 * z.go(i, 14, 23), -37 + 5 * z.go(i, 14, 23), 5.0), lambda i: (0.5 + 2 * z.go(i, 14, 23), 0, 4.4), 34)  # fmt: skip
     return z.LOOK
 
 
 def znalazlem(last):
     morning()
     boards(last, lambda i: WALL[0], lambda i: WALL[1])
-    hero(last, lambda i: INSIDE, lambda i: (0, 14 * z.go(i, 6, 7), 62 * z.go(i, 6, 7)), lambda i: -7 * z.bump(i, 7, 7.3, 7.6, 8.6))  # fmt: skip
-    child(last, lambda i: DEN, lambda i: 225.0, lambda i: 10 * z.bump(i, 8.6, 9.2, 9.6, 10.4))  # fmt: skip
-    up, t = lambda i: z.go(i, 0.5, 5.5), lambda i: z.go(i, 11, 19)
-    place = lambda i: mix(mix((2.5, -32, 5.0), (1.5, -7, 33), up(i)), CLOSE[0], t(i))
+    hero(last, lambda i: INSIDE, lambda i: (0, 14 * z.go(i, 6, 7), 62 * z.go(i, 6, 7)), lambda i: -15 * z.bump(i, 7, 7.3, 7.8, 8.8))  # fmt: skip
+    child(last, lambda i: DEN, lambda i: 225.0, lambda i: 24 * z.bump(i, 9, 9.6, 10.2, 11))  # fmt: skip
+    up, t = lambda i: z.go(i, 0.5, 5.5), lambda i: z.go(i, 12.3, 19)
+    place = lambda i: mix(mix((2.5, -32, 5.0), (1.5, -7, 27), up(i)), CLOSE[0], t(i))
     aim = lambda i: mix(mix((2.5, 0, 4.4), (3.2, 5.0, 2.6), up(i)), CLOSE[1], t(i))
     z.camera(last, place, aim, 34)
     return z.LOOK
