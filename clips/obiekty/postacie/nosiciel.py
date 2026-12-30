@@ -1,4 +1,4 @@
-# ABOUTME: Armoured box on three thick ribbed legs with rows of rings; a hooded figure without a face stands in it.
+# ABOUTME: Armoured box on three thick ribbed legs with rows of rings; a hooded figure with two amber eyes stands in it.
 # ABOUTME: The figure bends at nosiciel_jezdziec, its arms at the shoulders; each leg turns in its hip, knee and foot.
 import zaplecze  # noqa: F401
 import numpy as np
@@ -9,6 +9,7 @@ import forma as f
 import kit as k
 import mechanika as m
 import przegub
+import zielnik as z
 
 PATTERN = "itoito e0c4a89433cf1f04_3.jpg: obłe pancerne pudło z czerwonymi tabliczkami, żebrowane nogi z pierścieniami, zakapturzona postać z wyciągniętymi rękami"
 SIZE = (6.24, 4.39, 8.24)  # metres: x, y, z
@@ -78,6 +79,34 @@ def flat(form, low):
     """The form with a flat sole at the height low."""
     form.verts[:, 2] = np.maximum(form.verts[:, 2], low)
     return form
+
+
+def face(rider, dark):
+    """Dark slot of a visor in the front of the hood (-x), two eyes in it and a peak above them."""
+    middle, r, w = (-0.165, -0.035), 0.265, 1.69
+
+    def spot(angle, out=0.0, up=0.0):
+        a = np.radians(angle)
+        x, y = middle[0] - (r + out) * np.cos(a), middle[1] + (r + out) * np.sin(a)
+        return x, y, w + up
+
+    ends = [(q, 0.02 if abs(q) > 70 else 0.095) for q in range(-75, 76, 15)]
+    slot = f.tube([(*spot(q, -0.045), thick) for q, thick in ends], 60, 16)
+    black = k.paint("nosiciel_wizjer", ["#040403", "#080806"], rough=0.9)
+    k.add("nosiciel_wizjer", slot, black, rider)
+    eyes = [
+        f.turned(f.ball((0.04, 0.065, 0.065)), -q, 2, spot(q, 0.03)) for q in (-23, 23)
+    ]
+    k.add(
+        "nosiciel_oczy", f.gather(eyes), z.light("nosiciel_oczy", "#FF8418", 1.5), rider
+    )
+    # the peak is a crescent: it goes round the hood and is widest in front
+    turns = np.radians(np.linspace(-105, 105, 40))
+    rim = 0.2 + 0.28 * np.cos(turns / 1.17)
+    edge = [(-q * np.cos(a), q * np.sin(a)) for q, a in zip(rim, turns, strict=True)]
+    peak = d.board(d.outline(edge, 160), -0.025, 0.025, 0.02, (0, 0), 0.0)
+    peak = f.turned(f.turned(peak, 90, 0), -15, 1, (-0.2, -0.045, 1.88))
+    k.add("nosiciel_daszek", peak, dark, rider)
 
 
 def figure():
@@ -291,13 +320,15 @@ def figure():
         [
             (-0.04, 0.02, 1.3, 0.24),
             (-0.13, -0.02, 1.62, 0.27),
-            (-0.24, -0.06, 1.88, 0.25),
-            (-0.3, -0.08, 2.0, 0.17),
+            (-0.21, -0.05, 1.88, 0.24),
+            (-0.12, -0.03, 2.06, 0.14),
+            (0.06, 0, 2.2, 0.04),
         ],
         50,
         32,
     )
     k.add("nosiciel_kaptur", hood, dark, rider)
+    face(rider, dark)
     k.add(
         "nosiciel_plecak",
         m.block(0.34, 0.5, 0.75, (0.55, 0.15, 0.65), 0.9, 0.08, 0.08),
