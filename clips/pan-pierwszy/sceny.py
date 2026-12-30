@@ -3,6 +3,7 @@
 import numpy as np
 
 import scena as z  # opens the way to the library
+import forma as f
 import kit as k
 import krag
 import kubel
@@ -51,6 +52,13 @@ def car(last, place, turn=lambda i: 0.0, box=lambda i: 0.0, bow=lambda i: 0.0, t
     for n in range(4):
         z.move_part(f"muchomor_kolo_{n}{tag}", last, rot=lambda i: (0, -roll(i), 0))
     z.move_part(f"muchomor_kopula{tag}", last, rot=lambda i: (-FACE[1] * bow(i) + FACE[0] * tilt(i), FACE[0] * bow(i) + FACE[1] * tilt(i), look(i) + 15 * box(i) - 59))  # fmt: skip
+    # a rail holds the box when it is out
+    box_part = k.obj(f"muchomor_skrzynka{tag}")
+    form = next(o for o in box_part.children if o.type == "MESH")
+    middle = np.mean([v.co for v in form.data.vertices], axis=0)
+    rail = [tuple(middle - (*(q * FACE), 0)) for q in (0.0, 2.2)]
+    steel = k.paint("rail", ["#5C2018", "#A8402C", "#D87848"], rough=0.5)
+    k.add(f"rail{tag}", f.tube([(*q, 0.24) for q in rail]), steel, box_part)
     z.move_part(
         f"muchomor_skrzynka{tag}", last, loc=lambda i: (*(1.35 * box(i) * FACE), 0)
     )
@@ -89,10 +97,16 @@ WIDE = ((3.5, -46, 11), (0, 20, 7))
 CLOSE = ((0, 59, 6), (0, SIGN, 5.4))  # the first and the last picture
 
 
-def flight(last, t):
-    """The camera between the road (0) and the ring (1). It flies over the vehicles."""
+NEAR = ((-4.5, -33, 8.5), (-6, 0, 3.6))  # the parked hero and the road
+
+
+def flight(last, t, near=lambda i: 0.0):
+    """The camera between the road (0) and the ring (1). It flies over the vehicles. near(frame): 1 = at the parked hero."""
     up = lambda i: np.array((0, 0, 6 * np.sin(np.pi * t(i))))
-    z.camera(last, lambda i: tuple(np.array(mix(WIDE[0], CLOSE[0], t(i))) + up(i)), lambda i: mix(WIDE[1], CLOSE[1], t(i)), 32)  # fmt: skip
+    way = lambda n, i: mix(mix(WIDE[n], NEAR[n], near(i)), CLOSE[n], t(i))
+    z.camera(
+        last, lambda i: tuple(np.array(way(0, i)) + up(i)), lambda i: way(1, i), 32
+    )
 
 
 def arrive(i, a):
@@ -107,18 +121,21 @@ def arrive(i, a):
 
 def aleja(last):
     street()
-    x = lambda i: z.beats(i, (3, -5.0), (11, 0.0), (16, 0.0))
-    y = lambda i: z.beats(i, (3, -66.0), (14, -20.0), (16, -20.0))
+    x = lambda i: z.beats(i, (1, -5.0), (9, 0.0), (16, 0.0))
+    y = lambda i: z.beats(i, (1, -66.0), (12, -20.0), (16, -20.0))
     hero(last, lambda i: (x(i), y(i)), lambda i: 90 - steer(x, i))
     flight(last, lambda i: 1 - z.go(i, 0.5, 6.5))
     return z.LOOK
+
+
+NOD = 16.0  # the same polite bow of each Muchomor when its box comes out
 
 
 def naprzeciw(last):
     street()
     y = lambda i: z.beats(i, (8, -20.0), (14, HERO), (20, HERO))
     hero(last, lambda i: (0.0, y(i)), lambda i: 90.0)
-    car(last, lambda i: arrive(i, 0)[0], lambda i: arrive(i, 0)[1], lambda i: z.go(i, 15.5, 16.5), lambda i: 9 * z.bump(i, 10, 11.2, 11.4, 13))  # fmt: skip
+    car(last, lambda i: arrive(i, 0)[0], lambda i: arrive(i, 0)[1], lambda i: z.go(i, 16, 17), lambda i: 9 * z.bump(i, 10, 11.2, 11.4, 13) + NOD * z.bump(i, 16.5, 17.2, 17.6, 18.5))  # fmt: skip
     t = lambda i: z.go(i, 3, 15)
     z.camera(
         last,
@@ -169,7 +186,7 @@ def taniec(last):
     x = lambda i: z.beats(i, (0, 0.0), (3, -3.2), (4, -3.2), (7, 2.7), (8, 2.7), (10.7, -2.1), (12, -2.1), (13.4, 1.5), (14, 1.5), (15.4, -1.1), (16, -1.1), (17.4, 0.8), (18, 0.8), (19.4, 0.0))  # fmt: skip
     near = lambda i: z.go(i, 19.5, 21.5)
     duel(last, x, lambda i: HERO + 1.6 * near(i), lambda i: MEET - 1.6 * near(i), 3, bow=lambda i: 8 * z.bump(i, 21, 21.5, 22, 23))  # fmt: skip
-    z.move_part("nosiciel_jezdziec", last, rot=lambda i: (40 * z.go(i, 23, 24.5), 0, 0))
+    z.move_part("nosiciel_jezdziec", last, rot=lambda i: (15 * z.go(i, 23, 24.5), 0, -35 * z.go(i, 23, 24.5)), loc=lambda i: (0.8 * z.go(i, 23, 24.5), 0, 0))  # fmt: skip
     above(last, lambda i: z.go(i, 8, 25), (-3.0, -1, 2.0))
     return z.LOOK
 
@@ -230,8 +247,9 @@ def nastepny(last):
         last,
         lambda i: PARK,
         lambda i: 180.0,
-        lambda i: (0, 34 * z.go(i, 13, 14), gaze(i)),
+        lambda i: (0, 55 * z.go(i, 13, 14), gaze(i)),
     )
+    z.move_part("gaze", last, loc=lambda i: (0, 0, -0.6 * z.go(i, 13, 14)))
     away = lambda i: z.beats(i, (0, STOP), (12, (17.0, -66.0)), (24, (17.0, -66.0)))
     car(
         last,
@@ -239,6 +257,6 @@ def nastepny(last):
         lambda i: 16 * z.bump(i, 0, 3, 20, 24),
         look=lambda i: -80 * (1 - z.go(i, 0, 3)),
     )
-    car(last, lambda i: arrive(i, 0)[0], lambda i: arrive(i, 0)[1], lambda i: z.go(i, 11.5, 12.3), lambda i: 12 * z.bump(i, 10, 11, 11.2, 12.5), tag="_b")  # fmt: skip
-    flight(last, lambda i: z.go(i, 16, 23.8))
+    car(last, lambda i: arrive(i, 0)[0], lambda i: arrive(i, 0)[1], lambda i: z.go(i, 11.5, 12.3), lambda i: NOD * z.bump(i, 11.7, 12.4, 12.8, 13.7), tag="_b")  # fmt: skip
+    flight(last, lambda i: z.go(i, 16.5, 23.8), lambda i: z.bump(i, 6, 11, 15, 18.5))
     return z.LOOK
