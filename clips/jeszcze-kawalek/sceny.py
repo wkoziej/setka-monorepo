@@ -34,7 +34,7 @@ def dawn():
     swiat_gaj.figure()
     swiat_gaj.mood(light=0.7)
     # no lamp hangs behind a head
-    for n, up in ((0, 7), (4, 5), (5, 5)):
+    for n, up in ((0, 13), (1, 4), (2, 5), (3, 4), (4, 5), (5, 5)):
         k.obj(f"swiat_gaj_lampa_{n}").location.z += up
     k.sky(
         [(0, "#F0C0A8"), (0.1, "#DCA0A4"), (0.3, "#A888A8"), (0.7, "#5C5C84")],
@@ -102,7 +102,7 @@ def na_dole(last):
     board = seesaw(last, lambda i: -DOWN + shake(i))
     tilt = lambda i: -11 * z.bump(i, 3, 4.5, 4.8, 5.5) - 14 * z.bump(i, 15, 16.5, 16.8, 17.5)  # fmt: skip
     kid = lambda i: SEAT + 1.0 * z.go(i, 8, 10) - 1.0 * z.go(i, 20, 23)
-    nod = lambda i: 14 * z.bump(i, 11, 11.6, 11.9, 12.5) + 14 * z.bump(i, 12.5, 13.1, 13.4, 14.2)  # fmt: skip
+    nod = lambda i: 28 * z.bump(i, 11, 11.6, 11.9, 12.5) + 28 * z.bump(i, 12.5, 13.1, 13.4, 14.2)  # fmt: skip
     riders(last, board, lambda i: FAR, kid, lambda i: (0, -24, 0), tilt, nod)
     watcher(last, lambda i: -z.go(i, 2, 3.5) + 2 * z.go(i, 7.5, 9) - 2 * z.go(i, 14, 15.5))  # fmt: skip
     z.camera(last, lambda i: (0.5, -42, 5.5), lambda i: (0.5, 0, 5.2), 33)
@@ -113,7 +113,7 @@ def podpora(last):
     dawn()
     board = seesaw(last, lambda i: -DOWN)
     x = lambda i: FAR + 1.3 * z.go(i, 13, 16)
-    look = lambda i: (0, z.beats(i, (0, -24.0), (1.5, 38.0), (4, 38.0), (5.5, -6.0), (7, -6.0), (8, 26.0), (10, 26.0), (12, 6.0), (17, 6.0), (19, -24.0)), 0)  # fmt: skip
+    look = lambda i: (0, z.beats(i, (0, -24.0), (1.5, 38.0), (4, 38.0), (5.5, -6.0), (7, -6.0), (8, 26.0), (10, 26.0), (11, -14.0), (12, -14.0), (13, 6.0), (17, 6.0), (19, -24.0)), 0)  # fmt: skip
     riders(last, board, x, lambda i: SEAT, look, lambda i: 4 * z.bump(i, 12.5, 13.5, 14.5, 16) - 4 * z.bump(i, 15.5, 16.3, 16.5, 17.5), lambda i: 14 * z.bump(i, 19.5, 20.3, 21, 22))  # fmt: skip
     watcher(last, lambda i: -z.go(i, 5, 7))
     t = lambda i: z.go(i, 16, 21)
@@ -151,7 +151,7 @@ def odrobina(last):
 
 def rowno(last):
     dawn()
-    board = seesaw(last, lambda i: 4.5 * z.bump(i, 9.5, 12.5, 14, 18.5))
+    board = seesaw(last, lambda i: 4.5 * z.bump(i, 9.5, 12.5, 15.8, 19.5))
     kid = lambda i: SEAT + STEP * z.bump(i, 8, 9.5, 14, 15.5)
     look = lambda i: (0, -4 + 14 * z.bump(i, 10.5, 12, 13, 15) - 8 * z.bump(i, 15, 16.5, 19, 24), 0)  # fmt: skip
     riders(last, board, lambda i: EVEN, kid, look, nod=lambda i: 12 * z.bump(i, 3, 4, 5, 6))  # fmt: skip
@@ -184,7 +184,7 @@ def malutki(last):
 
 def jeszcze(last):
     dawn()
-    steps = [(-3, -1.0), (6.5, -1.0), (8, 1.0), (20, 1.0)]
+    steps = [(-3, -1.0), (7.5, -1.0), (9, 1.0), (20, 1.0)]
     board = seesaw(last, lambda i: play(i, *steps))
     kid = lambda i: SEAT + STEP * z.beats(i, *steps)
     look = lambda i: (
@@ -192,8 +192,8 @@ def jeszcze(last):
         -20 + 42 * (z.bump(i, 1.5, 2.2, 2.6, 3.3) + z.bump(i, 3.2, 3.9, 4.3, 5)),
         0,
     )
-    riders(last, board, lambda i: EVEN, kid, look, lambda i: 8 * (z.bump(i, 1.5, 2.2, 2.6, 3.3) + z.bump(i, 3.2, 3.9, 4.3, 5)), lambda i: 22 * z.bump(i, 5, 5.6, 6, 6.6))  # fmt: skip
-    watcher(last, lambda i: -1 + 2 * z.go(i, 4.5, 6) - 2 * z.go(i, 8.5, 10))
+    riders(last, board, lambda i: EVEN, kid, look, lambda i: 2 * (z.bump(i, 1.5, 2.2, 2.6, 3.3) + z.bump(i, 3.2, 3.9, 4.3, 5)), lambda i: 28 * z.bump(i, 5, 5.6, 6.3, 7))  # fmt: skip
+    watcher(last, lambda i: -1 + 2 * z.go(i, 4.5, 6) - 2 * z.go(i, 9.5, 11))
     t = lambda i: r.ease(i, beat(11.5), beat(19))
     z.camera(last, lambda i: mix((0.5, -43, 5.6), CLOSE[0], t(i)), lambda i: mix((0.5, 0, 5.2), CLOSE[1], t(i)), 32)  # fmt: skip
     return z.LOOK
