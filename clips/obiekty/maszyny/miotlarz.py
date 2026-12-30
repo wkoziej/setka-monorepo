@@ -1,5 +1,5 @@
 # ABOUTME: Rusty barrel robot with a yellow armour, a round face plate and four legs that are huge brooms.
-# ABOUTME: The body, each leg (origin in the hip), the flat cap and the wavy wire on the cap can move.
+# ABOUTME: The body, the flat cap and its wire can move; each broom turns in the hip and bends at miotlarz_kolano and miotlarz_stopa.
 import zaplecze  # noqa: F401
 import numpy as np
 
@@ -8,6 +8,7 @@ import forma as f
 import kamien
 import kit as k
 import mechanika as m
+import przegub
 
 PATTERN = "itoito 32b7e943b302684c_2.jpg: rdzawa beczka z żółtym pancerzem, okrągła tarcza czołowa, cztery nogi-miotły, płaska czapka z falującym drutem"
 SIZE = (7.04, 6.59, 9.39)  # metres: x, y, z
@@ -17,6 +18,7 @@ PARTS = (
     "miotlarz_noga_1",
     "miotlarz_noga_2",
     "miotlarz_noga_3",
+    *(f"miotlarz_{part}_{i}" for part in ("kolano", "stopa") for i in range(4)),
     "miotlarz_czapka",
     "miotlarz_drut",
 )
@@ -28,6 +30,19 @@ ARMOUR = (  # section across the axis: distance to the viewer, height
 )  # fmt: skip
 HIPS = ((-2.45, -0.75, -1.0), (-1.75, 2.1, -0.7), (1.75, -1.1, -1.0), (1.4, 1.35, -1.0))
 WIRE = ((0, 0, 0), (0.06, 0, 0.25), (0.35, 0, 0.42), (0.65, 0, 0.5), (0.95, 0, 0.95), (1.25, 0, 1.2), (1.45, 0, 1.75), (1.8, 0, 1.95), (1.95, 0, 2.2))  # fmt: skip
+
+KNEE, SOLE, BOW = (
+    0.47,
+    0.9,
+    0.05,
+)  # joints of a broom, relative to its length; BOW: the knee lies a little to the front
+
+
+def leg_of(i):
+    """The bones of the leg i. along: negative is forward, where the face plate looks."""
+    high = HIGH + HIPS[i][2]
+    parts = tuple(f"miotlarz_{q}_{i}" for q in ("noga", "kolano", "stopa"))
+    return przegub.Leg(parts, (-BOW, -KNEE * high), (BOW, (KNEE - SOLE) * high), axis=1)
 
 
 def facing(form, y, w, x=FACE):
@@ -67,6 +82,9 @@ def broom(high, r, bare, seed):
             path.append((x, y, w, thick * rng.uniform(0.75, 1.2)))
         out.append(f.tube(path, 9, 6))
     return f.gather(out)
+
+
+LEGS = [leg_of(i) for i in range(4)]
 
 
 def figure():
@@ -163,7 +181,16 @@ def figure():
     for i, (hip, r) in enumerate(zip(HIPS, (1.15, 1.05, 1.15, 1.05), strict=True)):
         high = HIGH + hip[2]
         leg = k.empty(f"miotlarz_noga_{i}", body, hip)
-        add(f"miotla_{i}", [broom(high, r, 0.12 if i else 0.17, 20 + i)], straw, leg)
+        knee = k.empty(f"miotlarz_kolano_{i}", leg, (-BOW, 0, -KNEE * high))
+        sole = k.empty(f"miotlarz_stopa_{i}", knee, (BOW, 0, (KNEE - SOLE) * high))
+        bundle = broom(high, r, 0.12 if i else 0.17, 20 + i)
+        down = -bundle.verts[:, 2] / high
+        straws = add(f"miotla_{i}", [bundle], straw, leg)
+        on_ground = down > SOLE
+        przegub.hook(
+            straws, knee, przegub.between(down, KNEE - 0.2, KNEE + 0.2) * ~on_ground
+        )
+        przegub.hook(straws, sole, on_ground)
         thick, n = (0.075, 6) if i else (0.11, 8)
         rods = [f.tube([(0.16 * np.cos(a), 0.16 * np.sin(a), -0.05, thick), (0.27 * np.cos(a), 0.27 * np.sin(a), -0.32 * high, 0.8 * thick)], 6, 10) for a in np.arange(n) * f.TAU / n]  # fmt: skip
         add(f"pret_{i}", rods, steel, leg)
