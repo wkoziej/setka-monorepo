@@ -40,3 +40,16 @@ def test_body_that_bends_keeps_the_foot_on_its_place():
     assert ciag.unbend((0.0, 0.0), 0, foot=(0, 1), pivot=4) == pytest.approx((0, 0))
     along, up = ciag.unbend((0.0, 0.0), 90, foot=(0, 1), pivot=4)
     assert (along, up) == pytest.approx((3, 3))
+
+
+def test_steady_way_keeps_its_speed_at_a_key():
+    x = ciag.steady((0, 0.0), (4, 4.0), (8, 8.0))
+    assert [x(1), x(31), x(61), x(91), x(999)] == pytest.approx([0, 2, 4, 6, 8])
+
+
+def test_steps_move_the_foot_only_in_the_air():
+    x = ciag.steps(0.0, (2, 4, 10.0), (6, 8, 20.0), high=3.0)
+    assert x(1) == x(31) == (0.0, 0.0)
+    assert x(46) == pytest.approx((5.0, 3.0))
+    assert x(61) == x(91) == pytest.approx((10.0, 0.0))
+    assert x(500) == pytest.approx((20.0, 0.0))

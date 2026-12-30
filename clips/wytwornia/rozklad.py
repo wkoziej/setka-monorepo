@@ -17,5 +17,16 @@ def spans(shots):
     return out
 
 
+def story(shots, jumps=None):
+    """First frame of each shot in the time of the story. jumps = {shot: bar of the story}; the next shots go on from there."""
+    out, first = {}, 1
+    for shot, bars in shots.items():
+        if jumps and shot in jumps:
+            first = beat((jumps[shot] - 1) * BAR // BEAT)
+        out[shot] = first
+        first += bars * BAR
+    return out
+
+
 def frames(shots):
     return BAR * sum(shots.values())

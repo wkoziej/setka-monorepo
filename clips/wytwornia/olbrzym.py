@@ -83,10 +83,11 @@ def camera(last, keys, shake=None):
     return cam
 
 
-def shots(plan, stage, cameras, shake=None):
+def shots(plan, stage, cameras, shake=None, jumps=None):
     """{shot: function(last)} for kadry.py. stage(last, now, shot) builds the world and the actors.
 
     now(fn) turns a track of the film into a motion of this shot. shake(frame of the film): metres.
+    jumps = {shot: bar}: the tracks of this shot and of the next ones go on from that bar of the story.
     """
     if set(plan) != set(cameras):
         raise ValueError(f"shots without a camera or a plan: {set(plan) ^ set(cameras)}")  # fmt: skip
@@ -100,7 +101,7 @@ def shots(plan, stage, cameras, shake=None):
 
         return build
 
-    return {name: one(name, first) for name, (first, _) in rozklad.spans(plan).items()}  # fmt: skip
+    return {name: one(name, first) for name, first in rozklad.story(plan, jumps).items()}  # fmt: skip
 
 
 def joint(name):

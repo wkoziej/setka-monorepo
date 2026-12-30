@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "obiekty"))
 import zaplecze  # noqa: F401
 
+import numpy as np
 import rozklad
 import ruch as r
 
@@ -21,6 +22,28 @@ def track(*keys):
     """Smooth way through (beat of the film, value or tuple). It stops at each key. The result is fn(frame of the film)."""
     points = [(rozklad.beat(n), value) for n, value in keys]
     return lambda frame: r.between(frame, points)
+
+
+def steady(*keys):
+    """Way through (beat of the film, value) with an even speed between the keys, for a march."""
+    beats, values = zip(*keys, strict=True)
+    return lambda frame: float(np.interp((frame - 1) / 15, beats, values))
+
+
+def steps(start, *moves, high):
+    """The way of one foot: moves are (beat of the lift, beat of the landing, place). fn(frame) -> (place, height)."""
+
+    def foot(frame):
+        n, place = (frame - 1) / 15, start
+        for lift, land, to in moves:
+            if n >= land:
+                place = to
+            elif n > lift:
+                s = (n - lift) / (land - lift)
+                return place + (to - place) * s * s * (3 - 2 * s), high * math.sin(math.pi * s)  # fmt: skip
+        return place, 0.0
+
+    return foot
 
 
 def clock(fn, first):

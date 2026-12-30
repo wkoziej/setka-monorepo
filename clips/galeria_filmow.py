@@ -116,6 +116,24 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "jeszcze-kawalek/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "Najdłuższy krok",
+        "about": "Olbrzym nie kończy kroku, żeby ktoś mały mógł przeczekać ulewę.",
+        "folder": "najdluzszy-krok/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Źrenica",
+        "about": "Czaszka wysoka jak góra patrzy na Pędziwiatra. Potem role się odwracają.",
+        "folder": "zrenica/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Ogrodnik",
+        "about": "Olbrzym na czterech miotłach uważa, żeby nie zdeptać małych kwiatów.",
+        "folder": "ogrodnik/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }

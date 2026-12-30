@@ -22,3 +22,9 @@ def test_each_film_has_about_two_minutes_and_no_gap():
         spans = list(rozklad.spans(shots).values())
         assert 2400 <= spans[-1][1] == rozklad.frames(shots) <= 2880, path
         assert all(a[1] + 1 == b[0] for a, b in itertools.pairwise(spans)), path
+
+
+def test_story_time_can_jump_over_a_boring_part():
+    shots = {"a": 2, "b": 1, "c": 1}
+    assert rozklad.story(shots) == {"a": 1, "b": 121, "c": 181}
+    assert rozklad.story(shots, {"b": 5}) == {"a": 1, "b": 241, "c": 301}
