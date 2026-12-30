@@ -1,5 +1,5 @@
 # ABOUTME: Armoured box on three thick ribbed legs with rows of rings; a hooded figure without a face stands in it.
-# ABOUTME: The figure bends at nosiciel_jezdziec, its arms at the shoulders; each leg turns in its hip.
+# ABOUTME: The figure bends at nosiciel_jezdziec, its arms at the shoulders; each leg turns in its hip, knee and foot.
 import zaplecze  # noqa: F401
 import numpy as np
 
@@ -8,16 +8,23 @@ import deska as d
 import forma as f
 import kit as k
 import mechanika as m
+import przegub
 
 PATTERN = "itoito e0c4a89433cf1f04_3.jpg: obłe pancerne pudło z czerwonymi tabliczkami, żebrowane nogi z pierścieniami, zakapturzona postać z wyciągniętymi rękami"
 SIZE = (6.24, 4.39, 8.24)  # metres: x, y, z
 PARTS = (
     "nosiciel_jezdziec", "nosiciel_reka_l", "nosiciel_reka_p", "nosiciel_noga_0", "nosiciel_noga_1",
-    "nosiciel_noga_2", "nosiciel_kolano_2", "nosiciel_kabel",
+    "nosiciel_noga_2", "nosiciel_kolano_0", "nosiciel_kolano_1", "nosiciel_kolano_2",
+    "nosiciel_stopa_0", "nosiciel_stopa_1", "nosiciel_stopa_2", "nosiciel_kabel",
 )  # fmt: skip
 SIDE = [(1.1, 0.0), (1.3, 0.4), (1.3, 0.95), (1.16, 1.5), (0.88, 1.96), (0.45, 2.26), (-0.05, 2.36), (-0.55, 2.2), (-0.95, 1.8), (-1.2, 1.25), (-1.3, 0.7), (-1.2, 0.2), (-0.85, 0.0)]  # fmt: skip
 
-
+# height of the hip above the knee and of the knee above the foot; BOW: the knee lies a little to the front
+BONES, BOW = ((1.05, 0.95), (1.05, 0.95), (1.55, 1.8)), 0.05
+LEGS = [
+    przegub.Leg(tuple(f"nosiciel_{q}_{i}" for q in ("noga", "kolano", "stopa")), (-bow, -a), (bow, -b))
+    for i, ((a, b), bow) in enumerate(zip(BONES, (BOW, BOW, 0), strict=True))
+]  # fmt: skip
 AROUND = (
     (-1, 0, 0),
     (1, 0, 0),
@@ -53,6 +60,18 @@ def rings(line, side, step, r, seed=0):
             )
         )
     return f.gather(out)
+
+
+def bend_leg(i, forms, leg):
+    """Knee and foot of the straight leg i: hooks bend its meshes."""
+    a, b = BONES[i]
+    knee = k.empty(f"nosiciel_kolano_{i}", leg, (0, -BOW, -a))
+    foot = k.empty(f"nosiciel_stopa_{i}", knee, (0, BOW, -b))
+    for form in forms:
+        low = -k.places(form)[:, 2]
+        sole = low > a + b
+        przegub.hook(form, knee, przegub.between(low, a - 0.4, a + 0.4) * ~sole)
+        przegub.hook(form, foot, sole)
 
 
 def flat(form, low):
@@ -186,14 +205,15 @@ def figure():
     )
     for i, (hip, path) in enumerate(legs):
         leg = k.empty(f"nosiciel_noga_{i}", root, hip)
-        k.add(
+        hose = k.add(
             f"nosiciel_noga_{i}_rura",
             flat(m.ribbed(path, 6, 0.09, 40), -2.4),
             dark,
             leg,
         )
         loops = [rings(path, way, 0.1, 0.12, 9 * i + j) for j, way in enumerate(AROUND)]
-        k.add(f"nosiciel_noga_{i}_pierscienie", f.gather(loops), wire, leg)
+        loops = k.add(f"nosiciel_noga_{i}_pierscienie", f.gather(loops), wire, leg)
+        bend_leg(i, (hose, loops), leg)
     leg = k.empty("nosiciel_noga_2", root, (1.95, 0.2, 3.75))
     drum = f.lathe(
         [
@@ -242,13 +262,16 @@ def figure():
         (-0.05, 0, -1.6, 0.48),
         (-0.15, 0, -2.16, 0.56),
     ]
-    k.add("nosiciel_golen", flat(m.ribbed(path, 6, 0.09, 40), -2.2), dark, knee)
-    k.add(
+    shin = k.add("nosiciel_golen", flat(m.ribbed(path, 6, 0.09, 40), -2.2), dark, knee)
+    loops = k.add(
         "nosiciel_noga_2_pierscienie",
         f.gather([rings(path, way, 0.1, 0.12, 20 + j) for j, way in enumerate(AROUND)]),
         wire,
         knee,
     )
+    foot = k.empty("nosiciel_stopa_2", knee, (-0.1, 0, -BONES[2][1]))
+    for form in (shin, loops):
+        przegub.hook(form, foot, -k.places(form)[:, 2] > BONES[2][1])
 
     rider = k.empty("nosiciel_jezdziec", body, (0.35, 0.05, 2.36), (0, 0, 24))
     robe = m.ribbed(
