@@ -1,0 +1,82 @@
+# ABOUTME: Giants that walk: the film gives tracks of the body and of the feet, the feet stay on their places on the ground.
+# ABOUTME: shots() makes the functions of all shots of a film from one stage and one table of cameras.
+import scena as z  # opens the way to the library
+import bpy
+import numpy as np
+
+import ciag
+import kit as k
+import przegub
+import rozklad
+
+# front: direction of the face in degrees at turn 0; legs: the range that the library has proved
+GAIT = {
+    "piechur": (-90, ciag.Range(1.3, 0.9, 1.4)),
+    "miotlarz": (224, ciag.Range(0.9, 0.8, 1.0)),
+    "nosiciel": (-90, ciag.Range(0.6, 0.4, 0.6)),
+    "kolos": (-90, ciag.Range(0.7, 0.7, 0.7)),
+    "blaszak": (-90, ciag.Range(0.5, 0.5, 0.6)),
+}
+
+
+def giant(module, last, place, heading, size, body=lambda i: 0.0, feet=None, down=lambda i: 0.0, sway=None):  # fmt: skip
+    """The giant looks to `heading` (degrees, 90 = +y). All motions are functions of the frame of the shot.
+
+    body(i): way to the front in metres. feet: {leg: fn(i) -> (way to the front, height)}, a missing leg stands.
+    down(i): how much lower the body is. sway(i): (x, y, z) of the whole body in degrees, small.
+    """
+    front, legal = GAIT[module.__name__]
+    turn = heading - front
+    root = z.put(module, place, size, turn)
+    way = np.array((np.cos(np.radians(heading)), np.sin(np.radians(heading)), 0))
+    k.act(root, last, loc=lambda i: tuple(np.array(place) + way * body(i) - (0, 0, down(i))), rot=(lambda i: tuple(np.add((0, 0, turn), sway(i)))) if sway else None)  # fmt: skip
+    legs = module.LEGS if isinstance(module.LEGS, dict) else dict(enumerate(module.LEGS))  # fmt: skip
+    for name, leg in legs.items():
+        foot = (feet or {}).get(name, lambda i: (0.0, 0.0))
+        rows = []
+        for i in range(1, last + 1):
+            ahead, high = foot(i)
+            goal = ciag.reach(ahead, high, body(i), down(i), size)
+            legal.check(goal, f"{module.__name__} {name} frame {i}")
+            rows.append(przegub.step(leg, *goal))
+        for part in rows[0]:
+            z.move_part(part, last, rot=lambda i, part=part: rows[i - 1][part])
+    return root
+
+
+def camera(last, keys, shake=None):
+    """keys: (beat of the shot, place, aim, lens), ... One key is a camera that stands. shake(i): metres."""
+    points = [(beat, (*loc, *aim, lens)) for beat, loc, aim, lens in keys]
+    row = lambda i: np.array(z.beats(i, *points), float)
+    move = shake or (lambda i: (0, 0, 0))
+    cam = k.camera(tuple(row(1)[:3]), tuple(row(1)[3:6]), float(row(1)[6]))
+    k.film(cam, last, lambda i: tuple(row(i)[:3] + move(i)), lambda i: tuple(row(i)[3:6]), lambda i: float(row(i)[6]))  # fmt: skip
+    cam.data.clip_end = 3000
+    cam.data.clip_start = 0.05
+    return cam
+
+
+def shots(plan, stage, cameras, shake=None):
+    """{shot: function(last)} for kadry.py. stage(last, now, shot) builds the world and the actors.
+
+    now(fn) turns a track of the film into a motion of this shot. shake(frame of the film): metres.
+    """
+    if set(plan) != set(cameras):
+        raise ValueError(f"shots without a camera or a plan: {set(plan) ^ set(cameras)}")  # fmt: skip
+
+    def one(shot, first):
+        def build(last):
+            now = lambda fn: ciag.clock(fn, first)
+            look = stage(last, now, shot)
+            camera(last, cameras[shot], now(shake) if shake else None)
+            return look or z.LOOK
+
+        return build
+
+    return {name: one(name, first) for name, (first, _) in rozklad.spans(plan).items()}  # fmt: skip
+
+
+def joint(name):
+    """Place of a part in the world on the present frame."""
+    bpy.context.view_layer.update()
+    return np.array(k.obj(name).matrix_world.translation)
