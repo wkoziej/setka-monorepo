@@ -4,14 +4,13 @@ Scenariusze i reguły napisał Codex (Astra). Poprawki z tej części mają pier
 
 ## Poprawki po sprawdzeniu modeli
 
-- **Nr 1.** `kolos` stoi na jednej nodze, która kończy się pięścią. Gdy ją podniesie, nie ma na czym stać. Film wymaga rozłożenia drugiej nogi (`kolos_noga_tyl`).
-- **Nr 2.** Nogi `miotlarz` są sztywne od biodra. Film wymaga miotły, która się ugina, albo kolan.
-- **Nr 3.** Nogi `bebniak` są sztywne od biodra. Obniżenie ciała wymaga kolan.
+- Olbrzymy mają ruchome nogi. Kąty kroku liczy `obiekty/narzedzia/przegub.py`. Zakresy ruchu są w `obiekty/ZASADY.md`.
+- **Nr 1.** `kolos` stoi na jednej nodze, która kończy się pięścią. Zanim ją podniesie, musi rozłożyć drugą nogę.
 - **Nr 4.** Zmiana historii: Ryjec wierci i widzi, że trąba też się kręci. Zatrzymuje wiertło i trąba staje. Rusza i trąba rusza. Ryjec jest pewny, że to on nią kręci. Odchodzi dumny, a trąba kręci się dalej bez niego. Finał to daleki plan: Ryjec jest małym punktem przy ogromnym leju.
-- **Nr 5.** `nosiciel` ma kolano tylko w jednej z trzech nóg. Wyprost wymaga kolan we wszystkich nogach.
-- **Nr 6 i 13.** Czaszka ma w obu filmach tę samą wysokość: 140 m. Najpierw trzeba sprawdzić, czy ruch oka widać z drogi i czy między zębami jest otwór.
-- **Nr 10.** `misa_krople` to jedna część. Drżenie jednej kropli wymaga osobnej kropli.
-- `blaszak` nie ma ruchomych nóg. W filmach 9 i 11 stoi w miejscu.
+- **Nr 5.** `nosiciel` podnosi ciało najwyżej o około 1,9 m. Wyprost musi wzmocnić ruch jeźdźca.
+- **Nr 6 i 13.** Czaszka ma w obu filmach tę samą wysokość: 140 m. Z drogi widać dobrze lewe oko. Obracają się źrenice, a nie gałki.
+- **Nr 7.** Jeden krok Piechura przenosi stopę najwyżej o około 29 m przy wysokości 46 m. Podróż ślimaka musi się w tym zmieścić.
+- **Nr 13.** Czaszka nie ma otworu na wylot. Ślimak może wjechać tylko do wnęki obok szczęki.
 - Skala: gdy ślimak jest duży na pierwszym planie, olbrzym traci wielkość. Ślimak ma stać blisko olbrzyma, a nie blisko kamery.
 
 ### A. Montaż i dynamika
