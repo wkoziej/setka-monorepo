@@ -1,0 +1,305 @@
+# ABOUTME: The film "Do widzenia": the hero bows to the eye of the gate, loses the eye of the skull in a niche of rock,
+# ABOUTME: and backs out to bow to it too. One timeline: tracks of the hero, of his head and of the pupils.
+import olbrzym as o  # opens the way to the library
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Vector
+
+import brama
+import ciag
+import czaszka
+import fabula
+import forma as f
+import kamienie
+import kit as k
+import scena as z
+import swiat_sciezka
+
+T, track, steady = ciag.tick, ciag.track, ciag.steady
+# the skull is 140 m high; it is turned by 30 degrees and leans 15, so its face looks down at the path
+SKULL, SKULL_SIZE, SKULL_TURN, SKULL_LEAN = (-80, 122, 8), 140 / 13, 30, 15
+# the passage of the gate lies along the path
+GATE, GATE_SIZE, GATE_TURN = (6.6, -21, 0), 6.5, 16
+NICHE = (74.0, 79.0, 101.0)  # y: the dark begins, is full, ends
+
+# --- the hero: y along the path ---
+WAY = steady(
+    (T(1), -66), (T(3), -43), (T(4, 3), -27), (T(5, 4), -12), (T(7), 3), (T(8), 10), (T(9), 26), (T(10), 39), (T(11), 54), (T(11, 3), 59),
+    (T(13, 3), 68), (T(14), 72), (T(15, 2), 83), (T(15, 4), 87), (T(26, 4), 87), (T(27, 3), 76), (T(28, 3), 65), (T(29), 60), (T(29, 2), 59),
+    (T(38), 59), (T(38, 3), 60), (T(39), 64), (T(40, 2), 74), (T(41, 2), 87),
+)  # fmt: skip
+# head of the hero: to the left and up, in degrees
+HEAD = track(
+    (T(6), (0, 0)), (T(6, 3), (-148, 36)), (T(7), (-148, 40)), (T(7, 2.5), (-148, -30)), (T(7, 3.2), (-148, -30)), (T(7, 4.6), (-148, 40)),
+    (T(8), (-120, 30)), (T(8, 2), (0, 4)), (T(9), (10, 8)), (T(9, 2), (35, 18)), (T(10), (75, 40)), (T(10, 3), (78, 32)), (T(11, 3), (90, 40)),
+    (T(12, 3), (94, 40)), (T(13, 3), (108, 40)), (T(14), (45, 14)), (T(15, 4), (0, 0)), (T(25, 3), (0, 0)), (T(26), (-148, -6)), (T(28), (-148, -6)),
+    (T(28, 3), (-120, 12)), (T(29, 3), (95, 40)), (T(30), (100, 37)), (T(34), (100, 40)), (T(34, 2), (100, 40)), (T(34, 4), (100, -30)),
+    (T(35, 2), (100, -30)), (T(35, 4), (100, 40)), (T(37, 2), (100, 40)), (T(37, 4), (0, 0)),
+)  # fmt: skip
+# both bows are the same: the head sinks and goes out, and the vehicle kneels on its front wheel
+BOW = track((T(7), 0), (T(7, 2.5), 1), (T(7, 3.2), 1), (T(7, 4.6), 0), (T(34, 2), 0), (T(34, 4), 1), (T(35, 2), 1), (T(35, 4), 0))  # fmt: skip
+KNEEL, REACH, SINK = 9, 1.0, 1.1  # degrees of the vehicle; metres of the head
+# the pupils of the skull: to the right of its face and down, in degrees; -12 is the gate, +28 is the niche
+GAZE = track(
+    (T(8), (-12, 6)), (T(8, 3), (8, 8)), (T(9, 2), (15, 9)), (T(10, 3), (20, 9)), (T(11, 3), (24, 9)), (T(13, 3), (27, 9)), (T(15), (28, 9)),
+    (T(16), (28, 9)), (T(16, 2), (28, 9)), (T(18), (28, 9)), (T(18, 2), (23, 11)), (T(18, 4), (23, 11)), (T(19, 3), (28, 9)), (T(22), (28, 9)),
+    (T(23), (18, 8)), (T(24, 2), (-12, 7)), (T(31), (-12, 7)), (T(32, 2), (25, 8)), (T(32, 3), (23, 9)), (T(33), (24, 8)), (T(35, 4), (24, 8)),
+    (T(36, 1.5), (24, 12)), (T(36, 2.5), (24, 12)), (T(36, 4), (24, 8)), (T(38), (24, 8)), (T(41), (28, 9)),
+)  # fmt: skip
+
+
+def road(y):
+    return float(swiat_sciezka.road(y)[0]), float(swiat_sciezka.road(y)[1])
+
+
+def place(frame):
+    y = WAY(frame)
+    x, base = road(y)
+    return x, y, base + 0.15
+
+
+def kneel(frame):
+    """The place of the hero; in a bow the rear goes up and the front wheel stays on the path."""
+    x, y, h = place(frame)
+    return x, y, h + 3.5 * np.sin(np.radians(KNEEL * BOW(frame)))
+
+
+def neck(frame):
+    """The way of the head in a bow: to where it looks, and down."""
+    a, power = np.radians(HEAD(frame)[0]), BOW(frame)
+    return REACH * power * np.cos(a), REACH * power * np.sin(a), -SINK * power
+
+
+def heading(frame):
+    y = WAY(frame)
+    return float(np.degrees(np.arctan2(8, road(y + 4)[0] - road(y - 4)[0])))
+
+
+def rock(name, size, place, paint, seed, turn=0.0):
+    """A stone with half sizes `size` round `place`."""
+    o = k.add(name, kamienie.stone(np.array(size, float), seed), paint, None, rot=(0, 0, turn))  # fmt: skip
+    o.location = place
+    return o
+
+
+def clear_trees():
+    """No tree stands in the gate, in the skull or between a camera and an actor."""
+    boxes = (((-125, 30), (20, 175)), ((-36, 50), (-45, 2)), ((-48, -12), (-25, 42)))
+
+    def taken(p):
+        inside = any(a < p.x < b and c < p.y < d for (a, b), (c, d) in boxes)
+        return inside or (-110 < p.y < 110 and p.x > road(p.y)[0] + 8)
+
+    for name in ("swiat_sciezka_pnie", "swiat_sciezka_galezie"):
+        ob = k.obj(name)
+        mesh = bmesh.new()
+        mesh.from_mesh(ob.data)
+        seen, doomed = set(), []
+        for start in mesh.verts:
+            if start in seen:
+                continue
+            island, todo = [start], [start]
+            seen.add(start)
+            while todo:
+                for edge in todo.pop().link_edges:
+                    for v in edge.verts:
+                        if v not in seen:
+                            seen.add(v)
+                            island.append(v)
+                            todo.append(v)
+            if any(taken(ob.matrix_world @ v.co) for v in island):
+                doomed += island
+        bmesh.ops.delete(mesh, geom=doomed, context="VERTS")
+        mesh.to_mesh(ob.data)
+        mesh.free()
+
+
+def rocks():
+    """The niche beside the jaw, the spur that hides the eye, the bright stone and the feet of the gate."""
+    stone = k.paint("film_rock", ["#2A1A16", "#5A3A2C", "#94705A"], scale=0.25, wrinkles=1.0, rough=0.95)  # fmt: skip
+    bright = k.paint("film_bright", ["#C8B090", "#F0DCB8", "#FFF4DC"], scale=0.6, wrinkles=0.6, rough=0.8)  # fmt: skip
+    for i, (y, high) in enumerate(((84, 13), (91, 15), (98, 14))):
+        rock(f"film_wall_{i}", (4.5, 5.5, high), (road(y)[0] + 13, y, road(y)[1] + 8), stone, 11 + i)  # fmt: skip
+    for i, (y, high) in enumerate(((85, 14), (93, 16), (99, 14))):
+        rock(f"film_side_{i}", (4.5, 6, high), (road(y)[0] - 13, y, road(y)[1] + 6), stone, 71 + i)  # fmt: skip
+    for i, (y, x) in enumerate(((84, 2), (92, -1), (99, -3))):
+        rock(f"film_roof_{i}", (14, 6.5, 5), (road(y)[0] + x, y, road(y)[1] + 16), stone, 21 + i)  # fmt: skip
+    rock("film_back", (14, 4, 14), (road(105)[0], 106, road(105)[1] + 6), stone, 31)
+    rock("film_spur", (5, 4, 21), (-5, 56, 17), stone, 41, 20)
+    rock("film_k", (1.9, 1.6, 1.7), (road(59)[0] + 5.2, 60, road(59)[1] + 1.2), bright, 51)  # fmt: skip
+    for i, (x, y, size) in enumerate(((34, -13, (11, 13, 20)), (-19, -28, (11, 12, 14)))):  # fmt: skip
+        rock(f"film_foot_{i}", size, (x, y, -size[2] + 1), stone, 61 + i)
+
+
+def land():
+    """Moss far below the ridge, so the world goes on to the edges of a wide picture and fades in the mist."""
+    k.air("#A898B0", 50, 190, 0.92)
+    moss = k.paint("film_land", ["#2A120A", "#6A3014", "#A85A24"], scale=0.04, wrinkles=1.0, rough=0.95)  # fmt: skip
+    k.add("film_land", f.box((450, 450, 0.5), (0, 80, -9)), moss)
+    k.air()
+
+
+def darkness(hero):
+    """Everything in the niche goes black: the line of the shadow runs over the hero from his head to his tail.
+
+    A thin cold rim stays on the hero and his eyes stay half lit, so his shape can be read in the dark.
+    """
+    parts = [o for o in hero.children_recursive if o.type == "MESH"]
+    skin = {slot.material for o in parts for slot in o.material_slots}
+    eyes = {slot.material for o in parts if o.name.startswith(("eye", "r_eye")) for slot in o.material_slots}  # fmt: skip
+    for mat in bpy.data.materials:
+        tree = mat.node_tree
+        out = next((n for n in tree.nodes if n.type == "OUTPUT_MATERIAL"), None) if tree else None  # fmt: skip
+        if not out or not out.inputs["Surface"].is_linked:
+            continue
+        add = tree.nodes.new
+
+        def math(op, a, b):
+            node = add("ShaderNodeMath")
+            node.operation = op
+            for socket, value in zip(node.inputs, (a, b)):
+                if isinstance(value, (int, float)):
+                    socket.default_value = value
+                else:
+                    tree.links.new(value, socket)
+            return node.outputs[0]
+
+        def ramp(value, a, b):
+            node = add("ShaderNodeMapRange")
+            node.clamp = True
+            tree.links.new(value, node.inputs["Value"])
+            node.inputs["From Min"].default_value, node.inputs["From Max"].default_value = a, b  # fmt: skip
+            return node.outputs["Result"]
+
+        where = add("ShaderNodeSeparateXYZ")
+        tree.links.new(
+            add("ShaderNodeNewGeometry").outputs["Position"], where.inputs[0]
+        )
+        x, y, h = where.outputs
+        fac = ramp(y, NICHE[0], NICHE[1])
+        for value, a, b in ((y, NICHE[2] + 2, NICHE[2]), (x, -10, -6), (x, 16, 13), (h, 27, 23)):  # fmt: skip
+            fac = math("MULTIPLY", fac, ramp(value, a, b))
+        black = add("ShaderNodeEmission")
+        black.inputs["Color"].default_value = (0.004, 0.002, 0.003, 1)
+        if mat in skin:
+            facing = add("ShaderNodeLayerWeight")
+            facing.inputs["Blend"].default_value = 0.5
+            black.inputs["Color"].default_value = (0.3, 0.34, 0.5, 1)
+            rim = math("POWER", facing.outputs["Facing"], 3.0)
+            tree.links.new(math("ADD", math("MULTIPLY", rim, 0.09), 0.02), black.inputs["Strength"])  # fmt: skip
+        mix = add("ShaderNodeMixShader")
+        tree.links.new(
+            math("MULTIPLY", fac, 0.6 if mat in eyes else 0.985), mix.inputs[0]
+        )
+        tree.links.new(out.inputs["Surface"].links[0].from_socket, mix.inputs[1])
+        tree.links.new(black.outputs[0], mix.inputs[2])
+        tree.links.new(mix.outputs[0], out.inputs["Surface"])
+
+
+def twin(part, parent):
+    """A copy of a part with its children."""
+    copy = part.copy()
+    bpy.context.collection.objects.link(copy)
+    copy.parent = parent
+    for child in part.children:
+        twin(child, copy).matrix_parent_inverse = child.matrix_parent_inverse.copy()
+    return copy
+
+
+def gate(last, now):
+    """The gate with a second eye on its back; both eyes follow the hero."""
+    root = z.put(brama, GATE, GATE_SIZE, GATE_TURN)
+    front = k.obj("brama_oko")
+    back = twin(front, root)
+    back.location, back.rotation_euler = (-0.2, 2.75, 2.4), (0, 0, np.pi)
+    back.scale = (0.72,) * 3
+    front.location.y -= 0.25
+    bpy.context.view_layer.update()
+    pale = k.paint("film_iris", ["#8A7444", "#CDB47C", "#EEDDAE"], scale=3, wrinkles=0.5, rough=0.5)  # fmt: skip
+    black = k.paint("film_pupil", ["#050404", "#0A0807", "#100C0A"], rough=0.3)
+    wake = now(steady((T(3), 0), (T(3, 3), 1)))
+    for n, (eye, turned) in enumerate(((front, 0.0), (back, 180.0))):
+        iris = k.empty(f"film_gate_iris_{n}", eye)
+        k.add(f"film_gate_white_{n}", f.ball((0.34, 0.12, 0.34), (0, -0.2, 0)), pale, iris)  # fmt: skip
+        k.add(f"film_gate_black_{n}", f.ball((0.19, 0.08, 0.19), (0, -0.3, 0)), black, iris)  # fmt: skip
+        here = eye.matrix_world.translation.copy()
+        inverse = root.matrix_world.to_3x3().inverted()
+
+        def look(i, here=here, inverse=inverse, turned=turned):
+            x, y, h = now(place)(i)
+            d = inverse @ (Vector((x, y, h + 6)) - here)
+            if turned:
+                d = Vector((-d.x, -d.y, d.z))
+            yaw = np.degrees(np.arctan2(d.x, max(-d.y, 0.01)))
+            down = np.degrees(np.arctan2(-d.z, np.hypot(d.x, d.y)))
+            return float(np.clip(yaw, -38, 38)), float(np.clip(down, -30, 34))
+
+        def rot(i, look=look, turned=turned, wake=wake):
+            yaw, down = look(i)
+            return (down * wake(i), 0, turned + yaw * wake(i))
+
+        def shift(i, look=look, wake=wake):
+            yaw, down = look(i)
+            return (0.22 * yaw / 38 * wake(i), 0, -0.2 * down / 34 * wake(i))
+
+        k.act(eye, last, rot=rot)
+        k.act(iris, last, loc=shift)
+
+
+def stage(last, now, shot):
+    swiat_sciezka.figure()
+    swiat_sciezka.mood()
+    # blue glass would look like a clue of the story
+    glass = k.obj("swiat_sciezka_szkielka")
+    glass.hide_render = glass.hide_viewport = True
+    bpy.context.view_layer.update()
+    clear_trees()
+    gate(last, now)
+    skull = z.put(czaszka, SKULL, SKULL_SIZE, SKULL_TURN)
+    skull.rotation_euler.x = np.radians(SKULL_LEAN)
+    for side in "lp":
+        # out of the deep frame, so the eye shows from the path
+        k.obj(f"czaszka_oko_{side}").location.y -= 0.65
+        k.obj(f"czaszka_zrenica_{side}").scale = (1.2, 1, 1.2)
+        z.move_part(f"czaszka_zrenica_{side}", last, rot=now(lambda i: (GAZE(i)[1], 0, GAZE(i)[0])))  # fmt: skip
+    rocks()
+    hero = z.driver(last, now(lambda i: place(i)[:2]), now(heading))
+    hero.animation_data_clear()
+    slope = lambda i: -np.degrees(np.arctan((road(WAY(i) + 4)[1] - road(WAY(i) - 4)[1]) / 8))  # fmt: skip
+    k.act(hero, last, loc=now(kneel), rot=now(lambda i: (0, slope(i) + KNEEL * BOW(i), heading(i))))  # fmt: skip
+    z.move_part("gaze", last, rot=now(lambda i: (0, -HEAD(i)[1], HEAD(i)[0])), loc=now(neck))  # fmt: skip
+    k.lamp("path", (40, 20, 40), (2, 40, 4), 16000, "#FFE0C0", 12)
+    k.lamp("eye", (-12, 36, 92), EYE, 60000, "#FFF0DC", 6)
+    land()
+    darkness(hero)
+    return z.LOOK
+
+
+EYE = (-36.5, 80, 66)  # the right eye of the skull, the one that the path can see
+FRONT = (9, 0, 46)  # a camera in front of this eye
+CAMERAS = {
+    "znajomy_las": [(0, (24, -93, 9), (5, -30, 11), 32), (7, (23, -88, 9), (5, -30, 11), 32)],
+    "oko_bramy": [(0, (24, -64, 34), (10, -36.5, 32), 70)],
+    "cala_droga": [(0, (86, -84, 34), (-14, 34, 28), 24), (7, (80, -76, 34), (-14, 34, 28), 24)],
+    "spojrzenie_wstecz": [(0, (28, 5, 8), (0, -3, 9), 32), (3, (28, 9, 8), (0, 0, 9), 32)],
+    "pierwszy_uklon": [(0, (25, 3, 8), (0, 0, 7.5), 32), (3, (25, 10, 8), (-0.5, 7, 7.5), 32)],
+    "ktos_jeszcze_patrzy": [(0, (38, 20, 16), (-30, 52, 22), 20), (2, (38, 20, 16), (-30, 52, 22), 20), (6, (38, 20, 16), (-30, 54, 28), 20)],
+    "rozpoznanie": [(0, (11, 22, 9), (-1, 41, 8), 45), (3, (12, 27, 10), (0, 46, 9), 45)],
+    "ostatni_jasny_kamien": [(0, (28, 37, 10), (-20, 73, 28), 20), (7, (27, 42, 10), (-20, 75, 29), 20)],
+    "odciete_oko": [(0, (30, 30, 14), EYE, 70), (2.5, (7, 52, 14), EYE, 70)],
+    "polkniety": [(0, (34, 52, 16), (7, 77, 13), 45)],
+    "urwany_ruch": [(0, FRONT, EYE, 100)],
+    "czekanie": [(0, (65, -14, 46), (-28, 76, 46), 40), (11, (62, -11, 46), (-28, 76, 46), 40)],
+    "nikogo": [(0, (30, 36, 18), (8, 68, 10), 48)],
+    "odpuszcza": [(0, FRONT, EYE, 85)],
+    "decyzja_w_cieniu": [(0, (1.5, 97, 17), (6.5, 72, 11), 30)],
+    "wraca": [(0, (32, 48, 13), (7, 73, 11), 50), (7, (35, 45, 13), (7, 70, 11), 50)],
+    "za_pozno": [(0, (27, 43, 10), (-20, 75, 29), 20), (3, (27, 43, 10), (-20, 75, 29), 20), (5, (33, 47, 10), EYE, 60), (7, (33, 47, 10), EYE, 60)],
+    "znalazla_go": [(0, FRONT, EYE, 100), (11, (8, 2, 47), EYE, 100)],
+    "do_widzenia": [(0, (-2, 41, 11), (8, 59, 10), 38)],
+    "odpowiedz": [(0, (49, 10, 26), (-24, 68, 29), 24), (11, (49, 10, 26), (-20, 70, 29), 24)],
+    "ostatnie_spojrzenie": [(0, (49, 10, 26), (-20, 70, 29), 24), (12, (63, -4, 32), (-19, 68, 31), 24)],
+}  # fmt: skip
+
+globals().update(o.shots(fabula.SHOTS, stage, CAMERAS))
