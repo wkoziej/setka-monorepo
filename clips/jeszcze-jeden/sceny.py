@@ -19,7 +19,7 @@ POT = np.array((2.5, -9.0, 0.0))  # the pot that guards the parking place
 EYE = POT + (0.68, -2.1, 8.85)
 SHELL = (-9.0, -42.0)
 # the cars: (x, y, heading); along the row their tails look at the gap, across the row their fronts look at the camera
-LIMO, CRUISER = (-10.8, ROW, 180.0), (10.7, ROW, 0.0)
+LIMO, CRUISER = (-10.3, ROW, 180.0), (10.1, ROW, 0.0)
 LIMO_ACROSS, CRUISER_ACROSS = (-9.0, ROW, 270.0), (14.4, ROW, -90.0)
 HERO, NUT = (-1.2, ROW - 0.6, -90.0), (6.4, ROW - 0.4, -90.0)
 WHEELS = {limuzyna: (1.02, 1.02), krazownik: (0.88, 0.88), orzech: (0.78, 0.78)}
@@ -88,9 +88,9 @@ def place(last, horns=lambda i: 1.0, watch=lambda i: 0.0, nod=lambda i: 0.0):
         f.pebbles(260, (-18.6, 18.6, back - 0.35, back + 0.35), (0.14, 0.34), 1),
         f.pebbles(90, (-18.9, -18.2, ROW - 5, back), (0.14, 0.34), 2),
         f.pebbles(90, (18.2, 18.9, ROW - 5, back), (0.14, 0.34), 3),
-        f.pebbles(30, (x - 1.7, x - 1.4, y - 1.4, y + 1.6), (0.08, 0.2), 4),
-        f.pebbles(30, (x + 1.4, x + 1.7, y - 1.4, y + 1.6), (0.08, 0.2), 5),
-        f.pebbles(26, (x - 1.7, x + 1.7, y + 1.5, y + 1.8), (0.08, 0.2), 6),
+        f.pebbles(30, (x - 2.0, x - 1.7, y - 1.8, y + 2.4), (0.16, 0.3), 4),
+        f.pebbles(30, (x + 1.7, x + 2.0, y - 1.8, y + 2.4), (0.16, 0.3), 5),
+        f.pebbles(26, (x - 2.0, x + 2.0, y + 2.4, y + 2.7), (0.16, 0.3), 6),
     ]
     for form in marks:
         v = form.verts
@@ -100,7 +100,7 @@ def place(last, horns=lambda i: 1.0, watch=lambda i: 0.0, nod=lambda i: 0.0):
     z.put(kadz, tuple(POT), 1.0)
     z.move_part("kadz_oko", last, rot=lambda i: (0, 0, watch(i)))
     z.move_part("kadz_wieza", last, rot=lambda i: (0, 0, nod(i)))
-    z.put(muszla, (x, y, height(x, y) - 0.2), 1.7, -72)
+    z.put(muszla, (x, y, height(x, y) - 0.2), 2.2, -62)
     for name, side in (("l", 1), ("r", -1)):
         inside = np.array(
             (0.35, 0.12 * side, 0.75)
@@ -121,7 +121,7 @@ def hop(root, last, at, high=0.5):
     k.act(rest, last, loc=lambda i: (0, 0, high * sum(np.sin(np.pi * np.clip((i - beat(b)) / 12, 0, 1)) for b in at)))  # fmt: skip
 
 
-TRY = [(8.6, ROW - 9.5, -4.0), (3.0, ROW - 4.0, -34.0), (0.9, ROW - 2.7, -30.0)]
+TRY = [(8.6, ROW - 9.5, -4.0), (3.0, ROW - 4.0, -34.0), (-0.1, ROW - 3.3, -20.0)]
 
 
 def oko(last):
@@ -136,30 +136,33 @@ def oko(last):
 
 def przymiarka(last):
     place(last, watch=lambda i: 14 * z.go(i, 0, 6))
-    push = lambda i: z.bump(i, 14.8, 15.2, 15.4, 17)
-    car(limuzyna, last, lambda i: (LIMO[0] - 0.35 * push(i), ROW, 180.0), lambda i: 3 * push(i) * r.wave(i, 6))  # fmt: skip
+    push = lambda i: z.bump(i, 18.8, 19.2, 19.4, 21)
+    car(limuzyna, last, lambda i: (LIMO[0] - 0.6 * push(i), ROW, 180.0), lambda i: 5 * push(i) * r.wave(i, 6))  # fmt: skip
     car(krazownik, last, still(CRUISER))
-    way = route((0, -5, ROW - 9.5, 0.0), (1, -5, ROW - 9.5, 0.0), (7, *TRY[0]), (9, *TRY[0]), (12.5, *TRY[1]), (15, *TRY[2]), (24, *TRY[2]))  # fmt: skip
-    look = lambda i: 60 * z.bump(i, 0, 0.6, 2, 3) + 150 * z.bump(i, 8, 9, 14, 15.5) - 60 * z.bump(i, 17, 18, 22, 23)  # fmt: skip
-    hero(last, way, lambda i: (0, 8 * z.bump(i, 8, 9, 14, 15), look(i)))
+    way = route((0, -5, ROW - 9.5, 0.0), (1, -5, ROW - 9.5, 0.0), (7, *TRY[0]), (9, *TRY[0]), (14, *TRY[1]), (19, *TRY[2]), (24, *TRY[2]))  # fmt: skip
+    look = lambda i: 60 * z.bump(i, 0, 0.6, 2, 3) + 150 * z.bump(i, 8, 9, 19, 20.5) - 60 * z.bump(i, 21, 22, 25, 26)  # fmt: skip
+    hero(last, way, lambda i: (0, 8 * z.bump(i, 8, 9, 19, 20), look(i)))
     z.camera(last, still((0.5, -64, 13.5)), still((0.5, ROW - 1, 4.4)), 37)
     return z.LOOK
 
 
+BESIDE = (-0.6, ROW - 5.7, 0.0)  # along the gap; both ends of the hero are outside it
+
+
 def centymetr(last):
-    ahead, back = (3.0, ROW - 4.6, -24.0), (1.0, ROW - 2.7, -22.0)
+    ahead, back = (2.4, ROW - 5.4, -14.0), (-0.1, ROW - 3.4, -19.0)
     place(last, watch=lambda i: 10 + 9 * z.bump(i, 3, 4, 5, 6) - 9 * z.bump(i, 9, 10, 11, 12), nod=lambda i: 4 * r.wave(i, 3) * z.bump(i, 19, 20, 22, 23))  # fmt: skip
     hit = lambda i: z.bump(i, 7.3, 7.6, 7.8, 9) + z.bump(i, 15.3, 15.6, 15.8, 17)
-    car(limuzyna, last, lambda i: (LIMO[0] - 0.3 * hit(i), ROW, 180.0), lambda i: 3 * hit(i) * r.wave(i, 6))  # fmt: skip
+    car(limuzyna, last, lambda i: (LIMO[0] - 0.65 * hit(i), ROW, 180.0), lambda i: 5 * hit(i) * r.wave(i, 6))  # fmt: skip
     tap = lambda i: z.bump(i, 11.3, 11.6, 11.8, 13)
-    car(krazownik, last, lambda i: (CRUISER[0] + 0.3 * tap(i), ROW, 0.0), lambda i: 3 * tap(i) * r.wave(i, 6))  # fmt: skip
-    way = route((0, *TRY[2]), (1, *TRY[2]), (4, *ahead), (7.5, *back), (11.5, 2.2, ROW - 3.6, -10.0), (15.5, 0.7, ROW - 2.5, -20.0), (24, 0.7, ROW - 2.5, -20.0))  # fmt: skip
-    hero(last, way, lambda i: (0, 8, 150 * z.bump(i, 4, 4.8, 6.8, 7.8) + 150 * z.bump(i, 12, 12.8, 15, 16) - 45 * z.bump(i, 17.5, 18.5, 20, 21) + 45 * z.bump(i, 20, 21, 25, 26)))  # fmt: skip
-    z.camera(last, still((0.5, -56, 19)), still((0.5, ROW - 1, 2.6)), 46)
+    car(krazownik, last, lambda i: (CRUISER[0] + 0.65 * tap(i), ROW, 0.0), lambda i: 5 * tap(i) * r.wave(i, 6))  # fmt: skip
+    way = route((0, *TRY[2]), (1, *TRY[2]), (4, *ahead), (7.5, *back), (11.5, -0.9, ROW - 4.6, 20.0), (15.5, -0.1, ROW - 3.4, -19.0), (16.3, -0.1, ROW - 3.4, -19.0), (19, *BESIDE), (24, *BESIDE))  # fmt: skip
+    hero(last, way, lambda i: (0, 8, 150 * z.bump(i, 4, 4.8, 6.8, 7.8) + 150 * z.bump(i, 12, 12.8, 15, 16) + 150 * z.bump(i, 18.6, 19.4, 20.6, 21.4) - 25 * z.bump(i, 21.2, 22, 25, 26)))  # fmt: skip
+    z.camera(last, still((0.5, -54, 25)), still((0.5, ROW - 1, 2.6)), 46)
     return z.LOOK
 
 
-OUT = [(0, 0.7, ROW - 2.5, 340.0), (4, 5.0, ROW - 9.0, 280.0), (7, 2.0, ROW - 11.5, 190.0), (9, -0.5, ROW - 11.7, 180.0), (15.5, -0.5, ROW - 11.7, 180.0), (18.5, -3.0, ROW - 13.6, 270.0), (20, -3.0, ROW - 13.6, 270.0)]  # fmt: skip
+OUT = [(0, *BESIDE[:2], 360.0), (4, 5.0, ROW - 9.0, 280.0), (7, 2.0, ROW - 11.5, 190.0), (9, -0.5, ROW - 11.7, 180.0), (14, -0.5, ROW - 11.7, 180.0), (17, -3.0, ROW - 13.6, 270.0), (20, -3.0, ROW - 13.6, 270.0)]  # fmt: skip
 
 
 def malutka(last):
@@ -167,7 +170,7 @@ def malutka(last):
     car(limuzyna, last, still(LIMO))
     car(krazownik, last, still(CRUISER))
     way = route(*OUT)
-    hero(last, way, lambda i: (0, 26 * z.bump(i, 9, 10, 15, 16), 20 * z.bump(i, 9, 10, 15, 16)))  # fmt: skip
+    hero(last, way, lambda i: (0, 26 * z.bump(i, 9, 10, 14, 15), 20 * z.bump(i, 9, 10, 14, 15)))  # fmt: skip
     x, y = SHELL
     z.camera(last, lambda i: (x - 0.6 + 0.6 * z.go(i, 0, 20), y - 9.5, 3.2), lambda i: (x + 3.0, y + 4, 2.7), 28)  # fmt: skip
     return z.LOOK
@@ -192,11 +195,11 @@ def sasiedzi(last):
     big = route((0, *CRUISER), (11, *CRUISER), (15.5, 16.4, ROW - 5.0, -55.0), (18.5, 17.4, ROW - 12.0, -90.0), (19.5, 17.4, ROW - 12.0, -90.0), (22.5, 16.0, ROW - 5.0, -70.0), (25, *CRUISER_ACROSS), (28, *CRUISER_ACROSS))  # fmt: skip
     car(krazownik, last, big)
     hero(last, still(HERO), lambda i: (0, 6, 55 * z.bump(i, 2, 3, 12.5, 13.5) * -1 + 55 * z.bump(i, 13, 14, 25.5, 27)))  # fmt: skip
-    z.camera(last, still((1.0, -70, 15)), still((1.0, ROW - 2, 3.4)), 34)
+    z.camera(last, still((1.0, -70, 15)), still((1.0, ROW - 2, 3.4)), 30)
     return z.LOOK
 
 
-CROOKED = (NUT[0] - 0.2, NUT[1] - 0.6, -76.0)
+CROOKED = (NUT[0], NUT[1] - 2.0, -60.0)
 
 
 def wolne(last):
@@ -206,19 +209,19 @@ def wolne(last):
     low = ROW - 11.6
     way = route((0, -36.0, low, 0.0), (1, -34.0, low, 0.0), (9, -3.0, low, 0.0), (13, 8.4, low - 2.5, -60.0), (15, 9.4, low - 4.5, -76.0), (16.5, 9.4, low - 4.5, -76.0), (22, *CROOKED), (28, *CROOKED))  # fmt: skip
     car(orzech, last, way)
-    sway = [(beat(14.6), 1.0), (beat(21.8), 1.5)]
-    z.move_part("orzech_kula", last, rot=lambda i: (2.0 * r.wave(i, 1), 9 * r.ring_down(i, sway, 14, 0.4), 0))  # fmt: skip
+    sway = [(beat(14.6), 1.0), (beat(21.8), 2.5)]
+    z.move_part("orzech_kula", last, rot=lambda i: (2.0 * r.wave(i, 1), 10 * r.ring_down(i, sway, 14, 0.4), 0))  # fmt: skip
     root = hero(last, still(HERO), lambda i: (0, 0, -60 + 125 * z.go(i, 3, 15)))
-    hop(root, last, (23.5,), 0.4)
+    hop(root, last, (23.5,), 0.8)
     z.camera(last, still((1.8, -70, 15)), still((1.8, ROW - 2, 4.0)), 35)
     return z.LOOK
 
 
 def rowniutko(last):
-    place(last, watch=lambda i: 24 * z.bump(i, 0, 1, 4, 6) - 20 * z.bump(i, 9.5, 11, 13, 14.5), nod=lambda i: 5 * z.bump(i, 0.5, 1.5, 4, 6))  # fmt: skip
+    place(last, watch=lambda i: 40 * z.bump(i, 0, 1, 4, 6) - 20 * z.bump(i, 9.5, 11, 13, 14.5), nod=lambda i: 18 * z.bump(i, 0.5, 1.5, 4, 6))  # fmt: skip
     car(limuzyna, last, still(LIMO_ACROSS))
     car(krazownik, last, still(CRUISER_ACROSS))
-    car(orzech, last, route((0, *CROOKED), (4, *CROOKED), (6, CROOKED[0] + 0.2, CROOKED[1] - 1.6, -84.0), (8.5, *NUT), (24, *NUT)))  # fmt: skip
+    car(orzech, last, route((0, *CROOKED), (4, *CROOKED), (6, CROOKED[0] + 0.2, CROOKED[1] - 1.6, -72.0), (8.5, *NUT), (24, *NUT)))  # fmt: skip
     z.move_part("orzech_kula", last, rot=lambda i: (0, 8 * r.ring_down(i, [(beat(8), 1.0)], 14, 0.4), 0))  # fmt: skip
     hero(last, still(HERO), lambda i: (0, 0, 60 * z.bump(i, 3, 4, 8, 9.5)))
     t = lambda i: z.go(i, 11, 23.5)
