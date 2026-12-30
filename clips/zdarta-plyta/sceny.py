@@ -44,7 +44,7 @@ def theatre():
     swiat_namiot.mood(light=0.24)
     k.lamp("gold", (-18, -32, 26), (0, 6, 6), 21000, "#FFB868", 7)
     k.lamp("teal", (36, -12, 24), (4, 8, 6), 26000, "#48B0C8", 9)
-    k.lamp("players", (-4, -8, 30), (-2, 13, 9), 15000, "#FFD090", 5)
+    players = k.lamp("players", (-4, -8, 30), (-2, 13, 9), 15000, "#FFD090", 5)
     k.lamp("record", (2, -4, 24), (0, 0, 7), 15000, "#FFE2B0", 3).data.spread = 0.8
     wood = k.paint("boards", ["#3A1A18", "#6C2C28", "#94493A"], scale=0.6, wrinkles=0.6, rough=0.7)  # fmt: skip
     trim = k.paint("trim", ["#8A5C20", "#D09A3C", "#F0CC78"], scale=0.8, rough=0.45)
@@ -62,6 +62,7 @@ def theatre():
     k.add("ramp", f.gather(planks), trim)
     k.add("ramp_legs", f.gather(legs), wood)
     z.put(zyrandol, SHADE, 1.3)
+    return players
 
 
 def level(x):
@@ -70,11 +71,25 @@ def level(x):
     return float(np.interp(x, (RAMP, end), (0.0, PLATE)))
 
 
+def record():
+    """Grooves on the drum, and the scratch that comes under the needle when it sticks."""
+    top, high = k.obj("bebniak_tafla"), PLATE / DRUM - bebniak.TOP + 0.015
+    groove = k.paint("groove", ["#0A0C0C", "#161A1A", "#242A2A"], rough=0.35)
+    turn = np.linspace(0, 2 * np.pi, 80)
+    rings = [f.tube([(q * np.cos(a), q * np.sin(a), high, 0.05) for a in turn]) for q in np.arange(0.7, 2.6, 0.3)]  # fmt: skip
+    k.add("grooves", f.gather(rings), groove, top)
+    red = k.paint("scratch", ["#7C1408", "#C42C14", "#F05A2C"], rough=0.5)
+    a = np.radians(-84)
+    line = [(q * np.cos(a) + 0.08 * (-1) ** n, q * np.sin(a), high + 0.03, 0.08) for n, q in enumerate(np.linspace(0.5, 2.6, 8))]  # fmt: skip
+    k.add("scratch", f.tube(line), red, top)
+
+
 def machine(last, spin, x=lambda i: STUCK, lift=lambda i: 0.0):
     """The record player. spin(frame): degrees of the record; x(frame): place of the tanker; lift(frame): degrees of its arm."""
     root = z.put(bebniak, (0, 0, 0), DRUM, -16)
     for o in root.children_recursive:
         o.hide_render = o.hide_render or "nici" in o.name or "nici" in (o.parent.name if o.parent else "")  # fmt: skip
+    record()
     k.act(k.obj("bebniak_tafla"), last, rot=lambda i: (0, 0, spin(i)))
     root = z.put(cysterna, (x(1), 0, STAGE), TANK, 0)
     k.act(root, last, loc=lambda i: (x(i), 0, STAGE))
@@ -86,8 +101,8 @@ def machine(last, spin, x=lambda i: STUCK, lift=lambda i: 0.0):
 
 
 def snap(b):
-    """0, and 1 from the jump of the needle at the beat 6.6 of the phrase."""
-    return float(np.clip((b - 6.6) / 0.45, 0, 1))
+    """0, and 1 from the jump of the needle at the beat 6.9 of the phrase."""
+    return float(np.clip((b - 6.9) / 0.3, 0, 1))
 
 
 def phrase(i, start=0.0):
@@ -114,13 +129,13 @@ def whole(i, n, start=0.0):
 def turning(i, start=0.0):
     """The record goes a third of a turn and jumps back."""
     b = phrase(i, start)
-    return 100 * min(b, 6.6) / 6.6 * (1 - snap(b))
+    return 100 * min(b, 6.9) / 6.9 * (1 - snap(b))
 
 
 def jump(i, start=0.0):
     """The arm: the needle leaves the record when it jumps."""
     b = phrase(i, start)
-    return 9 * float(np.clip((b - 6.35) / 0.35, 0, 1)) * (1 - float(np.clip((b - 7.0) / 0.6, 0, 1)))  # fmt: skip
+    return 16 * float(np.clip((b - 6.55) / 0.3, 0, 1)) * (1 - float(np.clip((b - 7.15) / 0.45, 0, 1)))  # fmt: skip
 
 
 def orchestra(last, power, extra=lambda i, n: 0.0):
@@ -151,13 +166,18 @@ def hero(last, place, heading=lambda i: 0.0, pitch=lambda i: 0.0, gaze=None):
     return root
 
 
+NEEDLE = ((0.5, -13.0, 12.5), (1.2, 0.0, 7.6))
+
+
 def tarcza(last):
     theatre()
     spin = lambda i: 0.0 if i < beat(9) else 0.028 * (i - beat(9)) ** 1.6
     machine(last, spin, lift=lambda i: 24 * (1 - z.go(i, 10, 14)) + 1.5 * r.ring_down(i, [(beat(14), 1)], 8))  # fmt: skip
     orchestra(last, lambda i, n: 0.45 * z.bump(i, 15 + 0.7 * n, 16.5 + 0.7 * n, 30, 31))
-    t = lambda i: z.go(i, 2, 12)
-    z.camera(last, lambda i: mix(CLOSE[0], FRONT[0], t(i)), lambda i: mix(CLOSE[1], FRONT[1], t(i)), 35)  # fmt: skip
+    # first the needle that comes down on the record, then the whole theatre
+    t, u = lambda i: z.go(i, 1.5, 9), lambda i: z.go(i, 14.5, 19)
+    way = lambda n: lambda i: mix(mix(CLOSE[n], NEEDLE[n], t(i)), FRONT[n], u(i))
+    z.camera(last, way(0), way(1), 35)
     return z.LOOK
 
 
@@ -169,13 +189,13 @@ def koncert(last):
     machine(last, lambda i: 1.7 * i)
     orchestra(last, whole)
     x = lambda i: z.beats(i, (3, -34.0), (13, SEAT[0]), (30, SEAT[0]))
-    hero(last, lambda i: (x(i), SEAT[1], 0), gaze=lambda i: (0, -18 * z.go(i, 12, 14), 55 * z.go(i, 12, 14) + 6 * r.wave(i, 2)))  # fmt: skip
+    hero(last, lambda i: (x(i), SEAT[1], 0), pitch=lambda i: 5 * abs(r.wave(i, 6)) * z.go(i, 14, 16), gaze=lambda i: (0, -18 * z.go(i, 12, 14), 55 * z.go(i, 12, 14) + 6 * r.wave(i, 2)))  # fmt: skip
     t = lambda i: z.go(i, 1, 14)
-    z.camera(last, lambda i: mix((0, -44, 12), (-0.5, -39, 11), t(i)), lambda i: mix((0, 4, 7.4), (-0.5, 4, 6.8), t(i)), 34)  # fmt: skip
+    z.camera(last, lambda i: mix((0, -44, 12), (-0.5, -39, 11), t(i)), lambda i: mix((0, 4, 7.4), (-0.5, 4, 5.6), t(i)), 34)  # fmt: skip
     return z.LOOK
 
 
-STICK = ((0.4, -35.0, 12.5), (0.2, 4.0, 7.9))
+STICK = ((0.4, -31.0, 17.0), (0.2, 3.0, 7.4))
 
 
 def zaciecie(last):
@@ -191,15 +211,15 @@ def jeszcze_raz(last):
     machine(last, turning, lift=jump)
     orchestra(last, stuck)
     x = lambda i: z.beats(i, (9.5, SEAT[0]), (19, 24.0), (21, 30.0))
-    jolt = lambda i: r.ring_down(i, [(beat(6.6), 1), (beat(14.6), 0.6)], 9)
-    look = lambda i: 55 - 35 * z.bump(i, 3, 4, 6, 6.8) + 20 * jolt(i) - 25 * z.go(i, 9, 11)  # fmt: skip
-    hero(last, lambda i: (x(i), SEAT[1], 0), pitch=lambda i: 4 * jolt(i), gaze=lambda i: (0, -18, look(i)))  # fmt: skip
+    jolt = lambda i: r.ring_down(i, [(beat(6.9), 1), (beat(14.9), 0.6)], 9)
+    look = lambda i: 55 - 35 * z.bump(i, 3, 4, 6, 6.8) + 45 * jolt(i) - 25 * z.go(i, 9, 11)  # fmt: skip
+    hero(last, lambda i: (x(i), SEAT[1], 0), pitch=lambda i: 12 * jolt(i), gaze=lambda i: (0, -18, look(i)))  # fmt: skip
     t = lambda i: z.go(i, 8, 18)
     z.camera(last, lambda i: mix((-4, -31, 5.5), (5, -34, 6.5), t(i)), lambda i: mix((-3, 2, 5.4), (5, 2, 6.0), t(i)), 34)  # fmt: skip
     return z.LOOK
 
 
-TOUCH = 4.22 * TANK + 5.2 * SMALL  # from the tanker to the hero who pushes it
+TOUCH = 4.22 * TANK + 5.2 * SMALL - 0.9  # from the tanker to the hero who pushes it
 
 
 def odrobinke(last):
@@ -210,7 +230,7 @@ def odrobinke(last):
     machine(last, lambda i: turning(i) if not free(i) else 1.7 * (i - beat(24)) if i > beat(24) else 0.0, x, lambda i: jump(i) if not free(i) else 0.0)  # fmt: skip
     orchestra(last, lambda i, n: stuck(i, n) if not free(i) else whole(i, n))
     away = lambda i: 9 * (1 - z.go(i, 0, 6.8)) + 1.8 * z.bump(i, 8.6, 9.6, 10.4, 11.9) + 2.6 * z.bump(i, 14, 15, 15.6, 16.9) + 0.8 * z.go(i, 24, 25.5)  # fmt: skip
-    strain = lambda i: 7 * z.bump(i, 7, 7.4, 7.8, 8.4) + 9 * z.bump(i, 12, 12.5, 13, 13.8) + 6 * z.bump(i, 17, 18, 21.5, 22.8)  # fmt: skip
+    strain = lambda i: 11 * z.bump(i, 7, 7.4, 7.8, 8.4) + 15 * z.bump(i, 12, 12.5, 13, 13.8) + 11 * z.bump(i, 17, 18, 21.5, 22.8)  # fmt: skip
     hero(last, lambda i: (x(i) + TOUCH + away(i), 0, STAGE), lambda i: 180.0, strain, lambda i: (0, -14 * z.go(i, 24, 25.5), 0))  # fmt: skip
     z.camera(last, lambda i: (8.8, -32, 9.0), lambda i: (8.0, 2, 6.0), 35)
     return z.LOOK
@@ -220,12 +240,12 @@ def dalej(last):
     theatre()
     machine(last, lambda i: 1.7 * (i - 1), lambda i: FREE)
     # the same first beats; this time the bow goes on
-    bow = lambda i, n: deep(min((i - 1) / BEAT, 6.6), n) + 0.55 * z.go(i, 6.8 + 0.4 * n, 8.6 + 0.4 * n)  # fmt: skip
-    rise = lambda i, n: 1 - z.go(i, 11 + n, 13 + n)
+    bow = lambda i, n: deep(min((i - 1) / BEAT, 6.6), n) + 0.85 * z.go(i, 6.8 + 0.4 * n, 8.6 + 0.4 * n)  # fmt: skip
+    rise = lambda i, n: 1 - z.go(i, 12 + n, 13.6 + n)
     figure = lambda i, n: z.go(i, 13 + 2 * n, 14.6 + 2 * n)
     orchestra(last, lambda i, n: bow(i, n) * rise(i, n) + 0.3 * figure(i, n) * whole(i, n), figure)  # fmt: skip
     x = lambda i: z.beats(i, (8, 27.0), (21, -20.0), (24, -27.0))
-    hero(last, lambda i: (x(i), -8.0, 0), lambda i: 180.0, gaze=lambda i: (0, -14, -55 * z.bump(i, 10, 12, 17, 20)))  # fmt: skip
+    hero(last, lambda i: (x(i), 7.3, 0), lambda i: 180.0, gaze=lambda i: (0, -14, 55 * z.bump(i, 10, 12, 17, 20)))  # fmt: skip
     z.camera(last, lambda i: STICK[0], lambda i: STICK[1], 34)
     return z.LOOK
 
@@ -244,30 +264,41 @@ def riding(x):
     return level(x) + over
 
 
+def seat(turn):
+    """Place of the hero on the record: his helmet stays over the middle when he turns."""
+    a = np.radians(turn)
+    return -HELMET * np.cos(a), -HELMET * np.sin(a), PLATE
+
+
+HELMET = 0.17  # from the middle of the hero to the middle of his helmet
+
+
 def na_plycie(last):
     theatre()
     LAND = beat(18)
     spin = lambda i: 1.7 * (i - LAND) * z.go(i, 18, 19.5) if i > LAND else 1.7 * (i - LAND) * (1 - z.go(i, 14, 17))  # fmt: skip
     machine(last, spin, lambda i: FREE, lambda i: 40 * z.go(i, 8, 14))
     orchestra(last, lambda i, n: 0.7 * whole(i, n) * (1 - z.go(i, 16, 17)), lambda i, n: 1 - z.go(i, 15, 17))  # fmt: skip
-    x = lambda i: z.beats(i, (0, -29.0), (4, RAMP - 1.0), (5.5, RAMP - 1.0), (16.5, -0.3), (28, -0.3))  # fmt: skip
+    x = lambda i: z.beats(i, (0, -29.0), (4, RAMP - 1.0), (5.5, RAMP - 1.0), (16.5, -HELMET), (28, -HELMET))  # fmt: skip
     turn = lambda i: spin(i) if i > LAND else 0.0
     look = lambda i: 45 * z.bump(i, 4, 4.8, 5.4, 6.5) + 60 * z.bump(i, 20.5, 21.2, 22, 22.8) - 60 * z.bump(i, 23, 23.8, 25, 26)  # fmt: skip
-    hero(last, lambda i: (x(i), 0, riding(x(i))), turn, lambda i: aboard(x(i)), lambda i: (0, 0, look(i)))  # fmt: skip
+    hero(last, lambda i: seat(turn(i)) if i > LAND else (x(i), 0, riding(x(i))), turn, lambda i: aboard(x(i)), lambda i: (0, 0, look(i)))  # fmt: skip
     t = lambda i: z.go(i, 5, 18)
     z.camera(last, lambda i: mix((-11, -33, 9), (-1, -30, 14), t(i)), lambda i: mix((-11, 2, 5.2), (-0.5, 3, 8.0), t(i)), 35)  # fmt: skip
     return z.LOOK
 
 
 def solowka(last):
-    theatre()
-    # the needle comes down on the helmet; the helmet plays
-    down = lambda i: 40 - 15.6 * z.go(i, 4, 7) + 1.2 * r.wave(i, 6) * z.go(i, 7, 8)
-    machine(last, lambda i: 3.0 * i, lambda i: FREE, down)
+    players = theatre()
+    k.move(players.data, "energy", lambda i: 15000 * (1 - 0.6 * z.go(i, 3, 7)), None, last)  # fmt: skip
+    # the needle aims, then it comes down on the helmet; the helmet plays
+    aim = lambda i: FREE + 1.05 * z.go(i, 1, 3.6)
+    down = lambda i: 40 - 16.4 * z.go(i, 4, 7) + 0.7 * r.wave(i, 6) * z.go(i, 7, 8)
+    machine(last, lambda i: 3.0 * i, aim, down)
     glad = lambda i, n: 0.8 * whole(i, n, 8.0) * z.go(i, 7, 9)
     orchestra(last, glad, lambda i, n: z.go(i, 8 + n, 10 + n))
     look = lambda i: 70 * z.bump(i, 1, 1.6, 2.4, 3) - 70 * z.bump(i, 3, 3.6, 4.4, 5)
-    hero(last, lambda i: (-0.3, 0, PLATE), lambda i: 3.0 * i, gaze=lambda i: (0, -16 * z.bump(i, 5, 6, 8, 9), look(i)))  # fmt: skip
+    hero(last, lambda i: tuple(np.array(seat(3.0 * i)) - (0, 0, 0.2 * r.ring_down(i, [(beat(7), 1)], 6))), lambda i: 3.0 * i, gaze=lambda i: (0, -16 * z.bump(i, 5, 6, 8, 9), look(i)))  # fmt: skip
     t = lambda i: z.go(i, 13.5, 23.2)
-    z.camera(last, lambda i: mix((-1, -25, 13), CLOSE[0], t(i)), lambda i: mix((0.4, 3, 9.6), CLOSE[1], t(i)), 35)  # fmt: skip
+    z.camera(last, lambda i: mix((-1, -18, 12.5), CLOSE[0], t(i)), lambda i: mix((0.4, 2, 9.4), CLOSE[1], t(i)), 35)  # fmt: skip
     return z.LOOK
