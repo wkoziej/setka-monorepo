@@ -48,12 +48,28 @@ CAP = track((T(20, 2), 0), (T(21), -30), (T(21, 3), -30), (T(24), -30), (T(25), 
 SMALL = track((T(37), 4), (T(37, 3), 58), (T(38), 26), (T(38, 2), 58), (T(38, 4), 26), (T(39, 2), 58), (T(39, 4), 26), (T(40, 2), 50))  # his short arm  # fmt: skip
 
 # --- the rider and the giant that carries him ---
-LOW = track((T(1), 0.7), (T(11, 3), 0.7), (T(12, 1), 0.9), (T(13, 3), 1.85), (T(15, 4), 1.85), (T(16, 1), 1.85), (T(17), 0.05), (T(39, 2), 0.05))  # fmt: skip
-BEND = track((T(1), 0), (T(2), 10), (T(4), 16), (T(7), 16), (T(8, 3), 4), (T(9, 1), 4), (T(9, 3), 34), (T(10, 4), 34), (T(11, 2), 4), (T(11, 4), 22), (T(13), 8), (T(15, 4), 6), (T(16, 3), 18), (T(18, 2), 26), (T(19, 4), 28), (T(20, 2), 10), (T(22), 24), (T(29, 2), 26), (T(30), -4), (T(31), 8), (T(33), 18), (T(39, 1), 18), (T(39, 3), 32), (T(40, 2), 20))  # fmt: skip
-WATCH = track((T(1), 172), (T(8), 160), (T(9, 3), 130), (T(11), 150), (T(13), 120), (T(15), 84), (T(16, 3), 50), (T(18), 24), (T(21), 12), (T(26), 12), (T(28, 2), 14), (T(29, 1), 44), (T(31), 86))  # fmt: skip
-ARM_L = track((T(4, 2), 0), (T(4, 3), 110), (T(4, 4), 80), (T(5, 1), 115), (T(5, 2), 80), (T(5, 3), 115), (T(5, 4), 80), (T(6, 1), 112), (T(8), 112), (T(8, 3), 0), (T(15, 4), 10), (T(16, 4), 60), (T(17, 2), 122), (T(18), 60), (T(18, 1.6), 122), (T(18, 2.2), 60), (T(18, 2.8), 122), (T(18, 3.4), 60), (T(18, 4), 122), (T(19), 60), (T(19, 1.6), 122), (T(19, 2.2), 60), (T(19, 2.8), 122), (T(20, 2), 118), (T(21), 50), (T(22), 0), (T(29, 3), 0), (T(30, 1), 70), (T(31), 122), (T(32), 116), (T(32, 2), 122), (T(33), 20), (T(33, 3), 0))  # fmt: skip
+LOW = track((T(1), 0.7), (T(11, 3), 0.7), (T(12, 1), 0.9), (T(13, 3), 1.85), (T(15, 4), 1.85), (T(16, 1), 1.85), (T(17), 0.05), (T(41), 0.05), (T(42), 0.7))  # fmt: skip
+BEND = track((T(1), 0), (T(2), 10), (T(4), 16), (T(7), 16), (T(8, 3), 4), (T(9, 1), 4), (T(9, 3), 34), (T(10, 4), 34), (T(11, 2), 4), (T(11, 4), 22), (T(13), 8), (T(15, 4), 6), (T(16, 3), 18), (T(18, 2), 26), (T(19, 4), 28), (T(20, 2), 10), (T(22), 24), (T(29, 2), 26), (T(30), -4), (T(31), 8), (T(33), 18), (T(39, 1), 18), (T(39, 3), 32), (T(40, 2), 20), (T(41), 20), (T(42), 8), (T(42, 3), 26), (T(44), 26), (T(44, 3), 8))  # fmt: skip
+WATCH = track((T(1), 172), (T(8), 160), (T(9, 3), 130), (T(11), 150), (T(13), 120), (T(15), 84), (T(16, 3), 50), (T(18), 24), (T(21), 12), (T(26), 12), (T(28, 2), 14), (T(29, 1), 44), (T(31), 86), (T(41), 86), (T(42), 130), (T(43), 100), (T(44, 4), 35))  # fmt: skip
+ARM_L = track((T(4, 2), 0), (T(4, 3), 110), (T(4, 4), 80), (T(5, 1), 115), (T(5, 2), 80), (T(5, 3), 115), (T(5, 4), 80), (T(6, 1), 112), (T(8), 112), (T(8, 3), 0), (T(15, 4), 10), (T(16, 4), 60), (T(17, 2), 122), (T(18), 60), (T(18, 1.6), 122), (T(18, 2.2), 60), (T(18, 2.8), 122), (T(18, 3.4), 60), (T(18, 4), 122), (T(19), 60), (T(19, 1.6), 122), (T(19, 2.2), 60), (T(19, 2.8), 122), (T(20, 2), 118), (T(21), 50), (T(22), 0), (T(29, 3), 0), (T(30, 1), 70), (T(31), 122), (T(32), 116), (T(32, 2), 122), (T(33), 20), (T(33, 3), 0), (T(42, 1), 0), (T(42, 3), 115), (T(42, 4), 75), (T(43, 1), 115), (T(43, 2), 75), (T(43, 3), 115), (T(44, 2), 115), (T(44, 4), 0))  # fmt: skip
 ARM_R = track((T(15, 4), 10), (T(16, 4), 60), (T(17, 2), 122), (T(18), 110), (T(18, 1.6), 60), (T(18, 2.2), 122), (T(18, 2.8), 60), (T(18, 3.4), 122), (T(18, 4), 60), (T(19), 122), (T(19, 1.6), 60), (T(19, 2.2), 122), (T(19, 2.8), 100), (T(20, 2), 118), (T(21), 50), (T(22), 0), (T(29, 3), 0), (T(30, 1), 70), (T(31), 122), (T(32), 116), (T(32, 2), 122), (T(33), 20), (T(33, 3), 0))  # fmt: skip
-WAVE = track((T(39, 3), 0), (T(40, 1), 80))  # the last small answer of the rider
+WAVE = track(
+    (T(39, 3), 0), (T(40, 1), 80), (T(41), 80), (T(42), 0)
+)  # the last small answer of the rider
+
+
+# --- the greeting before the story (bars 42 to 44): the snail drives by, hops and nods to the rider ---
+GUEST = ciag.steady((T(42), -34), (T(43, 1), -4), (T(44), 6), (T(45), 52))
+HOP = track((T(43, 1), 0), (T(43, 1.5), 1.6), (T(43, 2), 0), (T(43, 3), 0), (T(43, 3.5), 1.6), (T(43, 4), 0))  # fmt: skip
+NOD = track((T(42), 8), (T(42, 4), 34), (T(43, 1.5), 34), (T(43, 2), 4), (T(43, 2.7), 34), (T(43, 3.5), 34), (T(43, 4), 4), (T(44, 1), 34), (T(44, 4), 8))  # fmt: skip
+
+
+def guest(last, now):
+    way = lambda i: road(-3, GUEST(i), HOP(i) + 0.2)
+    hero = z.driver(last, now(lambda i: way(i)[:2]), lambda i: TURN)
+    hero.animation_data_clear()
+    k.act(hero, last, loc=now(way), rot=lambda i: (0, 0, TURN))
+    z.move_part("gaze", last, rot=now(lambda i: (0, -NOD(i), -1.6 * NOD(i))))
 
 
 def tremble(frame):
@@ -61,9 +77,7 @@ def tremble(frame):
     return track((T(35), 0), (T(36), 1))(frame) * 0.5 * np.sin(frame / 2.6)
 
 
-def stage(last, now, shot):
-    swiat_szosa.figure()
-    swiat_szosa.mood(light=1.25)
+def walker(last, now):
     feet = {q: now(fn) for q, fn in FEET.items()}
     o.giant(piechur, last, road(LANE, 0), TURN, WALKER, now(BODY), feet, now(CROUCH))
     fringe = k.obj("piechur_fredzle")
@@ -73,6 +87,15 @@ def stage(last, now, shot):
     z.move_part("piechur_czapa", last, rot=now(lambda i: (0.6 * LEAN(i - 10), 0, CAP(i))))  # fmt: skip
     z.move_part("piechur_ramie_l", last, rot=now(lambda i: (-0.6 * SMALL(i) + 4 * stride(i), SMALL(i), 0)))  # fmt: skip
     z.move_part("piechur_ramie_p", last, rot=now(lambda i: (-4 * stride(i), 0, 0)))
+
+
+def stage(last, now, shot):
+    swiat_szosa.figure()
+    swiat_szosa.mood(light=1.25)
+    if shot == "dzien_dobry":
+        guest(last, now)
+    else:
+        walker(last, now)
     o.giant(nosiciel, last, road(*POST), TURN + 90, BEARER, down=now(LOW))
     z.move_part("nosiciel_jezdziec", last, rot=now(lambda i: (0, -BEND(i), WATCH(i))))
     z.move_part("nosiciel_reka_l", last, rot=now(lambda i: (0, ARM_L(i) + WAVE(i), 0)))
@@ -88,10 +111,10 @@ def cam(beat, place, aim, lens):
 
 
 CAMERAS = {
+    "dzien_dobry": [cam(0, (-20, 30, 4), (7, 0, 14), 25), cam(11, (-20, 34, 4), (7, 2, 14), 25)],
     "dwa_olbrzymy": [cam(0, (-50, -66, 14), (4, -18, 21), 20), cam(11, (-46, -58, 14), (4, -16, 21), 20)],
     "pierwsze_czesc": [cam(0, (-2, -17, 28), (12, 0, 24.5), 52)],
     "krotkie_ramie": [cam(0, (-40, -52, 32), (-10, -32, 31), 32), cam(3.8, (-40, -48, 32), (-10, -27, 31), 32)],
-    "ponad_nim": [cam(0, (-52, -46, 10), (0, -16, 24), 28)],
     "pomysl": [cam(0, (-1, -9, 29), (12, 0, 23.5), 48)],
     "nogi_nosiciela": [cam(0, (4, -7, 38), (9, -1, 14), 28), cam(3.8, (4, -7, 38), (8.6, -1, 10), 28)],
     "jeszcze_raz": [cam(0, (4, -11, 28), (12, 0, 25), 32)],
@@ -109,4 +132,4 @@ CAMERAS = {
     "male_czesc": [cam(0, (-3, 36, 37), (2, -2, 25), 40), cam(6, (-3, 36, 37), (2, -2, 25), 40), cam(15, (-2, 31, 35), (2, -2, 25), 42)],
 }  # fmt: skip
 
-globals().update(o.shots(fabula.SHOTS, stage, CAMERAS))
+globals().update(o.shots(fabula.SHOTS, stage, CAMERAS, jumps=fabula.JUMPS))
