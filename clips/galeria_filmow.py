@@ -104,6 +104,12 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "w-chowanego/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "Domino",
+        "about": "Cztery ogromne kostki nie chcą się przewrócić. Przewraca się ktoś inny.",
+        "folder": "domino/out",
+        "files": "*/film.mp4",
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }
