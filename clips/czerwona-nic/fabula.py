@@ -1,0 +1,25 @@
+# ABOUTME: Plan of the film "Czerwona nić": shots with their lengths in bars.
+# ABOUTME: Works without Blender.
+SHOTS = {
+    "aleja": 3,
+    "luzny_koniec": 1,
+    "zaczep": 2,
+    "pierwszy_obrot": 1,
+    "skad_ciagnie": 2,
+    "hamulec": 1,
+    "coraz_dalej": 2,
+    "bialy_rdzen": 2,
+    "proba_sprezyny": 1,
+    "ostatni_zwoj": 2,
+    "napiecie": 2,
+    "otwarta_dlon": 2,
+    "uwolnienie": 1,
+    "odzyskana_nic": 2,
+    "pusta_dlon": 3,
+    "spojrzenie_kolosa": 2,
+    "zawroc": 2,
+    "powrot": 4,
+    "podanie": 3,
+    "pozwolenie": 2,
+    "czerwona_nic": 2,
+}
