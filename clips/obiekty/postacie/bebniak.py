@@ -1,5 +1,5 @@
 # ABOUTME: Drum with a wet skin that walks on hairy root legs like a spider; long threads hang down to it from above.
-# ABOUTME: Eight large legs turn in their hips, the threads swing, the skin of the drum can beat.
+# ABOUTME: Eight large legs turn in their hips and bend in their knees, the threads swing, the skin of the drum can beat.
 import zaplecze  # noqa: F401
 import numpy as np
 
@@ -7,22 +7,41 @@ import czesci
 import forma as f
 import kit as k
 import mechanika as m
+import przegub
 
 PATTERN = "itoito 66fe0dac84dfe754_1.jpg: bęben z lśniącą, mokrą taflą i ciemną kałużą, bordowy żebrowany bok, włochate korzenne nogi jak u pająka, długie nici z góry"
 SIZE = (14.72, 11.54, 12.98)  # metres: x, y, z
 PARTS = (
-    *(f"bebniak_noga_{i}" for i in range(8)),
+    *(f"bebniak_{part}_{i}" for part in ("noga", "biodro", "kolano") for i in range(8)),
     "bebniak_tafla",
     "bebniak_nici",
 )
 VIEW = 24
 R, LOW, TOP = 2.75, 4.0, 5.75  # radius, lower and upper edge of the drum
 # large legs: angle (-90 looks at the viewer), reach, height of the knee, height of the foot, radius
-LEGS = ((172, 3.4, 0.9, 1.6, 0.2), (204, 2.9, 0.4, 0.0, 0.24), (252, 2.6, -0.5, 0.0, 0.28), (-62, 3.0, 0.1, 0.3, 0.19),
+LEGS_AT = ((172, 3.4, 0.9, 1.6, 0.2), (204, 2.9, 0.4, 0.0, 0.24), (252, 2.6, -0.5, 0.0, 0.28), (-62, 3.0, 0.1, 0.3, 0.19),
         (-28, 3.1, 0.5, 0.0, 0.25), (-8, 3.4, 0.7, 0.4, 0.2), (42, 2.7, 1.1, 2.0, 0.17), (128, 2.7, 1.1, 1.8, 0.17))  # fmt: skip
+SPREAD = (1.5, 1.2, 1.3, 1.1, 1.45, 1.25, 1.1, 1.5)  # longer reach of each large leg
 # thin legs: angle, reach, rise of the tip, radius
 THIN = ((160, 1.5, 0.5, 0.12), (188, 1.5, -0.4, 0.12), (222, 1.9, -1.4, 0.13), (238, 1.4, -1.8, 0.08), (-78, 1.3, -2.0, 0.1),
         (-48, 2.2, -2.2, 0.12), (8, 1.2, 0.3, 0.12), (22, 1.1, 0.7, 0.11), (66, 1.6, 1.3, 0.1), (92, 1.0, 1.0, 0.09), (108, 1.2, 1.2, 0.1))  # fmt: skip
+
+
+def bones(i):
+    """Knee and tip of the large leg i, from its hip: (out, up)."""
+    _, reach, knee, foot, _ = LEGS_AT[i]
+    reach *= SPREAD[i]
+    return (0.61 * reach, knee - 0.25), (reach, foot - LOW - 0.5)
+
+
+def leg_of(i):
+    """The leg i for przegub.step(); along points away from the drum. Turn bebniak_biodro, not bebniak_noga."""
+    knee, tip = bones(i)
+    shin = (tip[0] - knee[0], tip[1] - knee[1])
+    return przegub.Leg((f"bebniak_biodro_{i}", f"bebniak_kolano_{i}", None), knee, shin, 1, 1)  # fmt: skip
+
+
+LEGS = [leg_of(i) for i in range(8)]
 
 
 def root_limb(rng, points, seed, hair, floor):
@@ -107,21 +126,29 @@ def figure():
         scraps.append(m.moved(form, (x, y, skin_at(x, y) + 0.01)))
     k.add("bebniak_strzepy", f.gather(scraps), brass, top)
 
-    for i, (a, reach, knee, foot, r) in enumerate(LEGS):
-        reach, r = (1.5, 1.2, 1.3, 1.1, 1.45, 1.25, 1.1, 1.5)[i] * reach, 0.72 * r
+    for i, (a, reach, knee, foot, r) in enumerate(LEGS_AT):
+        reach, r = SPREAD[i] * reach, 0.72 * r
+        turn = a
         a = np.radians(a)
         out = np.array((np.cos(a), np.sin(a)))
         hip = np.array((*(0.94 * R * out), LOW + 0.55))
-        leg = k.empty(f"bebniak_noga_{i}", root, tuple(hip))
+        # the local x of the hip and of the knee points away from the drum, so a turn round y lifts the leg
+        side = k.empty(f"bebniak_biodro_{i}", root, tuple(hip), (0, 0, turn))
+        leg = k.empty(f"bebniak_noga_{i}", side, (0, 0, 0), (0, 0, -turn))
+        (x, z), _ = bones(i)
+        bend = k.empty(f"bebniak_kolano_{i}", leg, (*(x * out), z), (0, 0, turn))
         far = lambda q, out=out: tuple(q * out)
         drop = foot - hip[2]
         path = [(0, 0, 0, 1.35 * r), (*far(0.3 * reach), 0.6 * knee, 1.1 * r), (*far(0.58 * reach), knee - 0.1, 1.0 * r), (*far(0.64 * reach), knee - 0.45, 0.85 * r),
                 (*far(0.78 * reach), 0.42 * drop + 0.4 * knee, 0.55 * r), (*far(0.86 * reach), 0.62 * drop + 0.1 * knee, 0.42 * r), (*far(0.9 * reach), 0.75 * drop, 0.32 * r), (*far(reach), drop + 0.05, 0.22 * r)]  # fmt: skip
-        k.add(
-            f"bebniak_korzen_{i}", root_limb(rng, path, i, 900, 0.02 - hip[2]), fur, leg
-        )
+        limb = k.add(f"bebniak_korzen_{i}", root_limb(rng, path, i, 900, 0.02 - hip[2]), fur, leg)  # fmt: skip
         toes = [f.tube([(*far(0.9 * reach), 0.75 * drop, 0.26 * r), (*(far(0.93 * reach) + 0.1 * rng.normal(0, 1, 2)), 0.88 * drop, 0.2 * r), (*(far(reach) + 0.3 * rng.normal(0, 1, 2)), drop + 0.02, 0.06 * r)], 14, 6) for _ in range(3)]  # fmt: skip
-        k.add(f"bebniak_palce_{i}", f.gather(toes), ash, leg)
+        toes = k.add(f"bebniak_palce_{i}", f.gather(toes), ash, leg)
+        for form in (limb, toes):
+            away = k.places(form)[:, :2] @ out
+            przegub.hook(
+                form, bend, przegub.between(away, x - 0.12 * reach, x + 0.12 * reach)
+            )
     thin = []
     for i, (a, reach, rise, r) in enumerate(THIN):
         a = np.radians(a)
