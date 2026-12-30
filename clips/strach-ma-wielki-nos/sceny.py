@@ -157,6 +157,10 @@ WALL = np.array(
 )  # here the hero stands between them, with his side to the monster
 
 
+# from the side of the monster: the hero hides the shell
+HIDDEN = ((17.0, -17.5, 3.6), (2.5, -7.0, 3.4))
+
+
 def parawan(last):
     road()
     shell(last, lambda i: 0.0, lambda i: 0.0, turn=lambda i: 165.0)
@@ -178,11 +182,11 @@ def parawan(last):
         i, (0, (16.0, -7.0, 9.0)), (14, (18.5, -7.0, 8.0)), (28, (17.5, -7.0, 7.4))
     )
     monster(last, fly, lambda i: 180.0, lambda i: -24.0, lambda i: 0.035 * i, 1.2)
-    t = lambda i: z.go(i, 2, 18)
+    t, u = lambda i: z.go(i, 2, 18), lambda i: z.go(i, 17, 23.5)
     z.camera(
         last,
-        lambda i: (1 + 4 * t(i), -34, 5 - 0.5 * t(i)),
-        lambda i: (1 + 4 * t(i), -4, 4.6),
+        lambda i: mix((1 + 4 * t(i), -34, 5 - 0.5 * t(i)), HIDDEN[0], u(i)),
+        lambda i: mix((1 + 4 * t(i), -4, 4.6), HIDDEN[1], u(i)),
         33,
     )
     return z.LOOK
@@ -200,18 +204,18 @@ def odrobina(last):
     stop = beat(12.6)
     spin = lambda i: 0.035 * min(i, stop)
     # the drill comes down to the small shell, stops, and jumps back from the horn
-    fly = lambda i: z.beats(i, (0, (17.5, -7.5, 7.4)), (10, (15.0, -13.5, 6.4)), (13.6, (15.0, -13.5, 6.4)), (14, (18.0, -13.0, 8.6)), (18.2, (17.6, -13.0, 7.8)), (18.8, (19.5, -12.5, 9.4)), (24, (18.8, -12.5, 8.6)))  # fmt: skip
-    pitch = lambda i: -20 + 40 * z.go(i, 13.6, 14) - 18 * z.go(i, 15, 17.5) + 30 * z.go(i, 18.3, 18.8)  # fmt: skip
+    fly = lambda i: z.beats(i, (0, (17.5, -7.5, 7.4)), (10, (15.0, -13.5, 6.4)), (13.6, (15.0, -13.5, 6.4)), (14, (18.0, -13.0, 8.6)), (18.2, (17.6, -13.0, 7.8)), (18.8, (19.5, -12.5, 8.0)), (24, (18.8, -12.5, 7.6)))  # fmt: skip
+    pitch = lambda i: -20 + 40 * z.go(i, 13.6, 14) - 18 * z.go(i, 15, 17.5) + 12 * z.go(i, 18.3, 18.8)  # fmt: skip
     shiver = lambda i: 1.6 * z.go(i, 13.8, 14.4)
     monster(last, fly, lambda i: 180.0, pitch, spin, 1.2, shiver)
-    t = lambda i: z.go(i, 5, 12)
-    z.camera(last, lambda i: (6 + 1.0 * t(i), -34 + 1.0 * t(i), 4.4 - 1.0 * t(i)), lambda i: (6 + 1.0 * t(i), -8, 4.4), 33)  # fmt: skip
+    t = lambda i: z.go(i, 2, 9)
+    z.camera(last, lambda i: mix(HIDDEN[0], (7, -33, 3.4), t(i)), lambda i: mix(HIDDEN[1], (7, -8, 4.4), t(i)), 33)  # fmt: skip
     return z.LOOK
 
 
 def tchorz(last):
     lair()
-    place = lambda i: z.beats(i, (0, (17.0, -8.0, 7.5)), (0.4, (17.0, -8.0, 7.5)), (1.2, (19.0, -7.0, 9.5)), (3, (18.5, -6.0, 9.0)), (6, (-4.0, 13.5, 8.5)), (8, (-16.0, 14.5, 7.0)), (12, (-16.0, 14.5, 7.0)), (14, (-12.4, 14.0, 7.0)), (16, (-12.4, 14.0, 7.0)), (16.6, (-16.0, 14.0, 7.0)), (20, (-16.0, 14.0, 7.0)), (23, (-12.0, 14.0, 7.0)), (28, (-11.8, 14.0, 7.0)))  # fmt: skip
+    place = lambda i: z.beats(i, (0, (17.0, -8.0, 7.5)), (0.4, (17.0, -8.0, 7.5)), (1.2, (19.0, -7.0, 9.5)), (3, (18.5, -6.0, 9.0)), (6, (-4.0, 13.5, 8.5)), (8, (-16.0, 14.5, 7.0)), (12, (-16.0, 14.5, 7.0)), (14, (-13.2, 14.0, 7.0)), (16, (-13.2, 14.0, 7.0)), (16.6, (-16.0, 14.0, 7.0)), (20, (-16.0, 14.0, 7.0)), (23, (-13.0, 14.0, 7.0)), (28, (-13.0, 14.0, 7.0)))  # fmt: skip
     yaw = lambda i: z.beats(
         i,
         (1, 180.0),
@@ -222,7 +226,9 @@ def tchorz(last):
         (11.5, 0.0),
         (28, 0.0),
     )
-    pitch = lambda i: -10 + 55 * z.bump(i, 0.2, 0.7, 2.4, 4)
+    pitch = lambda i: (
+        -10 + 24 * (1 - z.go(i, 0.2, 4)) + 31 * z.bump(i, 0.2, 0.7, 2.4, 4)
+    )
     monster(
         last,
         place,
@@ -255,7 +261,8 @@ def dwa_nosy(last):
     hero(last, lambda i: -11.0, lambda i: -5.0, gaze=lambda i: (0, 12, look(i)))
     x = lambda i: (
         24
-        - 12
+        + 3 * z.go(i, 16.8, 18)
+        - 7.5
         * z.beats(
             i,
             (4, 0.0),
@@ -269,7 +276,7 @@ def dwa_nosy(last):
     )
     monster(
         last,
-        lambda i: (x(i), 47.0, 6.0),
+        lambda i: (x(i), 47.0, 3.6 - 40 * z.go(i, 17, 19)),
         lambda i: 205.0,
         lambda i: -8.0,
         lambda i: 0.0,
