@@ -133,11 +133,11 @@ Obrazów wzorcowych nie zapisuj w repozytorium. Nie modeluj podobizny prawdziwej
 | przyroda | `muszla` | własny | `muszla_rog_l`, `muszla_rog_r` | przykład kontraktu |
 | swiaty | `swiat_rownina` | własny | brak | przykład świata |
 | lampy | `banka` | light buble_1 | `banka_wahadlo`, `banka_krazek` | `figure(look=...)`: `bursztyn`, `zielen`, `roza`; `build()` do użycia w świecie; recenzja: tak |
-| przyroda | `sadzonka` | light buble_2 | `sadzonka_lisc_0`–`5`, `sadzonka_dysk`, `sadzonka_szyba` | liście mają `s` od 0 do 1; recenzja: tak (uwagi czekają) |
+| przyroda | `sadzonka` | light buble_2 | `sadzonka_lisc_0`–`5`, `sadzonka_dysk`, `sadzonka_szyba` | liście mają `s` od 0 do 1; recenzja: tak |
 | lampy | `zyrandol` | light buble_7 | `zyrandol_tarcza_0`–`6` | tarcza kołysze się od góry taśmy; recenzja: tak |
-| glowy | `glowica` | stone Beksiński_2 | `glowica_wahadlo` | blask lampki jest zapisany na kamieniu; recenzja: tak (uwagi czekają) |
+| glowy | `glowica` | stone Beksiński_2 | `glowica_wahadlo` | blask lampki jest zapisany na kamieniu; recenzja: tak |
 | glowy | `profil` | stone Beksiński_5 | `profil_plomien` | ogólny profil, nie portret; blask zapisany na kamieniu; recenzja: częściowo |
-| przyroda | `petla` | stone Dali_1 | `petla_luk`, `petla_kamyk`, `petla_zab`, `petla_stozek`, `petla_slonce_gora`, `petla_slonce_dol` | blask zapisany na kamieniu; recenzja: tak (uwagi czekają) |
+| przyroda | `petla` | stone Dali_1 | `petla_luk`, `petla_kamyk`, `petla_zab`, `petla_stozek`, `petla_slonce_gora`, `petla_slonce_dol` | blask zapisany na kamieniu; recenzja: tak |
 | przyroda | `kamienie` | stone hiperrealistic_0 | `kamienie_0`–`62` | 0–2 stoją, reszta wisi w powietrzu; recenzja: częściowo |
 | lampy | `zarnik` | stone hiperrealistic_9 | `zarnik_kula_0`–`2` | 0 stoi na słupie; recenzja: tak |
 | instrumenty | `lutnie` | itoito 57247846_6 | `lutnie_0`–`2` | wiszą i kołyszą się od końca gryfu; recenzja: częściowo |
