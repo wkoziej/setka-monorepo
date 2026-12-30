@@ -1,0 +1,25 @@
+# ABOUTME: Plan of the film "Pobudka": shots with their lengths in bars.
+# ABOUTME: Works without Blender.
+SHOTS = {
+    "ostatnie_swiatlo": 1,
+    "cala_sciana": 2,
+    "co_to_bylo": 1,
+    "dwa_blyski": 1,
+    "sprobuje": 1,
+    "powtorzenie": 2,
+    "uslyszalo": 2,
+    "teraz_ja": 2,
+    "odpowiedz": 2,
+    "jeszcze_wiecej": 2,
+    "wielki_gest": 1,
+    "pobudka": 3,
+    "za_jasno": 1,
+    "pod_sciana": 2,
+    "ciemny_kawalek": 2,
+    "sprawdzam": 2,
+    "odwrotny_gest": 3,
+    "ostatni_rzad": 2,
+    "udalo_sie": 3,
+    "dobranoc": 3,
+    "po_cichu": 4,
+}
