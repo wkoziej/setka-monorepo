@@ -110,6 +110,12 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "domino/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "Jeszcze kawałek",
+        "about": "Ciężki Pędziwiatr i małe dziecko szukają równowagi na huśtawce.",
+        "folder": "jeszcze-kawalek/out",
+        "files": "*/film.mp4",
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }
