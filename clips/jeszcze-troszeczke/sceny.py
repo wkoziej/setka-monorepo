@@ -66,14 +66,16 @@ def strokes(i, a, b, deep=13.0):
     )
 
 
-def client(module, last, y, size=1.0, wheels=(), backwards=False, side=0.0):
-    """A machine on the road. wheels: names with their radii."""
+def client(
+    module, last, y, size=1.0, wheels=(), backwards=False, side=0.0, low=lambda y: 0.0
+):
+    """A machine on the road. wheels: names with their radii. low(y): metres below the road."""
     root = z.put(module, (0, 0, 0), size, 0)
     turn = 180 if backwards else 0
     k.act(
         root,
         last,
-        loc=lambda i: (lane(y(i)) + side, y(i), ROAD),
+        loc=lambda i: (lane(y(i)) + side, y(i), ROAD - low(y(i))),
         rot=lambda i: (0, 0, along(y(i)) + turn),
     )
     way = -1 if backwards else 1
@@ -272,6 +274,8 @@ def giant(last, y):
         [*wheels, ("walcownik_walec", walcownik.DRUM[1])],
         backwards=True,
         side=0.6,
+        # it comes up from behind a rise: the road is lost in the mist so far away
+        low=lambda y: 24 * float(np.clip((y - 75) / 65, 0, 1)) ** 1.5,
     )
     return root
 
