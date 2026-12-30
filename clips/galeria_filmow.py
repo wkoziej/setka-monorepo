@@ -98,6 +98,12 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "zdarta-plyta/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "W chowanego",
+        "about": "Pędziwiatr buduje kryjówkę na oczach dziecka, które go szuka.",
+        "folder": "w-chowanego/out",
+        "files": "*/film.mp4",
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }
