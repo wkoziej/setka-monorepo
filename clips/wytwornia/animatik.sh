@@ -22,5 +22,11 @@ shot() {
 }
 export -f shot
 plan "[print(n, *z.spans(s)[n]) for n in ('$*'.split() or s)]" | xargs -P "${JOBS:-2}" -d '\n' -I{} bash -c 'shot "{}"' || exit 1
+# pictures of a longer version must not get into the film
+last=$(plan "print(z.frames(s))")
+for picture in "$out"/kadry/[0-9]*.png; do
+  number=$(basename "$picture" .png)
+  [ "$((10#$number))" -le "$last" ] || rm "$picture"
+done
 ffmpeg -v error -y -framerate 6 -pattern_type glob -i "$out/kadry/[0-9]*.png" -c:v libx264 -crf 18 -r 24 -pix_fmt yuv420p \
   -movflags +faststart "$out/film.mp4" </dev/null && echo "$out/film.mp4 $(ls "$out/kadry" | wc -l) pictures"
