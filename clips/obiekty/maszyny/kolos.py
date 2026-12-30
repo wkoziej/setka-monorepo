@@ -1,5 +1,5 @@
 # ABOUTME: Headless giant: a carved box with round shoulders, hanging barrel arms and one leg that stands on a fist.
-# ABOUTME: Parts are chained: arm -> forearm -> hand; each origin is in its joint. kolos_noga_tyl is the folded second leg.
+# ABOUTME: Parts are chained: arm -> forearm -> hand; each origin is in its joint. kolos_noga_tyl is the folded second leg, long enough to stand when its foot slides out.
 import zaplecze  # noqa: F401
 import numpy as np
 
@@ -7,13 +7,24 @@ import deska as d
 import forma as f
 import kit as k
 import mechanika as m
+import przegub
 
 PATTERN = "itoito a1ce3d531dfd1907_1.jpg: skrzynia bez głowy z kratą, kuliste barki, żebrowane stawy, beczkowate przedramiona, noga na pięści"
 SIZE = (6.09, 4.27, 7.17)  # metres: x, y, z
 PARTS = (
     "kolos_tulow", "kolos_ramie_l", "kolos_przedramie_l", "kolos_dlon_l",
-    "kolos_ramie_p", "kolos_przedramie_p", "kolos_dlon_p", "kolos_noga", "kolos_golen", "kolos_piesc", "kolos_noga_tyl",
+    "kolos_ramie_p", "kolos_przedramie_p", "kolos_dlon_p", "kolos_noga", "kolos_golen", "kolos_piesc", "kolos_noga_tyl", "kolos_golen_tyl_kolano", "kolos_stopa_tyl_kostka",
 )  # fmt: skip
+
+FOLDED = (28, -4, 0)  # turn of the second leg at rest
+SLIDE = 1.16  # how far its foot slides out of the shin, so that it stands on the ground: loc (0, 0, -SLIDE)
+LEGS = {
+    "przod": przegub.Leg(("kolos_noga", "kolos_golen", "kolos_piesc"), (0, -0.85), (0, -2.1)),
+    "tyl": przegub.Leg(
+        ("kolos_noga_tyl", "kolos_golen_tyl_kolano", "kolos_stopa_tyl_kostka"), (0, -0.85), (0, -1.55 - SLIDE),
+        base=tuple(-q for q in FOLDED),
+    ),
+}  # fmt: skip
 
 
 def hoops(r, long):
@@ -181,22 +192,27 @@ def figure():
         )
     )
     k.add("kolos_kulak", f.gather(knuckles), red, fist)
-    back = k.empty("kolos_noga_tyl", root, (0.5, 0.6, 4.4), (28, -4, 0))
+    back = k.empty("kolos_noga_tyl", root, (0.5, 0.6, 4.4), FOLDED)
     k.add(
         "kolos_udo_tyl",
         m.ribbed([(0, 0, 0.1, 0.42), (0, 0, -0.9, 0.4)], 6, 0.14),
         iron,
         back,
     )
+    shin = k.empty("kolos_golen_tyl_kolano", back, (0, 0, -0.85))
+    foot = k.empty("kolos_stopa_tyl_kostka", shin, (0, 0, -1.55))
+    k.add("kolos_kolano_tyl", f.ball(0.36, (0, 0, 0.02)), iron, shin)
     k.add(
         "kolos_golen_tyl",
-        m.moved(m.barrel(0.5, 1.7, 11, 0.12, 4), (0, 0, -0.8)),
+        m.moved(m.barrel(0.5, 1.7, 11, 0.12, 4), (0, 0, 0.05)),
         dark,
-        back,
+        shin,
     )
     stump = [
-        m.ribbed([(0, 0, -2.4, 0.3), (0, 0.05, -2.8, 0.26)], 8, 0.13),
-        f.ball((0.34, 0.36, 0.28), (0, 0.08, -2.95)),
+        m.ribbed([(0, 0, 0.0, 0.3), (0, 0.05, -0.4, 0.26)], 8, 0.13),
+        f.ball((0.34, 0.36, 0.28), (0, 0.08, -0.55)),
+        # piston, hidden in the shin while the leg is folded
+        m.ribbed([(0, 0, 1.4, 0.24), (0, 0, 0.0, 0.24)], 6, 0.08),
     ]
-    k.add("kolos_stopa_tyl", f.gather(stump), iron, back)
+    k.add("kolos_stopa_tyl", f.gather(stump), iron, foot)
     return root
