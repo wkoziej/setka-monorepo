@@ -8,6 +8,7 @@ import glowica
 import kit as k
 import lazik
 import miotlarz
+import ruch as r
 import sadzonka
 import swiat_fala
 import walcownik
@@ -117,6 +118,11 @@ def station(last):
     z.camera(last, lambda i: STATION[0], lambda i: STATION[1], 38)
 
 
+def brush_side(last):
+    """The side of the sweeper: the brush and the wheel that it cleans are both visible."""
+    z.camera(last, lambda i: (16.0, -23, 4.8), lambda i: (4.0, 3, 3.5), 38)
+
+
 def wlosie(last):
     wash()
     lift = lambda i: 42 * z.bump(i, 9, 10.5, 16, 17.5)
@@ -136,14 +142,18 @@ def szesc_kol(last):
     y = lambda i: z.beats(i, (0, 72.0), (8, 12.0), (20, -8.0), (27, -72.0))
     wheels = [(f"lazik_kolo_{n}", lazik.WHEELS[n % 3][1]) for n in range(6)]
     client(lazik, last, y, 1.0, wheels, side=-0.9)
-    lift = lambda i: WORK * z.go(i, 7, 8.5) + 60 * z.go(i, 21, 23)
+    lift = lambda i: WORK * z.go(i, 7, 8.5) + 60 * z.go(i, 21, 23) - 84 * z.go(i, 24, 27)  # fmt: skip
+    # one short scrub for each axle that comes to the brush
+    way = [y(i) for i in range(1, last + 1)]
+    here = [next(i for i, q in enumerate(way) if q - axle < BRUSH[1]) for axle in sorted((w[0] for w in lazik.WHEELS), reverse=True)]  # fmt: skip
+    scrub = lambda i: sum(20 * np.sin(2 * np.pi * (i - at) / 14) * float(abs(i - at) < 14) for at in here)  # fmt: skip
     sweeper(
         last,
         lift,
-        lambda i: strokes(i, 9, 20.5),
+        scrub,
         lambda i: 45 * (1 - z.go(i, 6, 20)) - 35 * z.go(i, 20, 23),
     )
-    station(last)
+    brush_side(last)
     return z.LOOK
 
 
@@ -165,7 +175,9 @@ def pierwszy_raz(last):
         (24, -7.0),
     )
     roll = lambda i: (
-        8 * z.bump(i, 11, 12.5, 14, 15.5) + 12 * z.bump(i, 16, 17.5, 19.5, 21.5)
+        14 * z.bump(i, 11, 11.6, 14, 15)
+        + 19 * z.bump(i, 16, 16.6, 19.5, 20.4)
+        - 5 * r.ring_down(i, [(beat(15), 1), (beat(20.4), 1)], 9)
     )
     gaze = lambda i: (
         0,
@@ -177,7 +189,7 @@ def pierwszy_raz(last):
     sweeper(
         last, lift, lambda i: strokes(i, 10.5, 20), lambda i: 40 * (1 - z.go(i, 7, 17))
     )
-    station(last)
+    brush_side(last)
     return z.LOOK
 
 
@@ -188,8 +200,13 @@ def koniec(last):
     wash()
     y = lambda i: z.beats(i, (0, -7.0), (3, -7.0), (9, -15.0), (20, -15.0))
     dip = lambda i: 7 * z.bump(i, 8, 8.8, 9, 10.5)
-    gaze = lambda i: (0, 0, BACK * (z.bump(i, 2, 3, 4, 5) + z.go(i, 11, 13)))
-    hero(last, y, gaze=gaze, dip=dip, turn=lambda i: 14 * z.go(i, 15, 17))
+    gaze = lambda i: (
+        0,
+        0,
+        BACK
+        * (z.bump(i, 2, 3, 4, 5) + z.bump(i, 10.5, 12, 14, 15) + z.go(i, 16.5, 17.5)),
+    )
+    hero(last, y, gaze=gaze, dip=dip, turn=lambda i: 18 * z.go(i, 17, 19))
     sweeper(last, lambda i: 74.0, look=lambda i: -30 + 75 * z.go(i, 4, 6))
     t = lambda i: z.go(i, 2, 12)
     z.camera(
@@ -204,14 +221,18 @@ def koniec(last):
 def wsteczny(last):
     wash()
     y = lambda i: z.beats(i, (1, -15.0), (8, -0.5), (11, -0.5), (17, 7.0), (24, 7.5))
-    roll = lambda i: 12 * z.bump(i, 11, 12, 13.5, 15) + 12 * z.bump(i, 16, 17, 19.5, 21)
+    roll = lambda i: (
+        17 * z.bump(i, 11, 11.6, 13.5, 14.6)
+        + 19 * z.bump(i, 16, 16.6, 19.5, 20.5)
+        - 5 * r.ring_down(i, [(beat(14.6), 1), (beat(20.5), 1)], 9)
+    )
     hero(
         last,
         y,
         roll,
         lambda i: (0, -20 * z.bump(i, 11, 12, 19, 21), BACK * (1 - z.go(i, 8, 10))),
     )
-    lift = lambda i: 74 - (74 - WORK) * z.go(i, 9, 10.5) + 60 * z.go(i, 20.5, 22)
+    lift = lambda i: 74 - (74 - WORK) * z.go(i, 9, 10.5)
     look = lambda i: -30 + 35 * z.go(i, 2, 8) + 20 * z.go(i, 12, 17)
     sweeper(
         last,
@@ -226,18 +247,18 @@ def wsteczny(last):
 
 def jeszcze(last):
     wash()
-    way = [(0, 7.5), (1, 7.5), (8, -2.0), (10, -2.0), (16, 6.5), (18, 6.5), (22, 0.5), (23.5, 0.5), (26.5, 3.5), (28, 3.5), (32, 2.6)]  # fmt: skip
+    way = [(0, 7.5), (1, 7.5), (8, -2.0), (10, -2.0), (16, 6.5), (18, 6.5), (21, 0.5), (22, 0.5), (24.6, 5.0), (25.4, 5.0), (27.6, 1.5), (28.2, 1.5), (30, 3.8), (30.5, 3.8), (32, 2.6)]  # fmt: skip
     y = lambda i: z.beats(i, *way)
-    roll = lambda i: 13 * (z.bump(i, 1, 2.5, 4, 5) + z.bump(i, 6.5, 8, 9.5, 11) + z.bump(i, 14, 15.5, 17.5, 19) + z.bump(i, 20.5, 22, 23, 24.5) + z.bump(i, 25, 26.5, 31, 32.2))  # fmt: skip
-    happy = lambda i: roll(i) / 13
+    roll = lambda i: 17 * (z.bump(i, 1, 2.5, 4, 5) + z.bump(i, 6.5, 8, 9.5, 11) + z.bump(i, 14, 15.5, 17.5, 19) + z.bump(i, 19.8, 20.8, 22, 23) + z.bump(i, 23.6, 24.5, 25.4, 26.2) + z.bump(i, 26.8, 27.5, 28.3, 29) + z.bump(i, 29.3, 30, 33, 34))  # fmt: skip
+    happy = lambda i: roll(i) / 17
     hero(last, y, roll, lambda i: (0, -28 * happy(i), 20 * happy(i)))
     sweeper(last, lambda i: WORK, lambda i: strokes(i, 0.5, 33), lambda i: 5 * (y(i) - 1), tilt=lambda i: 16 * z.go(i, 17, 18.5))  # fmt: skip
-    z.move_part("miotlarz_czapka", last, rot=lambda i: (0, 26 * z.go(i, 28, 29), 0))
-    station(last)
+    z.move_part("miotlarz_czapka", last, rot=lambda i: (0, 60 * z.go(i, 28, 29), 0))
+    brush_side(last)
     return z.LOOK
 
 
-END = 13.6  # y of the giant when it stops: its drum is right behind the brush
+END = 19.0  # y of the giant when it stops: its drum is right behind the brush
 
 
 def giant(last, y):
@@ -246,10 +267,10 @@ def giant(last, y):
         walcownik,
         last,
         y,
-        1.6,
+        2.4,
         [*wheels, ("walcownik_walec", walcownik.DRUM[1])],
         backwards=True,
-        side=-1.6,
+        side=-1.2,
     )
     return root
 
@@ -257,14 +278,14 @@ def giant(last, y):
 def nastepny_klient(last):
     wash()
     hero(last, lambda i: z.beats(i, (0, 2.6), (1, 2.6), (9, -72.0), (24, -72.0)))
-    giant(last, lambda i: z.beats(i, (3, 78.0), (19, END), (24, END)))
+    giant(last, lambda i: z.beats(i, (6, 96.0), (20, END), (24, END)))
     lift = lambda i: WORK + 50 * z.bump(i, 0.5, 2, 13, 15) - WORK * z.go(i, 19, 20)
     sweeper(last, lift, look=lambda i: -45 * z.bump(i, 2, 4, 9, 11) + 45 * z.go(i, 9, 12), nod=lambda i: -12 * z.go(i, 20, 21))  # fmt: skip
     t = lambda i: z.go(i, 8, 19)
     z.camera(
         last,
-        lambda i: (-3 + 3 * t(i), -34 + 9 * t(i), 4 - 0.8 * t(i)),
-        lambda i: (2.4, 3, 4.2 - 0.4 * t(i)),
+        lambda i: (-3 + 3 * t(i), -34 + 9 * t(i), 4 - 1.0 * t(i)),
+        lambda i: (2.4, 3, 4.2 + 1.0 * t(i)),
         33,
     )
     return z.LOOK
@@ -276,15 +297,15 @@ def duzo_roboty(last):
     look = lambda i: 45 + 25 * z.bump(i, 0.5, 2, 3, 4.5) - 30 * z.bump(i, 3, 4.5, 6, 7)
     lift = lambda i: 30 * z.bump(i, 6.5, 7.5, 10.5, 11.5)
     sweep = lambda i: (
-        32 * z.bump(i, 7, 8, 8.4, 10.2) - 20 * z.bump(i, 8.6, 10, 10.3, 11.5)
+        45 * z.bump(i, 7, 8, 8.4, 10.2) - 35 * z.bump(i, 8.6, 10, 10.3, 11.5)
     )
     nod = lambda i: -12 * (1 - z.go(i, 10.5, 12)) + 22 * z.go(i, 11, 12.5)
     sweeper(last, lift, sweep, look, nod)
     t = lambda i: z.go(i, 11.5, 19.5)
     z.camera(
         last,
-        lambda i: mix((0, -25, 3.2), CLOSE[0], t(i)),
-        lambda i: mix((2.4, 3, 3.8), CLOSE[1], t(i)),
+        lambda i: mix((0, -25, 3.0), CLOSE[0], t(i)),
+        lambda i: mix((2.4, 3, 5.2), CLOSE[1], t(i)),
         38,
     )
     return z.LOOK
