@@ -69,7 +69,7 @@ DRILL, FUNNEL = angle(DRILL_SPEED), angle(FUNNEL_SPEED)
 # --- the snail: it stays on the road, so its y gives its x ---
 ROAD_Y, ROAD_X = [q[1] for q in swiat_traba.LINE], [q[0] for q in swiat_traba.LINE]
 SNAIL = track(
-    (T(1), 131), (T(7), 145.5), (T(18), 145.5), (T(23, 4), 165), (T(24, 2), 165), (T(26), 159.4), (T(35), 120.5),
+    (T(1), 131), (T(7), 145.5), (T(18), 145.5), (T(23, 4), 165), (T(24, 2), 165), (T(26), 159.4), (T(35), 120.5), (T(45), 120.5), (T(50), 96),
 )  # fmt: skip
 HEADING = track((T(3), 56), (T(5), 54), (T(29), 54), (T(33), 56))
 # head of the rider: up and to the side
@@ -126,10 +126,13 @@ def snail(last, now):
 def ribbon():
     """A red ribbon on the drill: it shows if the drill turns."""
     a = np.linspace(0, 2 * np.pi, 40)
-    band = f.tube(np.stack([0 * a + 2.2, 0.38 * np.cos(a), 0.38 * np.sin(a), 0 * a + 0.1], -1), 60, 8)  # fmt: skip
-    tails = [f.tube(tail, 30, 8) for tail in ([(2.2, 0.38, 0, 0.09), (2.0, 1.0, 0.3, 0.13), (2.1, 1.75, 0.1, 0.17)], [(2.2, 0.38, 0, 0.09), (2.4, 0.9, -0.3, 0.12), (2.5, 1.3, -0.5, 0.14)])]  # fmt: skip
+    parts = [f.tube(np.stack([0 * a, 0.4 * np.cos(a), 0.4 * np.sin(a), 0 * a + 0.035], -1), 60, 8)]  # fmt: skip
+    for tail in ([(0, 0.4, 0, 0.035), (-0.05, 1.0, 0.3, 0.035), (-0.03, 1.75, 0.05, 0.03)], [(0, 0.4, 0, 0.035), (0.05, 0.9, -0.3, 0.035), (0.07, 1.4, -0.35, 0.03)]):  # fmt: skip
+        parts.append(f.tube(tail, 30, 8))
+    cloth = f.gather(parts)
+    cloth.verts[:, 0] = 2.2 + 5 * cloth.verts[:, 0]  # flat and wide along the drill
     red = k.paint("ribbon", ["#8A1410", "#D02A1C", "#F0583C"], scale=0.8, rough=0.8)
-    k.add("ribbon", f.gather([band, *tails]), red, k.obj("ryjec_wiertlo"))
+    k.add("ribbon", cloth, red, k.obj("ryjec_wiertlo"))
 
 
 def log(last, now):
@@ -175,7 +178,7 @@ CAMERAS = {
     "droga_wolna": [(0, (88, 100, 8), (52, 132, 9), 34)],
     "pogromca": [(0, (66, 69, 4), (20, 98, 20), 24), (11, (61.8, 71.6, 4.5), (20, 98, 20), 24)],
     "sprawa_zalatwiona": [(0, (55, 84, 24), (20, 96, 20), 50), (4, (55, 84, 24), (20, 96, 20), 50), (11, (55, 84, 24), (15, 90, 19), 50)],
-    "w_te_sama_strone": [(0, (157, 20, 39), (36.5, 117.5, 31), 30)],
+    "w_te_sama_strone": [(0, (24, 12, 8), (24, 100, 24), 25), (19, (24, 4, 8), (24, 100, 24), 25)],
 }  # fmt: skip
 
 globals().update(o.shots(fabula.SHOTS, stage, CAMERAS, jumps=fabula.JUMPS))
