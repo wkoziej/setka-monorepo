@@ -16,7 +16,7 @@ THICK, DEEP, HIGH = 1.5, 4.8, 7.6  # one domino
 START = (-11.0, -5.0, 1.0, 7.0)  # x of the dominoes at the beginning
 NOSE = 5.9  # from the hero to the front of his low bumper
 GIANT = 17.0  # x of the giant
-SIZE = 1.55
+SIZE = 1.82  # his body is just above the dominoes, only his fist is in their way
 LAMP = np.array((-15.0, 13.0, 0.0))
 CLOSE = (tuple(LAMP + (0.4, -8.5, 5.2)), tuple(LAMP + (0.3, 0, 4.4)))  # the first and the last picture  # fmt: skip
 
@@ -86,10 +86,11 @@ def row(x):
     return out
 
 
-def giant(last, fall=lambda i: 0.0, slide=lambda i: 0.0, arms=lambda i: 0.0, wave=lambda i: 0.0, straight=lambda i: 1.0):  # fmt: skip
+def giant(last, fall=lambda i: 0.0, slide=lambda i: 0.0, arms=lambda i: 0.0, wave=lambda i: 0.0, straight=lambda i: 1.0, kick=lambda i: 0.0):  # fmt: skip
     """He looks at the row. fall(frame): degrees; he goes over to +x and always lies on the ground.
 
-    Returns x of his front below the top of the dominoes.
+    kick(frame): metres; the leg with the fist on the ground goes to +x and the body stays.
+    Returns x of the front of this fist.
     """
     stage = k.empty("giant_stage")
     root = z.put(kolos, (0, 0, 0), SIZE, -72)
@@ -103,8 +104,8 @@ def giant(last, fall=lambda i: 0.0, slide=lambda i: 0.0, arms=lambda i: 0.0, wav
             m = np.array(o.matrix_world)
             points.append(v.reshape(-1, 3)[::7] @ m[:3, :3].T + m[:3, 3])
     points = np.concatenate(points)
-    on_way = (points[:, 2] < HIGH) & (abs(points[:, 1]) < DEEP / 2)
-    front = points[on_way, 0].min()
+    fist = k.obj("kolos_kulak")
+    front = min((fist.matrix_world @ v.co).x for v in fist.data.vertices)
 
     def height(i):
         a = np.radians(fall(i))
@@ -112,7 +113,9 @@ def giant(last, fall=lambda i: 0.0, slide=lambda i: 0.0, arms=lambda i: 0.0, wav
 
     rest = height(1) if fall(1) == 0 else 0.0
     k.act(stage, last, loc=lambda i: (GIANT + slide(i), 0, height(i) - rest * (fall(i) == 0)), rot=lambda i: (0, fall(i), 0))  # fmt: skip
-    z.move_part("kolos_tulow", last, rot=lambda i: (15 * (1 - straight(i)), -5 * (1 - straight(i)), -10 * (1 - straight(i))))  # fmt: skip
+    a = np.radians(72)  # the figure itself is turned
+    z.move_part("kolos_noga", last, loc=lambda i: (np.cos(a) * kick(i) / SIZE, np.sin(a) * kick(i) / SIZE, 0))  # fmt: skip
+    z.move_part("kolos_tulow", last, rot=lambda i: (22 * (1 - straight(i)), -5 * (1 - straight(i)), -10 * (1 - straight(i))))  # fmt: skip
     for side, way in (("l", 1), ("p", -1)):
         z.move_part(f"kolos_ramie_{side}", last, rot=lambda i, way=way: (0, way * arms(i), 0))  # fmt: skip
     z.move_part("kolos_przedramie_l", last, rot=lambda i: (0, -wave(i), 0))
@@ -159,7 +162,7 @@ def szereg(last):
     giant(last, straight=lambda i: z.go(i, 9, 11))
     x = lambda i: behind(START[0]) - 3 - 3 * z.go(i, 16, 19) + 2.5 * z.go(i, 21.5, 24)
     hero(last, x, lambda i: (0, 6 - 26 * z.bump(i, 1, 2.5, 13, 15), 0), lambda i: -7 * z.bump(i, 15.6, 16.4, 18, 19.5) + 5 * z.bump(i, 21, 22, 23, 26))  # fmt: skip
-    t = lambda i: z.go(i, 3, 10) - 0.75 * z.go(i, 12.5, 17)
+    t = lambda i: z.go(i, 3, 8) - 0.75 * z.go(i, 12.5, 17)
     z.camera(last, lambda i: (-27 + 9 * t(i), -33 - 3 * t(i), 7), lambda i: (-9 + 16 * t(i), 0, 4.6 + 0.6 * t(i)), 33)  # fmt: skip
     return z.LOOK
 
@@ -227,36 +230,41 @@ def cztery(last):
     return z.LOOK
 
 
-PUSH = 0.65  # so far the dominoes move the giant
+PUSH = 0.9  # so far the dominoes move the fist of the giant
 
 
 def tumble(i):
-    """Slowly, then faster and faster, with a small bounce at the end."""
+    """He sways to the dominoes, then back, faster and faster, with a small bounce at the end."""
     t = lambda a, b: min(max((i - beat(a)) / (beat(b) - beat(a)), 0), 1)
-    return 4 * z.go(i, 12, 14) + 90 * t(15.5, 22) ** 2.6 - 5 * z.bump(i, 22, 22.5, 22.7, 23.4)  # fmt: skip
+    return -4 * z.bump(i, 5, 6.8, 7.6, 9.6) + 4 * z.go(i, 10, 13) + 90 * t(15.5, 22) ** 2.6 - 5 * z.bump(i, 22, 22.5, 22.7, 23.4)  # fmt: skip
 
 
 def ostatnia(last):
     noon()
-    arms = lambda i: 60 * z.bump(i, 12.5, 15, 18.5, 21)
-    front = giant(last, tumble, lambda i: PUSH * z.go(i, 4, 5.5), arms)
-    x = lambda i: z.beats(i, (0, touch(front) - 1.5), (4, touch(front)), (5.5, touch(front) + PUSH), (28, touch(front) + PUSH))  # fmt: skip
+    arms = lambda i: (60 + 12 * np.sin(i / 4)) * z.bump(i, 5.5, 8, 18.5, 21)
+    front = giant(last, tumble, arms=arms, kick=lambda i: PUSH * z.go(i, 4, 5.2))
+    x = lambda i: z.beats(i, (0, touch(front) - 1.5), (4, touch(front)), (5.2, touch(front) + PUSH), (28, touch(front) + PUSH))  # fmt: skip
     # the ground shakes when he falls; the dominoes stand
     blow = lambda i, q: r.ring_down(i, [(beat(22), 1)], q)
     dominoes(last, lambda i: row(x(i)), lambda n, i: 5 * blow(i, 14))
     look = lambda i: (0, 4 - 30 * z.bump(i, 6, 7, 10, 11.5) + 6 * z.go(i, 23, 24), 0)
-    hero(last, lambda i: behind(x(i)), look, lambda i: 8 * z.bump(i, -1, 0, 5, 7))
+    hero(
+        last,
+        lambda i: behind(x(i)) - 0.8 * z.go(i, 26, 28.5),
+        look,
+        lambda i: 8 * z.bump(i, -1, 0, 5, 7),
+    )
     z.camera(last, lambda i: (4.5, -41, 7 + 0.4 * blow(i, 9)), lambda i: (10, 0, 4.9 + 0.4 * blow(i, 9)), 34)  # fmt: skip
     return z.LOOK
 
 
 def stoja(last):
     noon()
-    front = giant(last, lambda i: 94.0, lambda i: PUSH, lambda i: 0.0, lambda i: -65 * z.bump(i, 6, 7.5, 8.5, 9.2))  # fmt: skip
+    front = giant(last, lambda i: 94.0, wave=lambda i: -65 * z.bump(i, 6, 7.5, 8.5, 9.2) + 40 * z.go(i, 8.5, 9.3), kick=lambda i: PUSH)  # fmt: skip
     x = touch(front) + PUSH
     dominoes(last, lambda i: row(x))
     look = lambda i: (0, 4 - 32 * z.bump(i, 3, 4.2, 5.5, 7) - 6 * z.go(i, 6, 7), 0)
-    hero(last, lambda i: behind(x) - 2.5 * z.go(i, 0.5, 3), look)
+    hero(last, lambda i: behind(x) - 0.8 - 1.7 * z.go(i, 0, 3), look)
     t = lambda i: r.ease(i, beat(11), beat(19))
     z.camera(last, lambda i: mix((4.5, -41, 7), CLOSE[0], t(i)), lambda i: mix((10, 0, 4.9), CLOSE[1], t(i)), 32)  # fmt: skip
     return z.LOOK
