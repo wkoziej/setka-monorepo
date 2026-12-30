@@ -134,6 +134,66 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "ogrodnik/out",
         "files": "[!a]*/film.mp4",  # without the "animatik" versions
     },
+    {
+        "title": "Zgubiona gwiazda",
+        "about": "Światełko spada z lampy na wielki bęben. Wraca na miejsce i odkrywa, że spadanie jest zabawą.",
+        "folder": "zgubiona-gwiazda/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "W tę samą stronę",
+        "about": "Stwór z wiertłem na nosie jest pewny, że to on zatrzymał trąbę powietrzną.",
+        "folder": "w-te-sama-strone/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Na barana",
+        "about": "Mały jeździec na wielkim nosicielu próbuje zwrócić uwagę jeszcze większego olbrzyma.",
+        "folder": "na-barana/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Dyrygent",
+        "about": "Blaszany olbrzym uspokaja rozkołysane lampy. Potem to one prowadzą jego.",
+        "folder": "dyrygent/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Przejście dla pieszych",
+        "about": "Kolos chce przekroczyć szosę, ale najpierw przepuszcza małe kotły.",
+        "folder": "przejscie/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Pod wiatr",
+        "about": "Pędziwiatr jedzie pod wiatr w osłonie wielkiej skały i liczy, że rozpęd wystarczy.",
+        "folder": "pod-wiatr/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Kropla",
+        "about": "Stwór z rozgrzanym wiertłem czeka na jedną kroplę z ogromnej misy.",
+        "folder": "kropla/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Pobudka",
+        "about": "Olbrzym i uśpiona twierdza rozmawiają gestami i światłem okien.",
+        "folder": "pobudka/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Czerwona nić",
+        "about": "Nić jeźdźca zaczepia się o dłoń kolosa. Jeździec wraca, chociaż nic nie zgubił.",
+        "folder": "czerwona-nic/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
+    {
+        "title": "Do widzenia",
+        "about": "Pędziwiatr spotyka spojrzenie ogromnej czaszki i wraca, żeby się pożegnać.",
+        "folder": "do-widzenia/out",
+        "files": "[!a]*/film.mp4",  # without the "animatik" versions
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }
