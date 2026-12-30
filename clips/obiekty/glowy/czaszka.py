@@ -1,5 +1,5 @@
 # ABOUTME: Huge skull of stone that stands in water: smooth dome, belt of pebbles, stone mask with eye frames, wax drips.
-# ABOUTME: Bare branches grow round it; the branches and both eyes in the frames can move.
+# ABOUTME: Bare branches grow round it; the branches, both eyes in the frames and their pupils can move.
 import zaplecze  # noqa: F401
 import numpy as np
 
@@ -13,7 +13,14 @@ import rzezba as r
 
 PATTERN = "itoito 46a2ec165406ff3e_3.jpg: czaszka-skała z gładką kopułą, pasem kamyków, kamienną maską na oczach, długim nosem, dziurami i zaciekami, dookoła nagie gałęzie"
 SIZE = (14.28, 10.46, 13.00)  # metres: x, y, z
-PARTS = ("czaszka_galezie", "czaszka_oko_l", "czaszka_oko_p")
+PARTS = (
+    "czaszka_galezie",
+    "czaszka_oko_l",
+    "czaszka_oko_p",
+    "czaszka_zrenica_l",
+    "czaszka_zrenica_p",
+)
+GAZE = 1.15  # a pupil turns round a point this far behind the front of the eye
 VIEW = 6
 DOME = np.array((-0.2, 0.0, 7.6))
 DOME_HALF = np.array((3.15, 3.0, 2.95))
@@ -184,11 +191,16 @@ def figure():
         thick.append(f.tube(path, 50, 10, relief=f.folds(2.2, 0.25, i)))
     k.add("czaszka_wosk", f.gather(thick), wax, root)
 
+    iris = k.paint("czaszka_teczowka", ["#8A7444", "#CDB47C", "#EEDDAE"], scale=3, wrinkles=0.5, rough=0.5)  # fmt: skip
+    pupil = k.paint("czaszka_zrenica", ["#050404", "#0A0807", "#100C0A"], rough=0.3)
     for (x, w, a, b), name, look in zip(EYES, "lp", (glow, dusk), strict=True):
         eye = k.empty(f"czaszka_oko_{name}", root, (x, -3.2, w - 0.13))
         form = f.ball((0.84 * a, 0.45, 0.68 * b), steps=40, sides=50)
         form.verts *= (1 + kamien.rough(4, 0.05, 7)(form.verts))[:, None]
         k.add(f"czaszka_galka_{name}", form, look, eye)
+        gaze = k.empty(f"czaszka_zrenica_{name}", eye, (0, GAZE - 0.45, 0))
+        k.add(f"czaszka_teczowka_{name}", f.ball((0.27, 0.09, 0.27), (0, -GAZE, 0)), iris, gaze)  # fmt: skip
+        k.add(f"czaszka_zrenica_{name}_dol", f.ball((0.16, 0.05, 0.16), (0, -GAZE - 0.06, 0)), pupil, gaze)  # fmt: skip
 
     crown = k.empty("czaszka_galezie", root)
     left, right = branches(rng)
