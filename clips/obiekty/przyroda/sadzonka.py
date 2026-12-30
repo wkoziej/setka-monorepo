@@ -9,14 +9,14 @@ import kit as k
 import zielnik as z
 
 PATTERN = "organic inside light buble_2.jpg: kanciasta donica, okrągły szklany dysk, świecący mech, jasne liście na cienkiej łodydze"
-SIZE = (4.12, 2.96, 6.65)  # metres: x, y, z
+SIZE = (3.64, 2.96, 6.65)  # metres: x, y, z
 LEAVES = (  # root, way, length, width
-    ((-0.72, -0.1, 3.75), (-1, -0.25, 0.75), 1.55, 0.85),
-    ((0.78, -0.1, 3.72), (-0.72, -0.35, 0.9), 1.3, 0.8),
-    ((0.8, -0.1, 3.75), (1, -0.25, 0.72), 1.55, 0.8),
-    ((-0.02, -0.1, 4.75), (-0.85, -0.3, 0.8), 1.1, 0.7),
-    ((0.0, -0.1, 4.75), (0.15, -0.35, 1), 0.95, 0.5),
-    ((0.05, -0.1, 5.35), (0.75, -0.3, 0.9), 1.25, 0.7),
+    ((-0.72, -0.1, 3.75), (-1, -0.45, 0.6), 1.28, 0.94),
+    ((0.78, -0.1, 3.72), (-0.72, -0.35, 0.9), 1.3, 0.88),
+    ((0.8, -0.1, 3.75), (1, -0.1, 0.85), 1.27, 0.86),
+    ((-0.02, -0.1, 4.75), (-0.85, -0.3, 0.8), 1.1, 0.77),
+    ((0.0, -0.1, 4.75), (0.15, -0.35, 1), 0.95, 0.55),
+    ((0.05, -0.1, 5.35), (0.7, -0.45, 0.95), 1.12, 0.77),
 )
 PARTS = (
     *(f"sadzonka_lisc_{i}" for i in range(len(LEAVES))),
@@ -42,13 +42,14 @@ def pot():
 def moss(count, size, seed):
     """Tufts of moss: short hairs on lumps. s = 0 in the middle, 1 at the edge."""
     rng = np.random.default_rng(seed)
-    way = f.unit(rng.normal(0, 1, (count, 3)))
-    root = way * size * rng.uniform(0.35, 0.95, (count, 1))
+    lumps = f.unit(rng.normal(0, 1, (70, 3)))
+    way = f.unit(lumps[rng.integers(0, 70, count)] + rng.normal(0, 0.13, (count, 3)))
+    root = way * size * rng.uniform(0.45, 0.95, (count, 1))
     form = czesci.hairs(
         root,
         way + rng.normal(0, 0.5, way.shape),
-        0.42,
-        0.028,
+        0.18,
+        0.024,
         curl=0.25,
         steps=5,
         seed=seed,
@@ -60,7 +61,7 @@ def moss(count, size, seed):
 def figure():
     root = k.empty("sadzonka")
     white = k.paint(
-        "sadzonka_donica", ["#C8B498", "#E4D4B8", "#F4E8D0"], wrinkles=0.25, rough=0.8
+        "sadzonka_donica", ["#DCCAAC", "#EEE0C6", "#FAF0DC"], wrinkles=0.06, rough=0.6
     )
     earth = k.paint(
         "sadzonka_ziemia",
@@ -72,9 +73,9 @@ def figure():
     bark = k.paint(
         "sadzonka_lodyga", ["#2A1810", "#5A3820", "#8A5C34"], scale=2, wrinkles=0.8
     )
-    green = z.leaf_paint(
-        "sadzonka_lisc", ["#2E5A14", "#5C9420", "#96C83C"], "#D8F080", 0.45
-    )
+    # light comes through the leaves, most of all through those in front of the lamps
+    green = z.leaf_paint("sadzonka_lisc", ["#4A8418", "#7CB42A", "#B4DC48"], "#C4E860", 0.55)  # fmt: skip
+    bright = z.leaf_paint("sadzonka_lisc_jasny", ["#6CA420", "#A4D034", "#D6ED48"], "#DCF070", 1.0)  # fmt: skip
     k.add("sadzonka_donica", pot(), white, root)
     rng = np.random.default_rng(5)
     lumps = [f.ball(rng.uniform(0.1, 0.24, 3), (q * np.cos(a), q * np.sin(a), 1.72 + rng.uniform(0, 0.12)), 9, 10)
@@ -88,9 +89,15 @@ def figure():
     k.add("sadzonka_lodyga", f.gather([f.tube(q, 50, 12) for q in stems]), bark, root)
     for i, (place, way, long, wide) in enumerate(LEAVES):
         form = z.aim(
-            z.leaf(long, wide, 0.15, 0.2, 0.75, seed=i), (0, 0, 0), way, (0, -1, 0.35)
+            z.leaf(long, wide, 0.15, 0.2, 0.55, seed=i), (0, 0, 0), way, (0, -1, 0.35)
         )
-        k.add(f"sadzonka_lisc_{i}", form, green, root, loc=place)
+        k.add(
+            f"sadzonka_lisc_{i}",
+            form,
+            bright if i in (1, 3, 4) else green,
+            root,
+            loc=place,
+        )
 
     # the disc stands on the earth, behind the plant
     disc = k.empty("sadzonka_dysk", root, (0, 0.45, 1.75))
@@ -112,22 +119,26 @@ def figure():
         loc=centre,
     )
     glow = z.lit(
-        "sadzonka_mech", ["#4A4A18", "#8C8434", "#C8BC60"], "#FFF08C", 3.5, 1.15, 9
+        "sadzonka_mech", ["#5A5A20", "#9A9440", "#D0C870"], "#FFF08C", 5.0, 1.15, 9
     )
     k.add(
         "sadzonka_mech",
-        moss(3200, np.array((0.85, 0.3, 1.0)), 2),
+        moss(7000, np.array((0.9, 0.24, 1.05)), 2),
         glow,
         disc,
-        loc=(0, 0.2, 1.25),
+        loc=(0, 0.44, 1.38),
     )
+    # specks of gold on the glass, thick near the light
+    a, q = rng.uniform(0, f.TAU, 150), 1.6 * rng.random(150) ** 0.7
+    specks = [f.ball(s, (u, -0.1, w), 5, 7) for s, u, w in zip(rng.uniform(0.008, 0.028, 150), q * np.cos(a), q * np.sin(a), strict=True)]  # fmt: skip
+    k.add("sadzonka_drobinki", f.gather(specks), z.light("sadzonka_drobinki", "#F0D070", 1.0), disc, loc=centre)  # fmt: skip
     lamp = z.light("sadzonka_swiatlo", "#FFF4B8", 1.6)
     k.add(
         "sadzonka_swiatlo_dol",
-        f.ball((0.34, 0.12, 0.34)),
+        f.ball((0.15, 0.06, 0.15)),
         lamp,
         disc,
-        loc=(-0.12, 0.05, 1.85),
+        loc=(-0.12, 0.16, 1.85),
     )
 
     shine = z.halo("sadzonka_blask", "#FFF0A0", 1.6)
@@ -151,7 +162,7 @@ def figure():
     form.verts[:, 2] *= 1.3
     form.verts[:, 0] *= 0.86 - 0.12 * form.verts[:, 2] / 1.3
     leafy = z.lit(
-        "sadzonka_szyba", ["#1E3A0C", "#48741C", "#84AC38"], "#F0FF80", 1.5, 0.95, 16
+        "sadzonka_szyba", ["#3E6C18", "#6C9C2C", "#A0C848"], "#F0FF80", 1.6, 1.15, 42
     )
     k.add("sadzonka_szyba_mech", form, leafy, pane, loc=(0, 0, 1.3))
     k.add(
@@ -161,5 +172,8 @@ def figure():
         pane,
         loc=(0.08, -0.12, 1.2),
     )
+    # a stalk holds the pane, and a clip joins it to the rim of the disc
+    holder = [f.tube([(0, 0, 0.15, 0.03), (0.02, 0.0, -1.0, 0.035), (0, -0.02, -2.3, 0.045)], 20, 8), f.tube([(0, -0.3, 1.22, 0.03), (0, 0, 1.22, 0.03)], 4, 8)]  # fmt: skip
+    k.add("sadzonka_uchwyt", f.gather(holder), bark, pane)
     k.add("sadzonka_blask_gora", f.ball(0.6), shine, pane, loc=(0.08, -0.1, 1.2))
     return root
