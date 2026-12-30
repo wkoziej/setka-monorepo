@@ -92,6 +92,12 @@ FILMS = [  # the last one is the first on the page; files: all versions of the f
         "folder": "na-zdrowie/out",
         "files": "*/film.mp4",
     },
+    {
+        "title": "Zdarta płyta",
+        "about": "Pędziwiatr naprawia wielki gramofon i sam zostaje płytą.",
+        "folder": "zdarta-plyta/out",
+        "files": "*/film.mp4",
+    },
 ]
 STYLE = """
 body { margin: 2rem; background: #2a2724; color: #e6ddd0; font: 16px/1.5 sans-serif; }
