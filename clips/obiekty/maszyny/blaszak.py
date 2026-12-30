@@ -1,5 +1,5 @@
 # ABOUTME: Sea-green tin robot: a cube with a mouth slot, a can for a head, thin arms and knees like pots.
-# ABOUTME: Head, arms and hands have their origins in the joints; blaszak_linka is the cord in its right hand.
+# ABOUTME: Head, arms, hands, hips, knees and ankles have their origins in the joints; blaszak_linka is the cord in its right hand.
 import zaplecze  # noqa: F401
 import numpy as np
 
@@ -7,13 +7,18 @@ import czesci
 import forma as f
 import kit as k
 import mechanika as m
+import przegub
 
 PATTERN = "itoito e0c4a89433cf1f04_4.jpg: morski sześcian ze szczeliną, głowa jak puszka, cienkie łukowe ramiona, gruby rękaw, płaskie stopy, linka"
 SIZE = (4.98, 3.38, 7.00)  # metres: x, y, z
 PARTS = (
     "blaszak_tulow", "blaszak_glowa", "blaszak_ramie_l", "blaszak_dlon_l", "blaszak_ramie_p", "blaszak_dlon_p",
-    "blaszak_rekaw", "blaszak_linka",
+    "blaszak_rekaw", "blaszak_linka", "blaszak_biodro_l", "blaszak_golen_l", "blaszak_kostka_l",
+    "blaszak_biodro_p", "blaszak_golen_p", "blaszak_kostka_p",
 )  # fmt: skip
+
+HIP, KNEE, ANKLE = 2.95, 2.15, 0.36  # heights of the joints; the hip lies in the belly
+LEGS = {q: przegub.Leg(tuple(f"blaszak_{part}_{q}" for part in ("biodro", "golen", "kostka")), (0, KNEE - HIP), (0, ANKLE - KNEE)) for q in "lp"}  # fmt: skip
 
 
 def figure():
@@ -193,12 +198,18 @@ def figure():
             m.ribbed([(x, y, 1.4, 0.24), (x, y, 1.95, 0.27)], 7, 0.12),
             m.ribbed([(x, y, 0.15, 0.24), (x, y, 0.7, 0.2)], 7, 0.12),
         ]
-        k.add(f"blaszak_noga_{side}", f.gather(pots), dark, root)
+        hip = k.empty(f"blaszak_biodro_{side}", root, (0.7 * x, y, HIP))
+        shin = k.empty(f"blaszak_golen_{side}", hip, (0.3 * x, 0, KNEE - HIP))
+        ankle = k.empty(f"blaszak_kostka_{side}", shin, (0, 0, ANKLE - KNEE))
+        thigh = m.ribbed([(0, 0, 0, 0.2), (0.3 * x, 0, KNEE - HIP, 0.24)], 7, 0.12)
+        k.add(f"blaszak_udo_{side}", thigh, dark, hip)
+        low = m.moved(f.gather(pots), (-x, -y, -KNEE))
+        k.add(f"blaszak_noga_{side}", low, dark, shin)
         k.add(
             f"blaszak_kolano_{side}",
-            m.block(0.72, 0.5, 0.62, (x, y - 0.32, 2.0), 0.95, 0.12, 0.1),
+            m.block(0.72, 0.5, 0.62, (0, -0.32, 2.0 - KNEE), 0.95, 0.12, 0.1),
             sea,
-            root,
+            shin,
         )
         foot = f.lathe(
             [
@@ -217,13 +228,13 @@ def figure():
         k.add(
             f"blaszak_stopa_{side}",
             f.Shape(
-                (g := f.upright(foot)).verts * (0.95, 1.15, 1) + (x, y, 0),
+                (g := f.upright(foot)).verts * (0.95, 1.15, 1) - (0, 0, ANKLE),
                 g.faces,
                 g.s,
                 g.c,
             ),
             dark,
-            root,
+            ankle,
         )
     cord = k.empty("blaszak_linka", k.obj("blaszak_dlon_p"), (0.1, -0.1, -0.8))
     k.add(
