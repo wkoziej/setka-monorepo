@@ -75,7 +75,7 @@ def built(request):
         {
             q.callspec.params["name"]
             for q in request.session.items
-            if hasattr(q, "callspec")
+            if hasattr(q, "callspec") and "name" in q.callspec.params
         }
     )
     lock = HERE / "out" / "lock"  # the same queue as podglad.sh: one Blender at a time
