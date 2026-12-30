@@ -1,5 +1,5 @@
 # ABOUTME: Rust-red city 16 metres high: a bowl of two decks full of masts, on one trunk with roots.
-# ABOUTME: Nothing turns in the original; misa_maszty and misa_krople are separate, so a film can bend or stretch them.
+# ABOUTME: Nothing turns in the original; masts and drips are separate, so a film can bend them. misa_kropla is one large drop on the rim.
 import zaplecze  # noqa: F401
 import numpy as np
 
@@ -11,7 +11,8 @@ import mechanika as m
 
 PATTERN = "itoito 5489c1f89fdddbb9_3.jpg: dwa okrągłe pokłady, stożek w dół, pionowa ostroga z przodu, iglice na brzegu, zacieki, korzenie u podstawy"
 SIZE = (12.52, 13.96, 16.21)  # metres: x, y, z
-PARTS = ("misa_maszty", "misa_iglice", "misa_krople")
+PARTS = ("misa_maszty", "misa_iglice", "misa_krople", "misa_kropla")
+DROP = (2.85, -4.9, 8.56)  # where the large drop hangs on the lower rim
 
 
 def figure():
@@ -173,4 +174,8 @@ def figure():
     q = np.where(low, 5.6, 5.75)
     roots = np.stack([q * np.cos(a), q * np.sin(a), np.where(low, 8.6, 11.4)], -1)
     k.add("misa_krople", m.drips(roots, 0.3, 4.2, 0.04, 5, 0.02), dark, root)
+    wet = k.paint("misa_woda", ["#4A2412", "#8A4E26", "#C08A50"], scale=1.5, rough=0.12, coat=0.8)  # fmt: skip
+    side = [(0.12, 0.16), (0.0, 0.13), (-0.2, 0.06), (-0.55, 0.05), (-0.8, 0.12), (-1.05, 0.28), (-1.3, 0.36), (-1.52, 0.3), (-1.65, 0.14), (-1.67, 0.01)]  # fmt: skip
+    drop = k.empty("misa_kropla", root, DROP)
+    k.add("misa_kropla_woda", f.upright(f.lathe(side, 60, 48)), wet, drop)
     return root
