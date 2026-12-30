@@ -17,19 +17,28 @@ GAIT = {
     "kolos": (-90, ciag.Range(0.7, 0.7, 0.7)),
     "blaszak": (-90, ciag.Range(0.5, 0.5, 0.6)),
 }
+# the part that carries the legs too, its height, and the sign of its turn round y that bends it to the front
+CARRIER = {"miotlarz": ("miotlarz_korpus", 4.5, -1)}
 
 
-def giant(module, last, place, heading, size, body=lambda i: 0.0, feet=None, down=lambda i: 0.0, sway=None):  # fmt: skip
+def giant(module, last, place, heading, size, body=lambda i: 0.0, feet=None, down=lambda i: 0.0, bend=None, legal=None):  # fmt: skip
     """The giant looks to `heading` (degrees, 90 = +y). All motions are functions of the frame of the shot.
 
     body(i): way to the front in metres. feet: {leg: fn(i) -> (way to the front, height)}, a missing leg stands.
-    down(i): how much lower the body is. sway(i): (x, y, z) of the whole body in degrees, small.
+    down(i): how much lower the body is. bend(i): degrees to the front, for a body that carries its legs.
+    legal: another ciag.Range, when the film has looked at the pictures itself.
     """
-    front, legal = GAIT[module.__name__]
+    front, proved = GAIT[module.__name__]
+    legal = legal or proved
     turn = heading - front
     root = z.put(module, place, size, turn)
+    bpy.context.view_layer.update()
     way = np.array((np.cos(np.radians(heading)), np.sin(np.radians(heading)), 0))
-    k.act(root, last, loc=lambda i: tuple(np.array(place) + way * body(i) - (0, 0, down(i))), rot=(lambda i: tuple(np.add((0, 0, turn), sway(i)))) if sway else None)  # fmt: skip
+    k.act(root, last, loc=lambda i: tuple(np.array(place) + way * body(i) - (0, 0, down(i))))  # fmt: skip
+    if bend:
+        carrier, pivot, sign = CARRIER[module.__name__]
+        ankles = {leg.parts[2]: rest_in(k.obj(carrier).parent, leg.parts[2]) for leg in each(module)}  # fmt: skip
+        z.move_part(carrier, last, rot=lambda i: (0, sign * bend(i), 0))
     legs = module.LEGS if isinstance(module.LEGS, dict) else dict(enumerate(module.LEGS))  # fmt: skip
     for name, leg in legs.items():
         foot = (feet or {}).get(name, lambda i: (0.0, 0.0))
@@ -37,11 +46,29 @@ def giant(module, last, place, heading, size, body=lambda i: 0.0, feet=None, dow
         for i in range(1, last + 1):
             ahead, high = foot(i)
             goal = ciag.reach(ahead, high, body(i), down(i), size)
+            if bend:
+                goal = ciag.unbend(goal, sign * bend(i), ankles[leg.parts[2]], pivot)
             legal.check(goal, f"{module.__name__} {name} frame {i}")
-            rows.append(przegub.step(leg, *goal))
+            to, long = np.hypot(leg.thigh[0] + leg.shin[0] + goal[0], leg.thigh[1] + leg.shin[1] + goal[1]), np.hypot(*leg.thigh) + np.hypot(*leg.shin)  # fmt: skip
+            if to > long + 0.03:
+                raise ValueError(f"{module.__name__} {name} frame {i}: the leg is {to - long:.2f} too short, lower the body")  # fmt: skip
+            row = przegub.step(leg, *goal)
+            if bend:  # the sole stays flat
+                row[leg.parts[2]] = tuple(np.subtract(row[leg.parts[2]], (0, sign * bend(i), 0)))  # fmt: skip
+            rows.append(row)
         for part in rows[0]:
             z.move_part(part, last, rot=lambda i, part=part: rows[i - 1][part])
     return root
+
+
+def each(module):
+    return module.LEGS.values() if isinstance(module.LEGS, dict) else module.LEGS
+
+
+def rest_in(frame, name):
+    """Rest place of a joint in the plane of the steps: (x, height) in the frame of its stand."""
+    place = frame.matrix_world.inverted() @ k.obj(name).matrix_world.translation
+    return place.x, place.z
 
 
 def camera(last, keys, shake=None):

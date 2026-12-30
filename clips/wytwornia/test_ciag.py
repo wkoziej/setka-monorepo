@@ -33,3 +33,10 @@ def test_reach_beyond_the_tested_range_is_an_error():
     for bad in ((-1.4, 0), (1.0, 0), (0, 1.5)):
         with pytest.raises(ValueError):
             legs.check(bad)
+
+
+def test_body_that_bends_keeps_the_foot_on_its_place():
+    # the body turns round (0, 4); a foot that hangs straight down must go the other way in the frame of the body
+    assert ciag.unbend((0.0, 0.0), 0, foot=(0, 1), pivot=4) == pytest.approx((0, 0))
+    along, up = ciag.unbend((0.0, 0.0), 90, foot=(0, 1), pivot=4)
+    assert (along, up) == pytest.approx((3, 3))

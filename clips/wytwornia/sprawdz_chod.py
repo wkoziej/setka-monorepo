@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import olbrzym as o
 import bpy
+import ciag
 import importlib
 import numpy as np
 
@@ -19,7 +20,7 @@ for name, (moving, standing) in CASES.items():
     far, high = 0.8 * reach.front * SIZE, 0.6 * reach.up * SIZE
     t = lambda i: (i - 1) / (LAST - 1)
     down = lambda i: 0.2 * SIZE
-    o.giant(module, LAST, (3, 7, 0), 90, SIZE, body=lambda i: 0.3 * far * t(i), feet={moving: lambda i: (far * t(i), high * np.sin(np.pi * t(i)))}, down=down)  # fmt: skip
+    o.giant(module, LAST, (3, 7, 0), 90, SIZE, body=lambda i: 0.3 * far * t(i), feet={moving: lambda i: (far * t(i), high * np.sin(np.pi * t(i)))}, down=down, bend=(lambda i: 5 * t(i)) if name in o.CARRIER else None, legal=ciag.Range(9, 9, 9))  # fmt: skip
     ankle = lambda leg: module.LEGS[leg].parts[2]
     rows = []
     for i in (1, 30, 60):

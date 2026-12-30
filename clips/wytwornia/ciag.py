@@ -1,5 +1,6 @@
 # ABOUTME: One timeline for a whole film: tracks run through all shots, so nobody jumps at a cut.
 # ABOUTME: Steps of a giant: the film says where the feet and the body are, reach() gives it in the metres of the model.
+import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,6 +34,16 @@ def reach(foot, height, body, down, size):
     foot and body: way to the front from the rest, height: foot over the ground, down: how much lower the body is.
     """
     return -(foot - body) / size, (height + down) / size
+
+
+def unbend(goal, angle, foot, pivot):
+    """The goal of a foot in the frame of a body that is turned by `angle` degrees round y at the height `pivot`.
+
+    foot: rest place (along, up) of the ankle. The foot stays where the goal is in the world.
+    """
+    a = math.radians(angle)
+    x, h = foot[0] + goal[0], foot[1] + goal[1] - pivot
+    return (x * math.cos(a) - h * math.sin(a) - foot[0], x * math.sin(a) + h * math.cos(a) + pivot - foot[1])  # fmt: skip
 
 
 @dataclass(frozen=True)
