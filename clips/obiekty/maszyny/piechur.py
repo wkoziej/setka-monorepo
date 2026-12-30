@@ -1,5 +1,5 @@
 # ABOUTME: Walker: a leaning green box with a grille, a ribbed cap, two bent ribbed legs and an organ on its back.
-# ABOUTME: Cap, arms, legs and shins turn in their joints; piechur_plecy carries the pipes and the hoses.
+# ABOUTME: Cap, arms, legs, shins and feet turn in their joints; piechur_plecy carries the pipes and the hoses.
 import zaplecze  # noqa: F401
 import numpy as np
 
@@ -8,13 +8,17 @@ import deska as d
 import forma as f
 import kit as k
 import mechanika as m
+import przegub
 
 PATTERN = "itoito d2dabdf528672b52_0.jpg: zielony korpus z kratą, karbowana czapa, spiralna tarcza barku, zgięte żebrowane nogi, rury jak organy na plecach, frędzle"
 SIZE = (5.59, 3.91, 7.02)  # metres: x, y, z
 PARTS = (
     "piechur_tulow", "piechur_czapa", "piechur_ramie_l", "piechur_ramie_p", "piechur_noga_l", "piechur_golen_l",
-    "piechur_noga_p", "piechur_golen_p", "piechur_plecy",
+    "piechur_noga_p", "piechur_golen_p", "piechur_kostka_l", "piechur_kostka_p", "piechur_plecy",
 )  # fmt: skip
+
+ANKLE = (0.64, 0.95, -2.3)  # below the knee
+LEGS = {q: przegub.Leg((f"piechur_noga_{q}", f"piechur_golen_{q}", f"piechur_kostka_{q}"), (-1.38, -0.35), ANKLE[1:]) for q in "lp"}  # fmt: skip
 
 
 def figure():
@@ -170,7 +174,9 @@ def figure():
         k.add(f"piechur_blachy_{side}", f.gather(plates), dark, shin)
         foot = [f.ball((0.42, 0.5, 0.2), (0.55, 0.7, -2.42))]
         foot += [m.ribbed([(0.55 + q, 0.5, -2.38, 0.13), (0.42 + 1.4 * q, 0.05, -2.42, 0.12), (0.3 + 1.7 * q, -0.3, -2.5, 0.07)], 7, 0.12, 14) for q in (-0.26, -0.08, 0.1, 0.27)]  # fmt: skip
-        k.add(f"piechur_stopa_{side}", f.gather(foot), skin, shin)
+        ankle = k.empty(f"piechur_kostka_{side}", shin, ANKLE)
+        foot.append(f.ball(0.3, ANKLE))  # fills the joint when the foot turns
+        k.add(f"piechur_stopa_{side}", m.moved(f.gather(foot), -np.array(ANKLE)), skin, ankle)  # fmt: skip
 
     back = k.empty("piechur_plecy", body, (0.55, 0.9, 0.1), (13, 0, 32))
     k.add(
