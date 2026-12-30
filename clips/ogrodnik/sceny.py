@@ -130,12 +130,12 @@ def dust(last, now):
         start = 1 + round(beat * 15)
         if not now(lambda i: i)(1) - 50 < start < now(lambda i: i)(last):
             continue
-        for j in range(14):
-            a, far = 2 * np.pi * j / 14 + rng.uniform(-0.2, 0.2), rng.uniform(3.5, 6)
+        for j in range(36):
+            a, far = 2 * np.pi * j / 36 + rng.uniform(-0.2, 0.2), rng.uniform(3.5, 6)
             puff = k.add(f"dust_{n}_{j}", f.ball(1.0, steps=12, sides=12), air)
             puff.visible_shadow = False
             age = lambda i, start=start: np.clip((i - start) / 50, 0, 1)
-            k.act(puff, last, loc=now(lambda i, a=a, far=far, x=x, y=y, age=age: (x + np.cos(a) * (4 + far * age(i) ** 0.5), y + np.sin(a) * (4 + far * age(i) ** 0.5), 0.5 + 1.6 * age(i))), size=now(lambda i, age=age: 0.01 + 2.2 * age(i) ** 0.5 * (1 - age(i))))  # fmt: skip
+            k.act(puff, last, loc=now(lambda i, a=a, far=far, x=x, y=y, age=age: (x + np.cos(a) * (4 + far * age(i) ** 0.5), y + np.sin(a) * (4 + far * age(i) ** 0.5), 0.5 + 1.6 * age(i))), size=now(lambda i, age=age: 0.01 + 1.1 * age(i) ** 0.5 * (1 - age(i))))  # fmt: skip
 
 
 def stage(last, now, shot):
@@ -157,24 +157,24 @@ def stage(last, now, shot):
 
 CAMERAS = {
     "cel": [(0, (9, -52, 40), (-2, 180, 54), 44), (8, (6, -44, 40), (-2, 180, 54), 44)],
-    "cien_na_lisciu": [(0, (6.5, 22, 1.6), (-1.6, 14.4, 1.2), 55), (7, (5.4, 21, 1.5), (-1.3, 14.4, 1.2), 55)],
+    "cien_na_lisciu": [(0, (1.2, 8.6, 1.3), (-1.2, 14.8, 1.9), 45), (3, (0.9, 9.3, 1.3), (-1.2, 14.8, 1.9), 45)],
     "las_wlosia": [(0, (6, 21, 1.1), (-4, 12, 4), 20), (11, (3.6, 23.5, 1.1), (-3.6, 14, 3.4), 20)],
     "pierwszy_pak": [(0, (7, 19.5, 1.7), (-1.4, 14.6, 1.7), 45)],
     "o_wlos": [(0, (6.5, 16.5, 1.5), (-1.6, 14.7, 1.9), 42)],
     "co_to_jest": [(0, (4, 27, 1.7), (-1.6, 14.6, 2.6), 24), (3, (4, 28, 1.7), (-1.6, 14.6, 3), 24), (10, (6, 37, 3), (-2.4, 9, 17), 24)],
     "nad_kwiatem": [(0, (0.6, -3, 1.6), (-1.2, 14.6, 6), 22), (11, (0.4, 4, 1.6), (-1.2, 15, 5), 22)],
     "pierwsze_ladowanie": [(0, (9, 23, 1.8), (-2.6, 16.4, 2.4), 36)],
-    "sprawdzam": [(0, (13, 31, 16), (2, 12, 5), 34), (10, (14, 27, 12), (3.4, 11, 2.4), 40)],
+    "sprawdzam": [(0, (27, 34, 21), (0, 9, 6), 26), (7, (25, 33, 18), (0, 10, 5), 28)],
     "nauka": [(0, (25, 24, 5), (0.5, 12, 5.6), 27), (10, (25, 28, 5), (0.5, 14, 5.6), 27)],
     "na_samym_skraju": [(0, (0.8, 2.5, 1.6), (4.6, 12.6, 2.4), 38)],
-    "za_daleko": [(0, (40, -30, 8), (-1, 4, 18), 29)],
+    "za_daleko": [(0, (46, 0, 8), (-1, 3, 18), 26)],
     "ratunek": [(0, (-17, -9, 1.3), (-7, -7, 3.4), 23), (7, (-14, 2.5, 1.3), (-5, -3, 2.6), 23)],
     "trzeci_pak": [(0, (3.6, 2.4, 1.5), (-3.4, -2.8, 1.7), 45)],
     "nie_ma_gdzie": [(0, (18, -36, 3), (-1, 2, 16), 24), (8, (9, -39, 3), (-1, 2, 16), 24)],
     "powrot_po_sladzie": [(0, (-22, -18, 3.4), (-5.8, -5.6, 2.6), 36)],
     "udalo_sie": [(0, (9, 41, 2.6), (-1, 9, 6), 26), (4, (9, 41, 2.6), (-1, 9, 6), 26), (9, (10, 48, 5), (-1.6, 4, 19), 26)],
-    "do_samego_konca": [(0, (-2, -30, 52), (-2, 34, 12), 25), (3, (-2, -30, 52), (-2, 34, 12), 25), (11, (-2, -26, 52), (-2, 120, 22), 25)],
+    "do_samego_konca": [(0, (-2, -34, 37), (-2, 34, 30), 25), (3, (-2, -34, 37), (-2, 34, 30), 25), (11, (-2, -26, 53), (-2, 120, 22), 25)],
     "nastepny_krok": [(0, (17, 32, 2.6), (-2, 19.5, 4.6), 32)],
 }  # fmt: skip
 
-globals().update(o.shots(fabula.SHOTS, stage, CAMERAS))
+globals().update(o.shots(fabula.SHOTS, stage, CAMERAS, jumps=fabula.JUMPS))

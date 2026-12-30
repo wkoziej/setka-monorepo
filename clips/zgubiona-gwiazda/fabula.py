@@ -1,0 +1,25 @@
+# ABOUTME: Plan of the film "Zgubiona gwiazda": shots with their lengths in bars.
+# ABOUTME: Works without Blender.
+SHOTS = {
+    "miejsce_ognika": 2,
+    "caly_gaj": 2,
+    "utrata_rownowagi": 1,
+    "decyzja_bebniaka": 1,
+    "podstawiona_tafla": 1,
+    "pierwszy_ratunek": 2,
+    "ucieka_w_gore": 1,
+    "pierwszy_wierzcholek": 2,
+    "za_mocno": 2,
+    "wyzej_i_dalej": 2,
+    "za_krawedzia": 1,
+    "ostatni_metr": 2,
+    "odkrycie": 2,
+    "puste_miejsce": 2,
+    "gleboki_przysiad": 3,
+    "celne_wybicie": 2,
+    "powrot_miedzy_lampy": 2,
+    "na_swoim_miejscu": 3,
+    "wlasny_wybor": 2,
+    "juz_czekam": 2,
+    "jeszcze_raz": 3,
+}

@@ -83,8 +83,9 @@ def water(last, now, shot, first):
     if shot in ("fontanna", "suchutko"):
         x, y, _ = road(LANE, sole(BLOW)[1])
         a = np.radians(TURN)
-        big = woda.Splash(9000, BLOW, (x, y), (5, 6.5), (np.cos(a), np.sin(a)), 19)
-        woda.show_splash(big, first, foam)
+        big = woda.Splash(26000, BLOW, (x, y), (5, 6.5), (np.cos(a), np.sin(a)), 19)
+        big.size *= 0.35  # big drops near the camera look like broken glass
+        woda.show_splash(big, first, foam, near=11)
     if shot == "suchutko":
         drip(first, foam)
 
