@@ -66,7 +66,7 @@ HIT = arc(_t, MOUTH, SHORT, 19)
 STAND = HIT[0] - 0.6  # x of the hero under the arc
 
 
-def arena(last, judge=(-3, 11, 0.1)):
+def arena(last, judge=(-0.5, 9, 0.1)):
     swiat_szosa.figure()
     swiat_szosa.mood()
     k.lamp("copper", (-24, -26, 22), (-6, 0, 5), 26000, "#FFB070", 8)
@@ -74,7 +74,7 @@ def arena(last, judge=(-3, 11, 0.1)):
     z.put(kociol, tuple(BOILER), 1.3, 0)
     z.put(misa, tuple(BOWL), 0.75, 0)
     z.put(petla, (-15, 17, 0), 1.5, 15)
-    z.put(nosiciel, judge, 1.5, 10)
+    z.put(nosiciel, judge, 1.8, 10)
 
 
 def arms(last, power):
@@ -211,8 +211,8 @@ def mocniej(last):
     t = lambda i: z.go(i, 5, 12)
     z.camera(
         last,
-        lambda i: (4 - 8 * t(i), -40 + 13 * t(i), 5.5),
-        lambda i: (-5.5 - 3 * t(i), 0, 5.8 - 0.4 * t(i)),
+        lambda i: (4 - 12 * t(i), -40 + 18 * t(i), 5.5 - 0.8 * t(i)),
+        lambda i: (-5.5 - 6.6 * t(i), 0, 5.8 - 0.6 * t(i)),
         32,
     )
     return z.LOOK
@@ -248,8 +248,10 @@ def pod_lukiem(last):
     turn = lambda i: z.beats(i, (2, 90.0), (6, 55.0), (12, 0.0), (28, 0.0))
     look = lambda i: (
         0,
-        -20 * z.bump(i, 12.5, 13.5, 16, 17) - 50 * z.go(i, 17, 18.5),
-        150 * z.bump(i, 12.5, 14, 15.5, 17),
+        -20 * z.bump(i, 12.5, 13.5, 16, 17)
+        - 50 * z.go(i, 17, 18.5)
+        + 45 * z.go(i, 24.6, 26),
+        150 * z.bump(i, 12.5, 14, 15.5, 17) + 165 * z.go(i, 24.6, 26),
     )
     # he tries the header without a stone
     test = lambda i: 0.9 * z.bump(i, 21, 21.5, 21.5, 22) + 1.2 * z.bump(i, 23, 23.6, 23.6, 24.2)  # fmt: skip
@@ -296,7 +298,7 @@ def glowka(last):
     )
     ball = lambda i: header(i) if i >= beat(8) else grow(i, 3)[1]
     stones(last, *REST, (ball, lambda i: grow(i, 3)[0]))
-    dip = lambda i: 16 * z.bump(i, SCORE, SCORE + 0.25, SCORE + 0.4, SCORE + 1.8)
+    dip = lambda i: 10 * z.bump(i, SCORE + 0.27, SCORE + 0.6, SCORE + 0.8, SCORE + 2)
     # he goes down under the weight and throws the stone up
     push = lambda i: 0.9 * z.bump(i, SCORE + 0.25, SCORE + 0.8, SCORE + 0.8, SCORE + 1.5)  # fmt: skip
     eye = lambda i: (STAND + 0.4, 0, 6)
@@ -307,12 +309,16 @@ def glowka(last):
 
 def w_srodku(last):
     arena(last)
-    boiler(last, knob=lambda i: 360 * z.go(i, 6, 12) + 360 * z.go(i, 13, 18))
+    boiler(
+        last,
+        knob=lambda i: 360 * z.go(i, 6, 12) + 360 * z.go(i, 13, 18),
+        aim=lambda i: 1.3 * r.wave(i, 24) * z.bump(i, 6, 7, 17, 19),
+    )
     ball = lambda i: header(i + rozklad.BEAT * CUT)
     stones(last, *REST, ball)
     glad = lambda i: (
         1.1 * abs(np.sin(np.pi * (i - beat(6)) / 15))
-        if beat(6) <= i < beat(16)
+        if beat(6) <= i < beat(18)
         else 0.0
     )
     hero(last, lambda i: (STAND, 0.0), lambda i: 0.0, lambda i: (0, -14, 0), jump=glad)
