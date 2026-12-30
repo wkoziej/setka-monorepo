@@ -23,7 +23,7 @@ MOUTH = np.array((-12.9, 0.0, 8.3 + BALL))
 BOWL = np.array((17.0, 0.0, 0.0))
 DECK = np.array((17.0, 0.0, 8.9 + BALL))
 SHORT = np.array((8.0, 0.0, 0.2 + BALL))  # here the first stone falls
-EDGE = np.array((11.5, 0.0, 8.0))  # and here the second one touches the bowl
+EDGE = np.array((11.85, 0.0, 8.4))  # and here the second one touches the bowl
 FALL = np.array((9.4, 0.0, 0.2 + BALL))
 REST = (
     np.array((12.0, -5.0, 0.3 + BALL)),
@@ -63,10 +63,10 @@ def fly(i, start, *legs):
 _up = length(MOUTH, SHORT, 19)[1]
 _t = _up + np.sqrt(2 * (19 - 7.0 - BALL) / G)
 HIT = arc(_t, MOUTH, SHORT, 19)
-STAND = HIT[0] - 0.15  # x of the hero under the arc
+STAND = HIT[0] - 0.6  # x of the hero under the arc
 
 
-def arena(last):
+def arena(last, judge=(-3, 11, 0.1)):
     swiat_szosa.figure()
     swiat_szosa.mood()
     k.lamp("copper", (-24, -26, 22), (-6, 0, 5), 26000, "#FFB070", 8)
@@ -74,13 +74,13 @@ def arena(last):
     z.put(kociol, tuple(BOILER), 1.3, 0)
     z.put(misa, tuple(BOWL), 0.75, 0)
     z.put(petla, (-15, 17, 0), 1.5, 15)
-    z.put(nosiciel, (-3, 19, 0.1), 1.0, 10)
+    z.put(nosiciel, judge, 1.5, 10)
 
 
 def arms(last, power):
     """The judge: 1 = both arms wide up, -1 = both arms down."""
-    for side, s in (("l", 1), ("p", -1)):
-        z.move_part(f"nosiciel_reka_{side}", last, rot=lambda i, s=s: (0, 0, 0 * s) if power(i) == 0 else (0, -55 * power(i), 0))  # fmt: skip
+    for side in "lp":
+        z.move_part(f"nosiciel_reka_{side}", last, rot=lambda i: (0, 75 * power(i), 0))  # fmt: skip
 
 
 def boiler(last, crank=lambda i: 0.0, knob=lambda i: 0.0, aim=lambda i: 0.0, shot=None):
@@ -190,7 +190,7 @@ def za_krotko(last):
     arena(last)
     boiler(last, aim=lambda i: 1 - z.go(i, 4, 6), shot=2)
     stones(last, lambda i: missed(i, 2, (MOUTH, SHORT, 19), REST[0]))
-    arms(last, lambda i: -z.bump(i, 9, 10, 19, 21))
+    arms(last, lambda i: -z.bump(i, 8.5, 9.5, 17, 18))
     wide(last)
     return z.LOOK
 
@@ -205,14 +205,14 @@ def mocniej(last):
         last, crank, lambda i: -540 * z.go(i, 8, 16), lambda i: -1.2 * z.go(i, 20, 22)
     )
     stones(last, REST[0], (lambda i: grow(i, 16)[1], lambda i: grow(i, 16)[0]))
-    way = lambda i: z.beats(i, (0, (4.0, -62.0)), (7, WAIT), (24, WAIT))
-    lead = lambda i: 90 + 10 * z.bump(i, 0, 1, 4, 7)
+    way = lambda i: z.beats(i, (0, (15.0, -36.0)), (7, WAIT), (24, WAIT))
+    lead = lambda i: 90 + 38 * (1 - z.go(i, 4, 7))
     hero(last, way, lead, lambda i: (0, -12 * z.go(i, 16, 18), 55 * z.go(i, 8, 10)))
-    t = lambda i: z.go(i, 6, 20)
+    t = lambda i: z.go(i, 5, 12)
     z.camera(
         last,
-        lambda i: (4 - 2 * t(i), -40 + 5 * t(i), 5.5),
-        lambda i: (-5.5, 0, 5.8),
+        lambda i: (4 - 8 * t(i), -40 + 13 * t(i), 5.5),
+        lambda i: (-5.5 - 3 * t(i), 0, 5.8 - 0.4 * t(i)),
         32,
     )
     return z.LOOK
@@ -222,7 +222,7 @@ def prawie(last):
     arena(last)
     boiler(last, aim=lambda i: -1.2 * (1 - z.go(i, 4, 6)), shot=2)
     ball = lambda i: missed(
-        i, 2, (MOUTH, EDGE, 22), REST[1], (EDGE, FALL, EDGE[2] + 0.35)
+        i, 2, (MOUTH, EDGE, 22), REST[1], (EDGE, FALL, EDGE[2] + 0.8)
     )
     stones(last, REST[0], ball)
     eye = (*WAIT, 6.0)
@@ -248,10 +248,12 @@ def pod_lukiem(last):
     turn = lambda i: z.beats(i, (2, 90.0), (6, 55.0), (12, 0.0), (28, 0.0))
     look = lambda i: (
         0,
-        -42 * z.go(i, 13, 14.5) + 8 * z.bump(i, 15, 16, 17, 18.5),
-        150 * z.go(i, 21.5, 24),
+        -20 * z.bump(i, 12.5, 13.5, 16, 17) - 50 * z.go(i, 17, 18.5),
+        150 * z.bump(i, 12.5, 14, 15.5, 17),
     )
-    hero(last, place, turn, look)
+    # he tries the header without a stone
+    test = lambda i: 0.9 * z.bump(i, 21, 21.5, 21.5, 22) + 1.2 * z.bump(i, 23, 23.6, 23.6, 24.2)  # fmt: skip
+    hero(last, place, turn, look, jump=test)
     t = lambda i: z.go(i, 3, 22)
     z.camera(
         last,
@@ -268,6 +270,22 @@ SCORE = (
 )  # the beat of the touch, when the throw is on the beat 8
 
 
+HOLD = 4  # frames that the stone stays on the helmet
+HOPS = [
+    (DECK, DECK + (0.7, 0, 0), DECK[2] + 1.0),
+    (DECK + (0.7, 0, 0), DECK + (1.0, 0, 0), DECK[2] + 0.25),
+]
+CUT = 16  # the beat of the cut from the throw to the bowl
+
+
+def header(i):
+    """The throw on the beat 8 with a short rest on the helmet."""
+    touch = beat(SCORE)
+    if i >= touch:
+        i = max(i - HOLD, touch)
+    return fly(i, 8, *HEAD_ON, *HOPS)
+
+
 def glowka(last):
     arena(last)
     boiler(
@@ -276,55 +294,42 @@ def glowka(last):
         aim=lambda i: z.bump(i, 5, 7, 11, 13),
         shot=8,
     )
-    hops = [
-        (DECK, DECK + (0.7, 0, 0), DECK[2] + 1.0),
-        (DECK + (0.7, 0, 0), DECK + (1.0, 0, 0), DECK[2] + 0.25),
-    ]
-    ball = lambda i: fly(i, 8, *HEAD_ON, *hops) if i >= beat(8) else grow(i, 3)[1]
+    ball = lambda i: header(i) if i >= beat(8) else grow(i, 3)[1]
     stones(last, *REST, (ball, lambda i: grow(i, 3)[0]))
-    dip = lambda i: 9 * z.bump(i, SCORE - 0.15, SCORE + 0.25, SCORE + 0.5, SCORE + 2)
-    glad = lambda i: (
-        1.1 * abs(np.sin(np.pi * (i - beat(19)) / 15))
-        if beat(19) <= i < beat(23)
-        else 0.0
-    )
+    dip = lambda i: 16 * z.bump(i, SCORE, SCORE + 0.25, SCORE + 0.4, SCORE + 1.8)
+    # he goes down under the weight and throws the stone up
+    push = lambda i: 0.9 * z.bump(i, SCORE + 0.25, SCORE + 0.8, SCORE + 0.8, SCORE + 1.5)  # fmt: skip
     eye = lambda i: (STAND + 0.4, 0, 6)
-    hero(last, lambda i: (STAND, 0.0), lambda i: 0.0, follow(ball, eye), dip, glad)
-    arms(last, lambda i: z.go(i, 18, 19))
+    hero(last, lambda i: (STAND, 0.0), lambda i: 0.0, follow(ball, eye), dip, push)
     wide(last)
     return z.LOOK
 
 
 def w_srodku(last):
     arena(last)
-    boiler(last, knob=lambda i: 360 * z.go(i, 10, 16))
-    start = 2 - length(*HEAD_ON[1])[0] / rozklad.BEAT
-    hops = [
-        (DECK, DECK + (0.7, 0, 0), DECK[2] + 1.0),
-        (DECK + (0.7, 0, 0), DECK + (1.0, 0, 0), DECK[2] + 0.25),
-    ]
-    ball = lambda i: fly(i, start, HEAD_ON[1], *hops)
+    boiler(last, knob=lambda i: 360 * z.go(i, 6, 12) + 360 * z.go(i, 13, 18))
+    ball = lambda i: header(i + rozklad.BEAT * CUT)
     stones(last, *REST, ball)
     glad = lambda i: (
-        1.1 * abs(np.sin(np.pi * (i - beat(8)) / 15))
-        if beat(8) <= i < beat(14)
+        1.1 * abs(np.sin(np.pi * (i - beat(6)) / 15))
+        if beat(6) <= i < beat(16)
         else 0.0
     )
     hero(last, lambda i: (STAND, 0.0), lambda i: 0.0, lambda i: (0, -14, 0), jump=glad)
-    arms(last, lambda i: z.go(i, 5, 6))
+    arms(last, lambda i: z.go(i, 4, 5) - 0.35 * z.bump(i, 9, 9.5, 9.5, 10) - 0.35 * z.bump(i, 11, 11.5, 11.5, 12))  # fmt: skip
     t = lambda i: z.go(i, 3, 14)
     z.camera(last, lambda i: (33 + 3 * t(i), -20 - 4 * t(i), 17 + t(i)), lambda i: (15 - 5 * t(i), 0, 9 - 1.5 * t(i)), 32)  # fmt: skip
     return z.LOOK
 
 
-HUGE = 3.3  # size of the last stone
+HUGE = 4.0  # size of the last stone
 
 
 def wiekszy(last):
-    arena(last)
+    arena(last, (8, 17, 0.1))
     boiler(last, lambda i: 720 * z.bump(i, 12, 20, 90, 91), aim=lambda i: 0.0)
     way = lambda i: z.beats(
-        i, (0, (-8.0, 74.0)), (6, (-3.0, 32.0)), (12, (-1.5, 9.0)), (28, (-1.5, 9.0))
+        i, (0, (-8.0, 74.0)), (5, (-3.0, 32.0)), (9.5, (-1.5, 9.0)), (28, (-1.5, 9.0))
     )
     car = z.put(muchomor, (0, 0, 0), 1.0, 0)
     k.act(
@@ -342,11 +347,12 @@ def wiekszy(last):
     z.move_part("muchomor_kopula", last, rot=lambda i: (0, 0, -59))
     big = lambda i: np.array((*way(i), 6.6 + 0.2 + 0.86 * HUGE * BALL))
     stones(last, *REST, (big, lambda i: HUGE), DECK + (1.0, 0, 0))
-    place = lambda i: (STAND + 6.0 * z.go(i, 15, 20), -2.0 * z.go(i, 15, 20))
+    place = lambda i: (STAND + 6.0 * z.go(i, 11, 14), -2.0 * z.go(i, 11, 14))
     # he has turned to the boiler; he backs away from the big stone
-    gaze = lambda i: (0, -10 * z.go(i, 8, 12), -75 * z.go(i, 3, 6))
-    hero(last, place, lambda i: 180.0, gaze)
-    t = lambda i: z.go(i, 19, 27.5)
+    gaze = lambda i: (0, -14 * z.go(i, 6, 9), -75 * z.go(i, 3, 5))
+    start = lambda i: 1.0 * z.bump(i, 9.8, 10.2, 10.3, 10.8)
+    hero(last, place, lambda i: 180.0, gaze, jump=start)
+    t = lambda i: z.go(i, 15.5, 23.5)
     z.camera(
         last,
         lambda i: mix((3, -37, 8), CLOSE[0], t(i)),
