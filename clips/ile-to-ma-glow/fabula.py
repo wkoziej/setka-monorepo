@@ -1,7 +1,7 @@
 # ABOUTME: Plan of the film "Ile to ma głów?": shots with their lengths in bars.
 # ABOUTME: Works without Blender.
 SHOTS = {
-    "piesc": 5,
+    "piesc": 4,
     "stworzenie": 6,
     "blizej": 6,
     "za_duzo": 6,

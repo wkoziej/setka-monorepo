@@ -14,7 +14,7 @@ beat = z.beat
 # the queue: module, place, size, turn
 QUEUE = {
     "kolos": (kolos, (-0.8, 2.0, 0.1), 1.3, -12),
-    "blaszak": (blaszak, (-1.6, 7.6, 0.2), 1.62, 22),
+    "blaszak": (blaszak, (-1.6, 7.6, 0.2), 1.78, 22),
     "piechur": (piechur, (-0.2, 13.6, 0.3), 1.95, 26),
 }
 STEP = 0.8  # the queue moves so far, when the shell has gone on
@@ -58,7 +58,7 @@ def shell(
     last, y=lambda i: 0.0, left=lambda i: 1.0, right=lambda i: 1.0, turn=lambda i: 0.0
 ):
     """The small shell crawls to the camera. y(frame): metres still to go."""
-    root = z.put(muszla, tuple(SHELL), 1.7, -90)
+    root = z.put(muszla, tuple(SHELL), 2.2, -90)
     k.act(
         root,
         last,
@@ -110,7 +110,7 @@ def piesc(last):
     path(0.5)
     queue(last)
     shell(last)
-    t = lambda i: z.go(i, 1, 13)
+    t = lambda i: z.go(i, 1, 12)
     up = lambda i: 3.0 * np.sin(np.pi * t(i))
     z.camera(last, lambda i: tuple(np.array(mix(CLOSE[0], FAR[0], t(i))) + (0, 0, up(i))), lambda i: mix(CLOSE[1], FAR[1], t(i)), 38)  # fmt: skip
     return z.LOOK
@@ -122,7 +122,7 @@ def stworzenie(last):
     shell(last)
     z.move_part("kolos_przedramie_l", last, rot=lambda i: (-62 * z.bump(i, 3, 5, 8, 10), 0, 0))  # fmt: skip
     z.move_part(
-        "blaszak_glowa", last, rot=lambda i: (0, 26 * z.bump(i, 9, 10.5, 14, 16), 0)
+        "blaszak_glowa", last, rot=lambda i: (0, 38 * z.bump(i, 9, 10.5, 14, 16), 0)
     )
     z.move_part(
         "piechur_plecy", last, rot=lambda i: (0, 22 * z.bump(i, 15, 17, 20, 22), 0)
@@ -143,20 +143,20 @@ def blizej(last):
     shell(last)
     y = lambda i: z.beats(
         i,
-        (0, -66.0),
-        (9, -27.0),
+        (0, -56.0),
+        (8, -27.0),
         (13, -27.0),
         (17, -21.0),
         (20, -21.0),
-        (22, -23.0),
-        (24, -23.0),
+        (22.5, -26.0),
+        (24, -26.0),
     )
     x = lambda i: float(np.interp(y(i), (-66, -44, -20), (10.5, 8.5, 2.6)))
     lead = lambda i: 90 + 12 * z.go(i, 1, 9) - 12 * z.bump(i, 14, 16, 90, 91)
     gaze = lambda i: (
         0,
         -30 * z.go(i, 8, 10),
-        16 * z.bump(i, 10, 11, 12, 13) - 16 * z.bump(i, 18, 19, 23, 24),
+        32 * z.bump(i, 9.5, 10.5, 11.5, 12.8) - 32 * z.bump(i, 18, 19, 23, 24),
     )
     hero(last, lambda i: (x(i), y(i)), lead, gaze)
     z.move_part(
@@ -171,7 +171,7 @@ def za_duzo(last):
     path(0.6)
     queue(last)
     shell(last)
-    times = ((1, 4, 17, 20), (5, 8, 18, 21), (9, 12, 19, 22))
+    times = ((1, 4, 17, 20), (5, 8, 18, 21), (12, 15, 19, 22))
     shrug(last, lambda n, i: z.bump(i, *times[n]))
     t = lambda i: z.go(i, 0, 22)
     z.camera(
@@ -183,13 +183,14 @@ def za_duzo(last):
     return z.LOOK
 
 
+WATCH = (9.0, -4.0)  # here the hero sees the queue from its side
 ROUND = [
-    (0, (2.6, -23.0)),
-    (2, (2.6, -23.0)),
-    (8, (6.0, -13.0)),
-    (14, (8.2, -3.0)),
-    (20, (9.0, 6.5)),
-    (24, (9.0, 6.5)),
+    (0, (4.0, -26.0)),
+    (2, (4.0, -26.0)),
+    (8, (6.6, -17.0)),
+    (14, (8.4, -9.0)),
+    (20, WATCH),
+    (24, WATCH),
 ]
 
 
@@ -210,7 +211,7 @@ def na_skos(last):
         last,
         lambda i: smooth(i, ROUND),
         lead,
-        lambda i: (0, -20, 10 + 65 * z.go(i, 6, 18)),
+        lambda i: (0, -20, 10 + 45 * z.go(i, 6, 18)),
     )
     t = lambda i: z.go(i, 3, 23)
     a = lambda i: np.radians(-86 + 40 * t(i))
@@ -218,40 +219,40 @@ def na_skos(last):
     return z.LOOK
 
 
-SIDE = ((37, -14, 10), (0, 7, 5.6))  # the queue from its side
+SIDE = ((40, 1, 10), (0, 7, 5.6))  # the queue from its side
 
 
 def troje(last):
     path()
     queue(last, (99, 99, 99))
     crawl = lambda i: 1.5 * (1 - (i - 1) / last) + 1.5
-    shell(last, crawl, lambda i: 1.0, lambda i: 1 - 0.7 * z.bump(i, 20, 20.6, 22, 22.6))
+    shell(last, crawl, lambda i: 1.0, lambda i: 1 - 0.9 * z.bump(i, 23, 23.6, 25, 25.8))
     hero(
         last,
-        lambda i: (9.0, 6.5),
+        lambda i: WATCH,
         lambda i: 90.0,
-        lambda i: (0, -14 + 26 * z.go(i, 17, 19), 75 + 65 * z.go(i, 16, 19)),
+        lambda i: (0, -14 + 26 * z.go(i, 17, 19), 55 + 40 * z.go(i, 16, 19)),
     )
     t = lambda i: z.go(i, 1, 10)
-    c = lambda i: z.go(i, 13, 21)
+    c = lambda i: z.go(i, 15.5, 23)
     place = lambda i: mix(mix((30, -24, 10), SIDE[0], t(i)), (13, -22, 4.0), c(i))
     aim = lambda i: mix(mix((-1, 13, 8), (-1, 8, 6.0), t(i)), (1.2, -1.5, 3.2), c(i))
     z.camera(last, place, aim, 36)
     return z.LOOK
 
 
-JOIN = [(0, (9.0, 6.5)), (1, (9.0, 6.5)), (6, (8.0, 17.0)), (10, (3.0, 25.5)), (13, (-1.3, 23.6)), (15, (-1.6, 22.8)), (19, (-1.6, 22.8)), (20.5, TAIL), (28, TAIL)]  # fmt: skip
+JOIN = [(0, WATCH), (1, WATCH), (7, (8.0, 17.0)), (10, (3.0, 25.5)), (13, (-1.3, 23.6)), (15, (-1.6, 22.8)), (19, (-1.6, 22.8)), (20.5, TAIL), (28, TAIL)]  # fmt: skip
 
 
 def ogon(last):
     path()
     hops = (17, 18, 19)
     queue(last, hops)
-    shell(last, lambda i: 1.5 * (1 - z.go(i, 0, 17)))
+    shell(last, lambda i: 1.5 * (1 - z.go(i, 13, 16.5)))
     turn = lambda i: z.beats(
         i, (1, 90.0), (5, 97.0), (9, 150.0), (13, 262.0), (15, 270.0), (28, 270.0)
     )
-    lean = lambda i: 7 * z.bump(i, 23, 24, 25, 26)
+    lean = lambda i: 16 * z.bump(i, 21.3, 22.2, 24, 26)
     hero(
         last,
         lambda i: smooth(i, JOIN, 10),
@@ -262,7 +263,7 @@ def ogon(last):
     t = lambda i: z.go(i, 0, 14)
     z.camera(
         last,
-        lambda i: mix(SIDE[0], (40, -8, 11), t(i)),
+        lambda i: mix(SIDE[0], (41, -5, 11), t(i)),
         lambda i: mix((1, 8, 5.4), (0, 9, 5.4), t(i)),
         33,
     )
@@ -274,7 +275,7 @@ def czwarty_garb(last):
     queue(last)
     shell(last, turn=lambda i: 55 * z.bump(i, 5, 7, 10, 12))
     # the hero looks out at the side of the creature
-    peek = lambda i: 6.2 * z.bump(i, 0.5, 2.5, 10, 13)
+    peek = lambda i: 5.1 * z.bump(i, 0.5, 2.5, 10, 13)
     hero(last, lambda i: (TAIL[0] + 2.2 + peek(i), TAIL[1]), lambda i: 270.0, lambda i: (0, 8, -12), lambda i: 9 * z.bump(i, 1, 2.5, 10, 12))  # fmt: skip
     t = lambda i: z.go(i, 9, 19.5)
     up = lambda i: 3.0 * np.sin(np.pi * t(i))
