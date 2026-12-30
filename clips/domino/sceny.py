@@ -221,12 +221,12 @@ PUSH = 0.3  # so far the dominoes move the giant
 def tumble(i):
     """Slowly, then faster and faster, with a small bounce at the end."""
     t = lambda a, b: min(max((i - beat(a)) / (beat(b) - beat(a)), 0), 1)
-    return 4 * z.go(i, 12, 14) + 82 * t(15.5, 22) ** 2.6 - 5 * z.bump(i, 22, 22.5, 22.7, 23.4)  # fmt: skip
+    return 4 * z.go(i, 12, 14) + 90 * t(15.5, 22) ** 2.6 - 5 * z.bump(i, 22, 22.5, 22.7, 23.4)  # fmt: skip
 
 
 def ostatnia(last):
     noon()
-    arms = lambda i: 38 * z.go(i, 14, 17) - 20 * z.go(i, 21, 22.5)
+    arms = lambda i: 38 * z.bump(i, 14, 16.5, 18, 21)
     front = giant(last, tumble, lambda i: PUSH * z.go(i, 4, 5.5), arms)
     x = lambda i: z.beats(i, (0, touch(front) - 1.5), (4, touch(front)), (5.5, touch(front) + PUSH), (28, touch(front) + PUSH))  # fmt: skip
     dominoes(last, lambda i: row(x(i)))
@@ -238,7 +238,7 @@ def ostatnia(last):
 
 def stoja(last):
     noon()
-    front = giant(last, lambda i: 86.0, lambda i: PUSH, lambda i: 18.0, lambda i: 45 * z.bump(i, 7, 8.2, 9, 10))  # fmt: skip
+    front = giant(last, lambda i: 94.0, lambda i: PUSH, lambda i: 0.0, lambda i: 45 * z.bump(i, 7, 8.2, 9, 10))  # fmt: skip
     x = touch(front) + PUSH
     dominoes(last, lambda i: row(x))
     look = lambda i: (0, 4 - 32 * z.bump(i, 3, 4.2, 5.5, 7) - 6 * z.go(i, 6, 7), 0)
