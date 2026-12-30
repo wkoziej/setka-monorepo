@@ -1,0 +1,25 @@
+# ABOUTME: Plan of the film "Kropla": shots with their lengths in bars; the story goes on without jumps.
+# ABOUTME: Works without Blender.
+SHOTS = {
+    "rozgrzany_metal": 1,
+    "bol_nosa": 2,
+    "wielka_kropla": 1,
+    "mam_pomysl": 2,
+    "pod_misa": 3,
+    "jeszcze_nie": 1,
+    "cierpliwosc": 2,
+    "falszywy_alarm": 2,
+    "ucieka_cieplo": 2,
+    "przy_goglach": 1,
+    "odwaga": 2,
+    "pierwszy_obrot": 3,
+    "ani_drgnij": 1,
+    "ostatnia_proba": 2,
+    "punkt_bez_powrotu": 2,
+    "zerwanie": 1,
+    "wybuch_pary": 3,
+    "czy_przezyl": 2,
+    "zimny_nos": 3,
+    "cos_zostalo": 2,
+    "moja_kropla": 2,
+}
