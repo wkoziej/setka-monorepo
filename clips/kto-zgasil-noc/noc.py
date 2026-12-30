@@ -475,7 +475,7 @@ def swieto():
 
 def poludnie():
     last = plan.length("poludnie")
-    FLAME, ARC, SUN = beat(2), beat(6), beat(9)
+    FLAME, ARC, SUN = beat(5), beat(8), beat(10)
     light = lambda i: (
         0.1 + 0.25 * r.ease(i, FLAME, ARC) + 1.5 * r.ease(i, SUN, beat(20))
     )
@@ -615,12 +615,18 @@ def covered(way):
     return lambda i: 1 - r.ease(way(i - 8), SHUT + 1.0, SHUT + 6.5)
 
 
+def child_light(last, way):
+    """The child is bright when the shadow of the rider at x = way(frame) is not on it."""
+    lamp = s.point("awake", lambda i: 60 + 5000 * r.ease(way(i), SHUT + 0.5, SHUT + 5.5), last, None, (-6, -20, 13), "#FFDCA8", 2)  # fmt: skip
+    only(lamp, [o for o in s.family(k.obj("child_stage")) if o.type == "MESH"])
+
+
 def look_back(last, *spans):
     """The rider turns his head to the child between the frames of each span."""
     turn = lambda i: sum(
         r.ease(i, a, a + 12) * (1 - r.ease(i, b, b + 12)) for a, b in spans
     )
-    k.act(k.obj("gaze"), last, rot=lambda i: (0, 8 * turn(i), -150 * turn(i)))
+    k.act(k.obj("gaze"), last, rot=lambda i: (0, 18 * turn(i), -150 * turn(i)))
 
 
 def proba():
@@ -629,7 +635,8 @@ def proba():
     way = lambda i: r.between(i, [(beat(3), OPEN), (beat(6), SHUT), (beat(10), SHUT), (beat(12), OPEN), (beat(16), OPEN), (beat(19), SHUT), (beat(22), SHUT), (beat(24), OPEN)])  # fmt: skip
     lamp_rider(last, way, SIDE, lambda i: 16000.0, back=BACK)
     child(last, lambda i: HOME, covered(way))
-    look_back(last, (beat(12), beat(16)), (beat(20), beat(22)), (beat(24), beat(29)))
+    child_light(last, way)
+    look_back(last, (beat(12), beat(16)), (beat(20), beat(22)), (beat(24), beat(28)))
     k.camera(*ABOVE, 36)
     return LOOK
 
@@ -639,18 +646,19 @@ def koldra():
     world(swiat_namiot, lambda i: 0.05, last)
     way = lambda i: r.between(i, [(20, OPEN - 1), (120, SHUT)])
     lamp_rider(last, way, SIDE, lambda i: 16000.0, back=BACK)
-    child(last, lambda i: HOME, covered(way))
+    child(last, lambda i: HOME, lambda i: covered(way)(i - 15))
+    child_light(last, way)
     face = put(profil, (-19, 14, 0), 1.5, 15)
     s.glow(s.family(face), lambda i: 0.6, last)
     # the profile lies down first, the child does the same
-    k.act(face, last, rot=lambda i: (0, -30 * r.ease(i, 25, 70), 15))
+    k.act(face, last, rot=lambda i: (0, -50 * r.ease(i, 40, 78), 15))
     k.act(
         k.obj("profil_plomien"),
         last,
         rot=lambda i: (0, 18 * r.ease(i, 90, 150) + 3 * r.wave(i, 1), 0),
     )
     cam = k.camera(*ABOVE, 36)
-    go = lambda i: r.ease(i, 90, last + 30)
+    go = lambda i: r.ease(i, 125, last + 40)
     k.film(cam, last, lambda i: tuple(np.array(ABOVE[0]) + np.array((-9, 13, -5)) * go(i)), lambda i: tuple(np.array(ABOVE[1]) + np.array((-9, 0, -1)) * go(i)))  # fmt: skip
     return LOOK
 
@@ -658,13 +666,12 @@ def koldra():
 def dyzur():
     last = plan.length("dyzur")
     night_plain()
-    way = lambda i: r.between(
-        i, [(15, SHUT), (50, SHUT + 7), (80, SHUT + 7), (125, SHUT)]
-    )
+    way = lambda i: r.between(i, [(15, SHUT), (52, OPEN), (80, OPEN), (125, SHUT)])
     lamp_rider(
         last, way, SIDE, lambda i: 16000 - 7000 * r.ease(i, 130, last), back=BACK
     )
     child(last, lambda i: HOME, covered(way))
+    child_light(last, way)
     look_back(last, (55, 90))
     grit = k.paint("grit", ["#2C2A26", "#5E5A4E", "#947C5D"], scale=2)
     k.add("pebbles", f.pebbles(5000, (-60, 60, -36, 40), (0.03, 0.3), seed=4), grit)
@@ -691,13 +698,13 @@ def olbrzym():
     )
     s.daylight(left, last, [o for o in bpy.data.objects if o.type == "MESH"])
     loop = petla.figure()
-    loop.location, loop.scale = (8, 95, 4), (6.5,) * 3
+    loop.location, loop.scale = (10, 95, -20), (6.5,) * 3
     k.shrink(loop, 6.5)
     s.glow([o for o in s.family(loop) if "slonce" not in o.parent.name], left, last)
     # the two suns stay as big as at noon
-    for name, out in (("gora", (0.4, 0, 0.8)), ("dol", (-0.6, 0, 1.0))):
+    for name, out in (("gora", (0.8, 0, 2.0)), ("dol", (-2.2, -0.5, 3.4))):
         sun = k.obj(f"petla_slonce_{name}")
-        sun.location, sun.scale = np.array(sun.location) + out, (2.4,) * 3
+        sun.location, sun.scale = np.array(sun.location) + out, (3.4,) * 3
     body = giant.figure()
     rise = k.empty("rise")
     body.parent = rise
