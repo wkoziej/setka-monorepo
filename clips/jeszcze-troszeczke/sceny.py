@@ -120,7 +120,7 @@ def station(last):
 
 def brush_side(last):
     """The side of the sweeper: the brush and the wheel that it cleans are both visible."""
-    z.camera(last, lambda i: (16.0, -23, 4.8), lambda i: (4.0, 3, 3.5), 38)
+    z.camera(last, lambda i: (7.5, -23, 4.4), lambda i: (4.4, 3, 3.7), 38)
 
 
 def wlosie(last):
@@ -141,7 +141,7 @@ def szesc_kol(last):
     wash()
     y = lambda i: z.beats(i, (0, 72.0), (8, 12.0), (20, -8.0), (27, -72.0))
     wheels = [(f"lazik_kolo_{n}", lazik.WHEELS[n % 3][1]) for n in range(6)]
-    client(lazik, last, y, 1.0, wheels, side=-0.9)
+    client(lazik, last, y, 1.0, wheels, side=-1.6)
     lift = lambda i: WORK * z.go(i, 7, 8.5) + 60 * z.go(i, 21, 23) - 84 * z.go(i, 24, 27)  # fmt: skip
     # one short scrub for each axle that comes to the brush
     way = [y(i) for i in range(1, last + 1)]
@@ -151,7 +151,9 @@ def szesc_kol(last):
         last,
         lift,
         scrub,
-        lambda i: 45 * (1 - z.go(i, 6, 20)) - 35 * z.go(i, 20, 23),
+        lambda i: (
+            45 * (1 - z.go(i, 6, 20)) - 35 * z.go(i, 20, 23) + 75 * z.go(i, 24, 27)
+        ),
     )
     brush_side(last)
     return z.LOOK
@@ -241,7 +243,7 @@ def wsteczny(last):
         look,
         tilt=lambda i: 20 * z.bump(i, 7, 8, 10, 11.5),
     )
-    station(last)
+    brush_side(last)
     return z.LOOK
 
 
@@ -253,12 +255,11 @@ def jeszcze(last):
     happy = lambda i: roll(i) / 17
     hero(last, y, roll, lambda i: (0, -28 * happy(i), 20 * happy(i)))
     sweeper(last, lambda i: WORK, lambda i: strokes(i, 0.5, 33), lambda i: 5 * (y(i) - 1), tilt=lambda i: 16 * z.go(i, 17, 18.5))  # fmt: skip
-    z.move_part("miotlarz_czapka", last, rot=lambda i: (0, 60 * z.go(i, 28, 29), 0))
     brush_side(last)
     return z.LOOK
 
 
-END = 19.0  # y of the giant when it stops: its drum is right behind the brush
+END = 21.5  # y of the giant when it stops: its drum is right behind the brush
 
 
 def giant(last, y):
@@ -267,10 +268,10 @@ def giant(last, y):
         walcownik,
         last,
         y,
-        2.4,
+        3.0,
         [*wheels, ("walcownik_walec", walcownik.DRUM[1])],
         backwards=True,
-        side=-1.2,
+        side=0.6,
     )
     return root
 
@@ -278,7 +279,7 @@ def giant(last, y):
 def nastepny_klient(last):
     wash()
     hero(last, lambda i: z.beats(i, (0, 2.6), (1, 2.6), (9, -72.0), (24, -72.0)))
-    giant(last, lambda i: z.beats(i, (6, 96.0), (20, END), (24, END)))
+    giant(last, lambda i: z.beats(i, (8, 140.0), (20, END), (24, END)))
     lift = lambda i: WORK + 50 * z.bump(i, 0.5, 2, 13, 15) - WORK * z.go(i, 19, 20)
     sweeper(last, lift, look=lambda i: -45 * z.bump(i, 2, 4, 9, 11) + 45 * z.go(i, 9, 12), nod=lambda i: -12 * z.go(i, 20, 21))  # fmt: skip
     t = lambda i: z.go(i, 8, 19)
@@ -295,7 +296,7 @@ def duzo_roboty(last):
     wash()
     giant(last, lambda i: END)
     look = lambda i: 45 + 25 * z.bump(i, 0.5, 2, 3, 4.5) - 30 * z.bump(i, 3, 4.5, 6, 7)
-    lift = lambda i: 30 * z.bump(i, 6.5, 7.5, 10.5, 11.5)
+    lift = lambda i: 20 * z.bump(i, 6.5, 7.5, 10.5, 11.5)
     sweep = lambda i: (
         45 * z.bump(i, 7, 8, 8.4, 10.2) - 35 * z.bump(i, 8.6, 10, 10.3, 11.5)
     )
