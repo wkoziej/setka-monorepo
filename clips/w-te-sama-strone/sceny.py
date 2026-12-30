@@ -49,7 +49,7 @@ FACE = track(
 def speed(*keys):
     """Speed in each frame of the film, straight between the keys."""
     beats, values = zip(*keys, strict=True)
-    n = 48 * rozklad.BAR  # the whole story
+    n = 51 * rozklad.BAR  # the whole story
     return np.interp(np.arange(n) / rozklad.BEAT, beats, values)
 
 
@@ -123,6 +123,15 @@ def snail(last, now):
     k.act(k.obj("gaze"), last, rot=now(lambda i: (0, -HEAD(i)[0], HEAD(i)[1])))
 
 
+def ribbon():
+    """A red ribbon on the drill: it shows if the drill turns."""
+    a = np.linspace(0, 2 * np.pi, 40)
+    band = f.tube(np.stack([0 * a + 2.2, 0.38 * np.cos(a), 0.38 * np.sin(a), 0 * a + 0.1], -1), 60, 8)  # fmt: skip
+    tails = [f.tube(tail, 30, 8) for tail in ([(2.2, 0.38, 0, 0.09), (2.0, 1.0, 0.3, 0.13), (2.1, 1.75, 0.1, 0.17)], [(2.2, 0.38, 0, 0.09), (2.4, 0.9, -0.3, 0.12), (2.5, 1.3, -0.5, 0.14)])]  # fmt: skip
+    red = k.paint("ribbon", ["#8A1410", "#D02A1C", "#F0583C"], scale=0.8, rough=0.8)
+    k.add("ribbon", f.gather([band, *tails]), red, k.obj("ryjec_wiertlo"))
+
+
 def log(last, now):
     root = z.put(ryjec, (*WAY(1), 0), SIZE, TURN(1))
     k.act(root, last, loc=now(lambda i: (*WAY(i), FLOAT(i))), rot=now(lambda i: (0, 0, TURN(i))))  # fmt: skip
@@ -130,6 +139,10 @@ def log(last, now):
     z.move_part("ryjec_tulow", last, rot=now(lambda i: (-BODY(i)[1], -BODY(i)[0], 0)))
     z.move_part("ryjec_leb", last, rot=now(lambda i: (-FACE(i)[2], -FACE(i)[0], FACE(i)[1])))  # fmt: skip
     z.move_part("ryjec_wiertlo", last, rot=now(lambda i: (DRILL(i), 0, 0)))
+    ribbon()
+    # the flame is his motor: it is big only when the drill turns
+    burn = now(lambda i: 0.35 + 2.4 * float(DRILL_SPEED[int(i) - 1]) / 420)
+    k.move(k.obj("ryjec_iskra"), "scale", lambda i: (burn(i),) * 3, None, last)
 
 
 def stage(last, now, shot):
@@ -152,16 +165,14 @@ CAMERAS = {
     "brak_odwagi": [(0, (60, 96, 27), (25, 105, 21), 50)],
     "dwie_spirale": [(0, (30, 74, 23), (36, 134, 24), 38), (3, (31, 78, 23), (37, 138, 24), 38)],
     "pomysl": [(0, (67, 73, 25), (20, 100, 18), 35), (7, (63.6, 75, 24.5), (20, 100, 18), 35)],
-    "pierwszy_rozruch": [(0, (35, 53, 24), (46, 142, 25), 40)],
-    "pierwsze_hamowanie": [(0, (33, 62, 23), (44, 143, 23), 50)],
+    "pierwszy_rozruch": [(0, (62, 78, 21), (39, 134, 21), 24), (15, (60, 80, 21), (39, 134, 21), 25)],
     "mam_cie": [(0, (104, 70, 30), (32, 115, 18), 35), (3, (104, 70, 30), (32, 115, 18), 35), (7, (104, 70, 30), (43, 131, 13), 35)],
-    "druga_proba": [(0, (34, 58, 27), (47, 147, 24), 41)],
+    "druga_proba": [(0, (60, 84, 17), (40, 134, 20), 24), (11, (56, 88, 17), (41, 134, 20), 24)],
     "za_blisko": [(0, (94, 138, 6), (70, 171, 8), 35), (6, (94, 138, 6), (70, 171, 8), 35), (11, (92, 130, 6.5), (68, 167, 8), 35)],
     "dostrzega_slimaka": [(0, (62, 112, 28), (27, 110, 22), 40), (2, (62, 112, 28), (27, 110, 19), 40)],
     "wir_zamiera": [(0, (119, 81, 18), (50, 141, 17), 30)],
     "czy_na_pewno": [(0, (62, 88, 26), (27, 107, 20), 55), (11, (59, 90, 25.5), (27, 107, 20), 55)],
-    "droga_wolna": [(0, (72, 97, 7), (51, 138, 9), 26)],
-    "nieruchoma_spirala": [(0, (30, 71, 23), (36, 131, 25), 38)],
+    "droga_wolna": [(0, (88, 100, 8), (52, 132, 9), 34)],
     "pogromca": [(0, (66, 69, 4), (20, 98, 20), 24), (11, (61.8, 71.6, 4.5), (20, 98, 20), 24)],
     "sprawa_zalatwiona": [(0, (55, 84, 24), (20, 96, 20), 50), (4, (55, 84, 24), (20, 96, 20), 50), (11, (55, 84, 24), (15, 90, 19), 50)],
     "w_te_sama_strone": [(0, (157, 20, 39), (36.5, 117.5, 31), 30)],

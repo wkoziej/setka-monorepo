@@ -47,7 +47,7 @@ THREAT = {
 }  # fmt: skip
 # the bars in which a lamp begins to obey, and how far it loses the rhythm
 OBEY = {0: (10.2, 11.0), 1: (10.6, 11.4), 3: (16.4, 17.2), 4: (16.0, 16.8), 2: (25.6, 27.0), 5: (28.0, 29.0)}  # fmt: skip
-SLIP = {0: 0.0, 1: 0.45, 2: 0.0, 3: -0.4, 4: 0.8, 5: 0.0}
+SLIP = {0: 0.5, 1: 0.9, 2: 0.0, 3: -0.8, 4: 1.2, 5: 0.0}
 
 
 def lamp(n, frame):
@@ -60,7 +60,10 @@ def lamp(n, frame):
         wild = THREAT[n](frame)
     obey = float(np.clip((b - OBEY[n][0]) / (OBEY[n][1] - OBEY[n][0]), 0, 1))
     obey = obey * obey * (3 - 2 * obey)
-    return (1 - obey) * wild + obey * POWER(frame) * together(b, SLIP[n] * LOST(frame))
+    alone = THEY(frame) if b > 44 and n != 1 else 1
+    return (1 - obey) * wild + obey * POWER(frame) * alone * together(
+        b, SLIP[n] * LOST(frame)
+    )
 
 
 # --- the tin giant: (to the front, to the right of the picture) in degrees ---
@@ -78,7 +81,10 @@ HEAD = track(  # turn to the right of the picture, down, to the right side
 )  # fmt: skip
 # his head repeats the lamps: first by accident, at the end with the whole body
 ECHO = track((T(31), 0), (T(31, 3), 7), (T(34, 1), 11), (T(34, 3), 0), (T(45), 0), (T(45, 3), 7), (T(46, 1), 7), (T(46, 2), 0), (T(46, 3), 0), (T(47, 2), 9))  # fmt: skip
-SWAY = track((T(46, 3), 0), (T(47, 3), 9), (T(49), 13))
+SWAY = track((T(47, 3), 0), (T(48, 3), 9), (T(50), 13))
+THEY = track(
+    (T(46, 3), 0), (T(48), 1)
+)  # at the end the big green lamp in front of him begins alone, the other lamps join it
 # each arm: (up to the front, away from the body)
 WEST = track((T(1), (12, 8)), (T(1, 4), (34, 26)), (T(2, 4), (14, 8)), (T(3, 2), (30, 24)), (T(5), (6, 6)), (T(8, 3), (6, 6)), (T(8, 4), (46, 10)), (T(9, 3), (88, 24)), (T(10, 1), (74, 6)), (T(15), (76, 14)), (T(20), (72, 12)), (T(21, 1), (72, 12)), (T(21, 2), (110, 36)), (T(21, 4), (74, 20)), (T(22, 2), (48, 34)), (T(23, 3), (48, 34)), (T(24, 4), (84, 44)), (T(25, 2), (96, 46)), (T(27), (78, 18)), (T(34), (78, 18)), (T(35, 3), (92, 24)), (T(39, 3), (100, 28)), (T(41, 1), (74, 12)), (T(41, 3), (84, -14)), (T(42, 2), (84, -14)), (T(43, 1), (4, 4)))  # fmt: skip
 EAST = track((T(1), (10, 8)), (T(1, 4), (26, 20)), (T(2, 4), (12, 8)), (T(3, 2), (40, 30)), (T(5), (6, 6)), (T(15, 2), (6, 6)), (T(15, 4), (60, 20)), (T(16, 2), (82, 18)), (T(20), (74, 12)), (T(21, 1), (74, 12)), (T(21, 2), (50, 24)), (T(22, 1), (60, 18)), (T(22, 2), (112, 40)), (T(23, 3), (112, 40)), (T(24, 4), (84, 44)), (T(26), (74, 18)), (T(28, 1), (74, 18)), (T(28, 3), (98, 46)), (T(30), (78, 18)), (T(34), (78, 18)), (T(35, 3), (92, 24)), (T(39, 3), (100, 28)), (T(41, 1), (74, 12)), (T(41, 3), (84, -14)), (T(42, 2), (84, -14)), (T(43, 1), (4, 4)))  # fmt: skip
@@ -139,20 +145,20 @@ CAMERAS = {
     "przypadkowa_para": [(0, (-3, -10, 13), (-1, 21, 14.5), 35), (7, (-3, -8, 13), (-1, 21, 14.5), 35)],
     "mam_pomysl": [(0, (3, 24.5, 27.5), (6, 42, 28.5), 30)],
     "pierwszy_gest": [(0, (-22, -24, 7), (0, 29, 19), 35), (7, (-20, -20, 7), (0, 29, 19), 35)],
-    "dwie_sluchaja": [(0, (0, -12, 14), (0, 24, 16), 40)],
-    "jeszcze_dwie": [(0, (17, 13, 20), (4, 38, 25), 35), (4, (17, 13, 20), (9, 37, 24), 35)],
+    "dwie_sluchaja": [(0, (-15, -8, 20), (1, 30, 20), 34)],
+    "jeszcze_dwie": [(0, (24, -8, 15), (5, 34, 21), 32), (7, (22, -6, 15), (5, 34, 21), 32)],
     "cztery_glosy": [(0, (5, -14, 3), (4, 31, 19), 24), (11, (5, -9, 4), (4, 31, 19), 24)],
     "za_plecami_gestu": [(0, (-15, 25, 26), (5, 40, 27), 28)],
     "miedzy_dwiema_kulami": [(0, (19, 25, 27), (6, 41, 30), 30)],
     "utracony_rytm": [(0, (8, -24, 8), (4, 30, 20), 35), (7, (8, -28, 8), (4, 30, 20), 35)],
     "prawa_bierze_zielona": [(0, (-22, 0, 9), (-4, 35, 20), 32), (11, (-20, 1, 9), (-2, 35, 20), 32)],
-    "lewa_bierze_bursztyn": [(0, (34, -10, 12), (6, 30, 18), 24), (11, (29, -14, 13), (6, 30, 18), 24)],
+    "lewa_bierze_bursztyn": [(0, (20, -16, 12), (5, 32, 19), 28), (7, (17, -16, 12), (5, 32, 19), 28)],
     "glowa_powtarza": [(0, (5.5, 24, 27), (7.5, 43, 31.5), 40)],
     "przylapany": [(0, (-19, -8, 22), (7, 37, 22), 35), (11, (-17, -5, 22), (7, 37, 23), 35)],
     "wielki_koncert": [(0, (-3, -23, 2), (4, 30, 20), 24), (11, (-3, -23, 7), (4, 30, 20), 24)],
-    "ostatni_znak": [(0, (17, 11, 25), (7.5, 36, 24), 35)],
+    "ostatni_znak": [(0, (-15, -4, 24), (7, 38, 25), 36)],
     "triumf": [(0, (-18, -34, 6), (2, 36, 20), 35)],
     "teraz_one": FIRST,
 }  # fmt: skip
 
-globals().update(o.shots(fabula.SHOTS, stage, CAMERAS))
+globals().update(o.shots(fabula.SHOTS, stage, CAMERAS, jumps=fabula.JUMPS))
