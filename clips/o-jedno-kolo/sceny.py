@@ -246,15 +246,15 @@ def zaciecie(last):
         (12, BROKEN),
         (16, BROKEN),
     )
-    turns = [(-1, 0), (1, 360), (3, 720), (5, 960), (6, 935), (7.5, 1060), (8.5, 1040), (10, 1100), (11, 1088), (12, 1103), (13, 1103)]  # fmt: skip
+    turns = [(-1, 0), (1, 360), (3, 720), (6, 1260), (7.5, 1500), (8.3, 1465), (9.5, 1620), (10.2, 1595), (11.3, 1690), (12, 1674), (12.8, 1705), (13.3, 1700)]  # fmt: skip
     rival(
         last,
         way,
         crank=lambda i: z.beats(i, *turns),
-        turn=lambda i: (0, 0, 116 + (SKID - 116) * z.go(i, 7.5, 11.5)),
+        turn=lambda i: (0, 0, 116 + (SKID - 116) * z.go(i, 4, 7)),
     )
     jerk = lambda i: sum(
-        z.bump(i, b, b + 0.2, b + 0.3, b + 1) for b in (5, 7.5, 10, 12)
+        z.bump(i, b, b + 0.2, b + 0.3, b + 1) for b in (5, 7.5, 9.5, 11.3)
     )
     z.move_part(
         "kociol_komin", last, rot=lambda i: (0, 26 * jerk(i) + 12 * z.go(i, 12, 13), 0)
@@ -262,7 +262,7 @@ def zaciecie(last):
     hero(last, lambda i: -17 + 0.02 * i + 0.00118 * i * i)
     puffs(last, beat(10), lambda i: (way(i), FAR, 6.4), 12)
     z.move_part("blaszak_glowa", last, rot=lambda i: (0, 0, -35 * z.go(i, 12.5, 13.5)))
-    near = lambda i: z.go(i, 3, 11)
+    near = lambda i: z.go(i, 2, 8)
     z.camera(last, lambda i: (way(i) + 1.5, -30 + 15 * near(i), 5.5), lambda i: (way(i) + 1.0, FAR, 4.6 - 0.6 * near(i)), 34)  # fmt: skip
     return z.LOOK
 
@@ -376,14 +376,14 @@ def uklon(last):
     deck()
     cup()
     hero(last, lambda i: HOST[0], HOST[1])
-    root = z.put(kociol, (10.5, -2, 0), 1.0, 0)
+    root = z.put(kociol, (13, -2, 0), 1.0, 0)
     bow_to(root, last, lambda i: z.go(i, 12, 13.5), 22, HOST)
     wave = [
         (zamiatacz, -9.5, 6, 1.0, 2),
-        (blaszak, 9.5, 8, 1.1, 3.5),
+        (blaszak, 6, 9, 1.1, 3.5),
         (piechur, -16.5, 8, 1.1, 5),
         (nosiciel, 16.5, 10, 1.1, 6.5),
-        (kolos, 0.5, 9, 1.35, 8),
+        (kolos, -4, 11, 1.35, 8),
         (gitary, -9, 13, 1.1, 10),
         (basetla, 10.5, 14.5, 1.1, 11),
     ]
@@ -403,12 +403,11 @@ def uklon(last):
 
 def nagroda(last):
     deck()
-    finish()
-    z.put(kolyska, (FINISH + 2, 13, 13), 1.0)
+    cup()
     x, y, _ = CUP
     hero(last, lambda i: x - 9.5, y - 4)
     root = z.put(kociol, (x + 8.4, y - 2, 0), 1.0, -40)
-    z.bow(root, last, lambda i: z.bump(i, 1, 2.2, 3.4, 4.6), 18)
+    bow_to(root, last, lambda i: z.bump(i, 1, 2.2, 3.4, 4.6), 22, (x - 9.5, y - 4))
     t = lambda i: r.ease(i, beat(5), last)
     z.camera(last, lambda i: between((x - 2, y - 32, 7), CLOSE[0], t(i)), lambda i: between((x - 1.5, y, 4.4), CLOSE[1], t(i)), 34)  # fmt: skip
     return z.LOOK
