@@ -1,4 +1,4 @@
-# ABOUTME: The film "Czerwona nić": a thread from the spool of a rider catches the hand of a still giant; the rider comes back to give it to that hand.
+# ABOUTME: The film "Czerwona nić": a thread from the spool of a rider catches the hand of a still giant; the rider comes back to give it to that hand, and the giant goes along.
 # ABOUTME: One timeline for all shots. The thread is a curve whose points are computed in each frame from the spool and the hand.
 import olbrzym as o  # opens the way to the library
 import bpy
@@ -28,7 +28,7 @@ def at(bar, beat=1):
 
 
 # --- the bearer: y of his root, the height of his box and his steps ---
-Y = steady((T(1), -33), (T(4), -36), (T(7), -38), (T(10), -41), (T(13), -46), (T(16), -52), (T(18), -55), (T(22), -55), (T(23), -56), (T(30, 3), -56), (T(31, 3), -57), (T(33), -49), (T(35, 3), -36), (T(39), -36), (T(41), -46), (T(42, 3), -51))  # fmt: skip
+Y = steady((T(1), -33), (T(4), -36), (T(7), -38), (T(10), -41), (T(13), -46), (T(16), -52), (T(18), -55), (T(22), -55), (T(23), -56), (T(30, 3), -56), (T(31, 3), -57), (T(33), -49), (T(35, 3), -36), (T(39), -36), (T(41), -46), (T(42), -50), (T(43), -54), (T(44), -59), (T(47), -73.5))  # fmt: skip
 LOW = track((T(1), 1.2), (T(16), 1.2), (T(17), 1.35), (T(23, 3), 1.2), (T(24, 3), 0.2), (T(30, 3), 0.2), (T(31), 1.2), (T(35, 3), 1.2), (T(36, 3), 0.5), (T(38, 4), 1.2))  # fmt: skip
 
 
@@ -37,7 +37,7 @@ def way(n):
     return START - Y(1 + 15 * n)
 
 
-def march(moves, first, last, cycle, swing, phase):
+def march(moves, first, last, cycle, swing, phase, way=way):
     """Steps of one leg from the beat `first` to `last`; each one lands where the body is in the middle of the stance."""
     n = first + phase
     while n + swing < last:
@@ -52,18 +52,31 @@ def foot(leg):
     march(moves, T(1), T(18), 4, 1.6, order * 4 / 3)
     march(moves, T(22), T(23), 2.4, 0.8, order * 0.8)
     march(moves, T(31, 3), T(35, 3), 2.4, 0.8, order * 0.8)
-    march(moves, T(38, 4), T(42, 2), 2.4, 0.8, (2 - order) * 0.8)
+    march(moves, T(38, 4), T(47), 2.4, 0.8, (2 - order) * 0.8)
     return ciag.steps(0.0, *moves, high=1.05)
 
 
 FEET = {leg: foot(leg) for leg in range(3)}
 
+# --- the still giant goes after the thread at the end: his way to the front, and how much lower he is ---
+AFTER = steady((T(1), 0), (T(42, 1), 0), (T(43), 2.5), (T(44), 7), (T(47), 21))
+SOFT = track((T(41, 2), 0), (T(42, 2), 1.1), (T(47), 1.1))
+
+
+def giant_foot(order):
+    moves = []
+    march(moves, T(42, 1), T(47), 4, 1.7, 2 * order, lambda n: AFTER(1 + 15 * n))
+    return ciag.steps(0.0, *moves, high=1.6)
+
+
+GIANT_FEET = {leg: giant_foot(n) for n, leg in enumerate(kolos.LEGS)}
+
 # --- the rider: turn (0 = to the west, -90 = to the back), lean to the front, arms (raise, swing) ---
-FACE = track((T(1), 0), (T(8), 20), (T(8, 3), 0), (T(17), 10), (T(23), 0), (T(25, 3), -45), (T(35, 3), -40), (T(36, 3), -5), (T(39), 0), (T(40, 3), 0))  # fmt: skip
+FACE = track((T(1), 0), (T(8), 20), (T(8, 3), 0), (T(17), 10), (T(23), 0), (T(25, 3), -45), (T(35, 3), -40), (T(36, 3), -5), (T(39), 0), (T(42, 2), 0), (T(43), -48), (T(45), -48), (T(45, 3), 0))  # fmt: skip
 LEAN = track((T(1), 0), (T(7, 3), 0), (T(8), 18), (T(8, 3), -22), (T(9, 3), -16), (T(10), 28), (T(10, 4), 8), (T(14), 8), (T(14, 2), 32), (T(14, 4), 20), (T(16, 4), 18), (T(17), 38), (T(22), 38), (T(22, 2), 12), (T(23, 3), 0), (T(24), -10), (T(25), 0), (T(25, 3), 25), (T(30, 3), 30), (T(35, 3), 30), (T(36, 3), 35), (T(38, 2), 15), (T(40, 3), 0))  # fmt: skip
 REST, BRAKE, HIGH, DOWN, SPOOL = (0, 0), (72, 34), (105, 12), (-30, 0), (68, 38)
-ARM_L = track((T(1), REST), (T(9, 4), REST), (T(10), BRAKE), (T(10, 3), BRAKE), (T(10, 4), (108, 8)), (T(12), REST), (T(14), REST), (T(14, 2), BRAKE), (T(14, 3), BRAKE), (T(14, 4), (118, 0)), (T(16), REST), (T(17), (30, 10)), (T(22, 2), (30, 10)), (T(23, 3), REST), (T(24), REST), (T(24, 2), (100, 6)), (T(25), (100, 6)), (T(25, 2), DOWN), (T(29, 4), DOWN), (T(30, 1), SPOOL), (T(37), SPOOL), (T(37, 2), (84, 52)), (T(37, 3), (64, 24)), (T(38, 2), SPOOL), (T(39, 4), SPOOL), (T(40, 1), (96, 36)), (T(40, 2), (96, 36)), (T(40, 4), REST))  # fmt: skip
-ARM_P = track((T(1), REST), (T(8, 2), REST), (T(8, 3), (-25, 0)), (T(10), REST), (T(14), REST), (T(14, 2), (62, 46)), (T(14, 3), (62, 46)), (T(14, 4), (112, 10)), (T(16), REST), (T(17), (30, -10)), (T(22, 2), (30, -10)), (T(23, 3), REST), (T(24), REST), (T(24, 2), (100, -6)), (T(25), (100, -6)), (T(25, 2), DOWN), (T(30, 2), DOWN), (T(30, 3), (36, -8)), (T(35, 2), (36, -8)), (T(35, 3), DOWN), (T(36, 2), DOWN), (T(36, 3), (25, 12)), (T(38, 2), (25, 12)), (T(38, 4), REST))  # fmt: skip
+ARM_L = track((T(1), REST), (T(9, 4), REST), (T(10), BRAKE), (T(10, 3), BRAKE), (T(10, 4), (108, 8)), (T(12), REST), (T(14), REST), (T(14, 2), BRAKE), (T(14, 3), BRAKE), (T(14, 4), (118, 0)), (T(16), REST), (T(17), (30, 10)), (T(22, 2), (30, 10)), (T(23, 3), REST), (T(24), REST), (T(24, 2), (100, 6)), (T(25), (100, 6)), (T(25, 2), DOWN), (T(29, 4), DOWN), (T(30, 1), SPOOL), (T(37), SPOOL), (T(37, 2), (84, 52)), (T(37, 3), (64, 24)), (T(38, 2), SPOOL), (T(39, 4), SPOOL), (T(40, 1), (96, 36)), (T(40, 2), (96, 36)), (T(40, 4), REST), (T(43, 1), REST), (T(43, 3), HIGH), (T(44, 3), HIGH), (T(45, 1), REST))  # fmt: skip
+ARM_P = track((T(1), REST), (T(8, 2), REST), (T(8, 3), (-25, 0)), (T(10), REST), (T(14), REST), (T(14, 2), (62, 46)), (T(14, 3), (62, 46)), (T(14, 4), (112, 10)), (T(16), REST), (T(17), (30, -10)), (T(22, 2), (30, -10)), (T(23, 3), REST), (T(24), REST), (T(24, 2), (100, -6)), (T(25), (100, -6)), (T(25, 2), DOWN), (T(30, 2), DOWN), (T(30, 3), (36, -8)), (T(35, 2), (36, -8)), (T(35, 3), DOWN), (T(36, 2), DOWN), (T(36, 3), (25, 12)), (T(38, 2), (25, 12)), (T(38, 4), REST), (T(43, 1), REST), (T(43, 3), (100, -6)), (T(44, 3), (100, -6)), (T(45, 1), REST))  # fmt: skip
 
 
 def lean(frame):
@@ -142,8 +155,13 @@ def palm(frame):
     return Matrix((y.cross(z_), y, z_)).transposed()
 
 
+def hook(frame):
+    """The point of the palm where the thread lies, in the world."""
+    return Vector(HOOK(frame)) - Vector((0, AFTER(frame), 0))
+
+
 def wrist(frame):
-    return Vector(HOOK(frame)) - palm(frame) @ PALM * GIANT
+    return hook(frame) - palm(frame) @ PALM * GIANT
 
 
 def arm(torso, frame):
@@ -164,10 +182,12 @@ def arm(torso, frame):
 
 def kolos_arm(last, now):
     bpy.context.view_layer.update()
-    torso = k.obj("kolos_tulow").matrix_world.copy()
+    torso = k.obj("kolos_tulow").matrix_world.copy()  # at rest
     rows, before = [], [None] * 3
     for i in range(1, last + 1):
-        turns = now(lambda q: arm(torso, q))(i)
+        turns = now(
+            lambda q: arm(Matrix.Translation((0, -AFTER(q), -SOFT(q))) @ torso, q)
+        )(i)
         before = [q.to_euler("XYZ", p) if p else q.to_euler("XYZ") for q, p in zip(turns, before)]  # fmt: skip
         rows.append([np.degrees(q) for q in before])
     for n, part in enumerate(("kolos_ramie_p", "kolos_przedramie_p", "kolos_dlon_p")):
@@ -178,7 +198,7 @@ def kolos_arm(last, now):
 # free: 0 = the end lies on the hand, 1 = it hangs free near the spool
 FREE = track((T(1), 1), (T(4), 1), (T(4, 2), 1.08), (T(4, 3), 0.7), (T(4, 4), 0), (T(21, 3), 0), (T(22), 0.12), (T(22, 2), 0.5), (T(23), 1), (T(36, 4), 1), (T(38, 2), 0))  # fmt: skip
 DANGLE = track((T(1), (-3, -1, -5)), (T(22), (-3, -1, -5)), (T(23), (-2, -1, -3.5)))
-SAG = track((T(1), 0.3), (T(6), 1.6), (T(6, 3), 0.5), (T(10), 0.5), (T(10, 3), 0.05), (T(12), 0.8), (T(15), 0.3), (T(15, 2), 1.8), (T(15, 3), 0.1), (T(16, 3), 0), (T(21, 3), 0), (T(22), 3.5), (T(22, 3), 1.5), (T(23), 0.3), (T(37), 0.3), (T(38, 2), 0.6), (T(39, 3), 0.8), (T(42, 3), 1.4))  # fmt: skip
+SAG = track((T(1), 0.3), (T(6), 1.6), (T(6, 3), 0.5), (T(10), 0.5), (T(10, 3), 0.05), (T(12), 0.8), (T(15), 0.3), (T(15, 2), 1.8), (T(15, 3), 0.1), (T(16, 3), 0), (T(21, 3), 0), (T(22), 3.5), (T(22, 3), 1.5), (T(23), 0.3), (T(37), 0.3), (T(38, 2), 0.6), (T(39, 3), 0.8), (T(41, 2), 0.8), (T(42), 0.1), (T(42, 2), 0.1), (T(43), 1.2), (T(47), 1.6))  # fmt: skip
 SLIDE = track((T(1), 0), (T(20, 4), 0), (T(21, 2), 0.7), (T(21, 4), 1.1), (T(23), 1.1), (T(23, 2), 0))  # fmt: skip
 SPAN, TAIL = (
     30,
@@ -186,9 +206,9 @@ SPAN, TAIL = (
 )  # points from the spool to the end, and of the part that hangs over the palm
 # diameter of the thread in metres: thin in the close shots, thick in the wide ones
 THICK = {
-    "luzny_koniec": 0.22, "pierwszy_obrot": 0.2, "hamulec": 0.2, "bialy_rdzen": 0.2, "ostatni_zwoj": 0.2,
+    "luzny_koniec": 0.22, "pierwszy_obrot": 0.2, "bialy_rdzen": 0.2, "ostatni_zwoj": 0.2,
     "pozwolenie": 0.2, "podanie": 0.22,
-    "aleja": 0.5, "czerwona_nic": 0.65,
+    "aleja": 0.5, "czerwona_nic": 0.65, "razem": 0.65,
 }  # fmt: skip
 WIDE = 0.38
 
@@ -197,7 +217,7 @@ def thread_points(frame):
     """Points of the thread in the world."""
     m = rider(frame)
     start = m @ (HUB - Vector((0, 0, 0.98 * RADIUS * WIND(frame))))
-    hand = Vector(HOOK(frame)) + palm(frame) @ (TIP - PALM) * GIANT * SLIDE(frame)
+    hand = hook(frame) + palm(frame) @ (TIP - PALM) * GIANT * SLIDE(frame)
     free = FREE(frame)
     swing = Vector((0, 0.4 * np.sin(frame / 9), 0))
     loose = centre(frame) + Vector(DANGLE(frame)) + swing
@@ -240,7 +260,8 @@ def stage(last, now, shot):
     z.move_part("nosiciel_jezdziec", last, rot=now(lambda i: (0, -lean(i), FACE(i))))
     z.move_part("nosiciel_reka_l", last, rot=now(lambda i: (0, *ARM_L(i))))
     z.move_part("nosiciel_reka_p", last, rot=now(lambda i: (0, *ARM_P(i))))
-    z.put(kolos, STAND, GIANT)
+    steps = {leg: now(fn) for leg, fn in GIANT_FEET.items()}
+    o.giant(kolos, last, STAND, -90, GIANT, now(AFTER), steps, now(SOFT))
     kolos_arm(last, now)
     spool("szpula", k.obj("nosiciel_jezdziec"), last, now)
     thread(last, now, THICK.get(shot, WIDE))
@@ -265,14 +286,13 @@ def chest(bar, beat):
 
 
 FILM = {
-    "aleja": [cam(1, 1, (-54, -100, 20), (-12, -35, 22), 27), cam(3, 4, (-50, -93, 20), (-12, -35, 22), 27)],
+    "aleja": [cam(1, 1, (-60, -122, 14), (-16, -32, 25), 27), cam(3, 4, (-55, -112, 14), (-16, -34, 25), 27)],
     "luzny_koniec": [cam(4, 1, (-20, -61, 29), (-6, -39.5, 21.5), 56)],
     "zaczep": [cam(5, 1, (-24, -64, 30), (-7, -40, 23), 48), cam(6, 4, (-24, -64, 30), (-4, -42, 23.5), 48)],
     "pierwszy_obrot": [on_spool(7, 1, (-15, -10, 2), 65), on_spool(7, 4, (-15, -10, 2), 65)],
     "skad_ciagnie": [cam(8, 1, (-20, -68, 31), chest(8, 1), 70), cam(9, 4, (-27, -74, 33), (-4, -42, 23), 45)],
-    "hamulec": [on_spool(10, 1, (-15, -9, 3), 80), on_spool(10, 4, (-15, -9, 3), 80)],
     "coraz_dalej": [cam(11, 1, (-48, -82, 12), (-9, -42, 21), 33), cam(12, 4, (-44, -79, 12), (-9, -44, 21), 33)],
-    "bialy_rdzen": [on_spool(13, 1, (-14, -8, 2), 85), on_spool(14, 4, (-14, -8, 2), 85)],
+    "bialy_rdzen": [on_spool(14, 1, (-14, -8, 2), 85), on_spool(14, 4, (-14, -8, 2), 85)],
     "proba_sprezyny": [cam(15, 1, (-23, -60, 27), (-9, -40, 22.5), 58)],
     "ostatni_zwoj": [on_spool(16, 1, (-14, -9, 2), 85), on_spool(16, 4, (-14, -9, 2), 85), on_spool(17, 2, (-18, -12, 3), 55, (0, 1, 0))],
     "napiecie": [cam(18, 1, (-38, -86, 34), (-5, -48, 24), 45), cam(19, 4, (-34, -81, 33), (-5, -48, 24), 48)],
@@ -285,9 +305,13 @@ FILM = {
     "powrot": [cam(32, 1, (-56, -86, 23), (-9, -48, 19), 34), cam(35, 4, (-52, -73, 23), (-13, -37, 20), 34)],
     "podanie": [cam(36, 1, (-8, -72, 33), (-6, -41, 24.5), 52), cam(38, 4, (-8, -68, 32), (-6.5, -40, 24), 55)],
     "pozwolenie": [on_spool(39, 1, (-15, -10, 2), 80), on_spool(40, 4, (-15, -10, 2), 80)],
-    "czerwona_nic": [cam(41, 1, (-64, -108, 40), (-11, -42, 21), 42), cam(42, 4, (-69, -115, 43), (-11, -43, 21), 42)],
+    "czerwona_nic": [cam(41, 1, (-52, -112, 22), (-13, -42, 22), 34), cam(42, 4, (-52, -114, 22), (-13, -46, 22), 34)],
+    "razem": [cam(43, 1, (-24, -132, 9), (-15, -46, 24), 30), cam(46, 4, (-22, -158, 9), (-15, -60, 25), 30)],
 }  # fmt: skip
-FIRST = {shot: (frame - 1) // 15 for shot, frame in rozklad.story(fabula.SHOTS).items()}
+FIRST = {
+    shot: (frame - 1) // 15
+    for shot, frame in rozklad.story(fabula.SHOTS, fabula.JUMPS).items()
+}
 CAMERAS = {shot: [(n - FIRST[shot], *rest) for n, *rest in keys] for shot, keys in FILM.items()}  # fmt: skip
 
-globals().update(o.shots(fabula.SHOTS, stage, CAMERAS))
+globals().update(o.shots(fabula.SHOTS, stage, CAMERAS, jumps=fabula.JUMPS))
