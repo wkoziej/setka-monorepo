@@ -51,11 +51,11 @@ RAISE = track((T(6), 0), (T(6, 2), 1), (T(7, 3), 1), (T(8), 0), (T(19), 0), (T(1
 CLOTH = track((T(6), 0), (T(6, 2), 1), (T(7, 3), 1), (T(8), 0), (T(19), 0), (T(19, 2), 1), (T(20, 4), 1), (T(21), 0))  # fmt: skip
 WAVE = track((T(6, 1.5), 0), (T(6, 2.5), 1), (T(7, 2), 1), (T(7, 3), 0), (T(19, 2), 0), (T(19, 3), 0.7), (T(20, 3), 0.7), (T(20, 4), 0))  # fmt: skip
 HOP = track((T(35), 0), (T(35, 1.6), 1.5), (T(35, 2.2), 0))
-# the red lamp blinks each beat, then the flash
+# the red lamp blinks each beat, then the picture stays white until the cut
 BLINK = lambda i: float(
     (T(36) <= (i - 1) / 15 < T(41, 2.5)) and ((i - 1) / 15) % 1 < 0.5
 )
-FLASH = track((T(41, 2.8), 0), (T(41, 3), 1), (T(41, 3.6), 0.5), (T(41, 4.6), 0))
+FLASH = track((T(41, 2.8), 0), (T(41, 3), 1))
 
 
 def glow(name, color, last=None, power=None):
