@@ -1,10 +1,10 @@
 #!/bin/bash
 # ABOUTME: Renders a film to <film>/out/<name>/film.mp4. A stopped render goes on from its last picture.
-# ABOUTME: Usage: [JOBS=2] render.sh <film folder> <name> [kadry.py options, for example --scale 25 --samples 6]
+# ABOUTME: Usage: [JOBS=2] [LIMIT=30m] render.sh <film folder> <name> [kadry.py options, for example --scale 25 --samples 6]
 cd "$(dirname "$0")" || exit 1
 film=$(cd "../$1" && pwd) || exit 1
 name=${2:?name of the folder in out/}; shift 2
-export film out=$film/out/$name options="$*" BLENDER=${BLENDER:-blender}
+export film out=$film/out/$name options="$*" BLENDER=${BLENDER:-blender} LIMIT=${LIMIT:-30m}
 mkdir -p "$out/log" "$out/kadry"
 # pictures of other scenes or of another size must not get into the film
 modules=$(sed -nE 's/^import (\w+).*/\1.py/p' "$film/sceny.py")
@@ -12,9 +12,10 @@ stamp=$({ echo "$options"; cat ./*.py "$film"/*.py; for m in $modules; do find .
 [ -e "$out/stamp" ] || echo "$stamp" > "$out/stamp"
 [ "$stamp" = "$(cat "$out/stamp")" ] || { echo "$out has pictures of other scenes or options; take a new folder" >&2; exit 1; }
 shot() {
-  # the graphics driver can lose the card, so each shot may start three times
+  # the graphics driver can lose the card or freeze, so each shot has a time limit (LIMIT=0: none, for full size)
+  # and may start three times
   for try in 1 2 3; do
-    "$BLENDER" -b --factory-startup --python-exit-code 1 -P kadry.py -- "$film" "$1" --out "$out/kadry" $options \
+    timeout -k 10 "$LIMIT" "$BLENDER" -b --factory-startup --python-exit-code 1 -P kadry.py -- "$film" "$1" --out "$out/kadry" $options \
       >> "$out/log/$1.log" 2>&1 </dev/null && { echo "$(date +%T) $1 done"; return 0; }
     echo "$(date +%T) $1 stopped (try $try), see $out/log/$1.log" >&2
     sleep 5
