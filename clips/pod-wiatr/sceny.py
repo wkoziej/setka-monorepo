@@ -1,4 +1,4 @@
-# ABOUTME: The film "Pod wiatr": the snail beats the wind behind a slab, and one gust sends it back into its own track.
+# ABOUTME: The film "Pod wiatr": the snail beats the wind behind a slab, and one gust sends it back into its own track, with the flag of the finish.
 # ABOUTME: One timeline for all shots; metres of the world, the road runs to +y.
 import olbrzym as o  # opens the way to the library
 import numpy as np
@@ -40,8 +40,17 @@ HEAD = track(
     (T(11, 2), (0, 0)), (T(11, 3), (-15, 28)), (T(13, 2), (-5, 0)), (T(14, 3), (-23, 0)), (T(15, 3), (8, 0)), (T(17, 2), (19, 0)), (T(19, 3), (-15, 0)), (T(20, 4), (-27, -58)),
     (T(21, 4), (-12, 42)), (T(23, 3), (0, 0)), (T(24, 3), (12, 0)), (T(26, 3), (8, 12)), (T(27), (-30, 0)), (T(31, 2), (-30, 0)), (T(31, 3), (-36, 0)), (T(32), (-14, 0)),
     (T(33, 3), (-14, 0)), (T(34, 3), (34, 0)), (T(35), (20, 125)), (T(35, 2), (20, 125)), (T(35, 3), (30, 0)), (T(36, 2), (30, 0)), (T(36, 4), (-35, 0)), (T(37), (-35, 0)),
-    (T(37, 2), (-25, 12)), (T(38, 4), (-32, -10)), (T(39), (-8, 0)), (T(39, 4), (-8, 0)), (T(40), (-25, -110)), (T(40, 3), (-25, -110)), (T(40, 4), (-38, 0)),
+    (T(37, 2), (-25, 12)), (T(38, 4), (-32, -10)), (T(39), (-8, 0)), (T(39, 4), (-8, 0)), (T(40, 1), (-8, 0)), (T(40, 2.5), (22, -62)), (T(41, 3), (22, -62)), (T(42), (-34, 0)),
 )  # fmt: skip
+HOP = track(
+    (T(34), 0), (T(34, 1.5), 1.7), (T(34, 2), 0), (T(34, 2.5), 1.7), (T(34, 3), 0)
+)  # joy at the finish
+
+# --- the flag of the finish: place of its foot, and its turns; the big gust takes it along and drops it beside the snail ---
+FLAG = track(
+    (T(37), (12, 58, 0)), (T(37, 2), (12, 50, 6)), (T(37, 4), (12, 30, 9)), (T(38, 2), (10, 4, 10)), (T(38, 4), (-4, -20, 12)), (T(39, 4.4), (-8.5, -25.5, 24)), (T(40, 1), (-8.5, -25.5, 0)),
+)  # fmt: skip
+SPIN = track((T(37), 4), (T(39), 372), (T(39, 4), 372), (T(40, 1), 368), (T(40, 1.4), 378), (T(40, 2), 372))  # fmt: skip
 FUNNEL = steady((T(1), 0), (T(42), 410))
 
 
@@ -144,9 +153,26 @@ def snail(last, now):
     heading = lambda i: 90 - COURSE(i)
     hero = z.driver(last, now(PLACE), now(heading))
     hero.animation_data_clear()
-    k.act(hero, last, loc=now(lambda i: (*PLACE(i), 0)), rot=now(lambda i: (ROLL(i), 0, heading(i))))  # fmt: skip
+    k.act(hero, last, loc=now(lambda i: (*PLACE(i), HOP(i))), rot=now(lambda i: (ROLL(i), 0, heading(i))))  # fmt: skip
     twitch = lambda i: 3 * np.sin(2 * np.pi * (i - 15 * T(37)) / 5) if 0 <= i - 15 * T(37) < 10 else 0  # fmt: skip
     k.act(k.obj("gaze"), last, rot=now(lambda i: (0, -HEAD(i)[0] + twitch(i), -HEAD(i)[1])))  # fmt: skip
+
+
+def flag(last, now):
+    """A pole with a checked cloth that flies with the wind to -y."""
+    root = k.empty("flag")
+    k.act(root, last, loc=now(FLAG), rot=now(lambda i: (SPIN(i), 0, 0)))
+    k.add("flag_pole", f.tube([(0, 0, -0.5, 0.17), (0, 0, 10.5, 0.13)], 12, 12), k.paint("flag_pole", ["#6A4A28", "#A87C48", "#D8B070"], rough=0.8), root)  # fmt: skip
+    dark = zielnik.light("flag_dark", "#1A0E0A", 0.25)
+    pale = zielnik.light("flag_pale", "#FFF4D8", 1.0)
+    cells = [k.empty(f"flag_strip_{n}", root) for n in range(6)]
+    for n, strip in enumerate(cells):
+        for row in range(4):
+            form = f.box((0.05, 1.02, 1.0), (0, -0.5, 7.0 + row))
+            k.add(f"flag_{n}_{row}", form, dark if (n + row) % 2 else pale, strip)
+        # each strip swings a bit later than the one before it
+        wave = lambda i, n=n: 0.16 * n * np.sin(i / 2.6 - 0.9 * n)
+        k.act(strip, last, loc=now(lambda i, n=n, wave=wave: (wave(i), -float(n), 0)), rot=now(lambda i, n=n, wave=wave: (0, 0, np.degrees(np.arctan(wave(i, n + 1) - wave(i))))))  # fmt: skip
 
 
 def stage(last, now, shot):
@@ -157,6 +183,7 @@ def stage(last, now, shot):
     z.put(plyta, (19, 44, 0))
     start_field()
     snail(last, now)
+    flag(last, now)
     air(first)
     k.lamp("slab", (-30, 0, 30), (15, 40, 8), 22000, "#FFE0C0", 12)
     return z.LOOK
@@ -180,11 +207,11 @@ CAMERAS = {
     "koniec_pasa": [(0, (-17, 2, 17), (6, 20, 4), 35), (4, (-17, 2, 18), (7, 26, 5), 35), (8, (-17, 2, 18), (8, 30, 6), 35)],
     "rozbieg": [(0, (-15, 33, 9), (5, 19, 4), 40), (8, (-15, 33, 9), (5.3, 20, 4), 40), (12, (-15, 39, 9), (6, 25, 4), 40)],
     "sprint": [(0, (-24, 14, 18), (6.4, 27, 5), 30), (8, (-24, 18, 18), (7, 40, 5), 30)],
-    "poza_oslona": [(0, (-16, 62, 9), (7, 40, 4), 42), (12, (-16, 71, 9), (7, 52, 4), 42)],
-    "wygralem": [(0, (-14, 66, 9), (7, 54, 4.5), 38), (8, (-12, 65, 9), (7, 54, 4.5), 38)],
+    "poza_oslona": [(0, (-22, 46, 8), (8, 44, 5), 27), (12, (-20, 54, 8), (9, 54, 5.5), 27)],
+    "wygralem": [(0, (-13, 47, 6), (9, 57, 6.5), 28), (8, (-12, 48, 6), (9, 57, 6.5), 28)],
     "sciana": [(0, (-13, 33, 10), (10, 63, 5), 30)],
     "ekspres_powrotny": [(0, (-44, 4, 26), (6, 50, 3), 42), (2, (-44, 4, 26), (3, 34, 3), 42), (4, (-44, 4, 26), (0, 7, 3), 42), (6, (-44, 4, 26), (-3, -27, 2), 42), (8, (-44, 4, 26), (-3, -30, 2), 42)],
-    "idealnie": TRACK_VIEW,
+    "idealnie": [*TRACK_VIEW, (3, *TRACK_VIEW[0][1:]), (7, (-20, -47, 19), (-4.5, -30, 3.4), 30)],
 }  # fmt: skip
 
 
@@ -194,4 +221,4 @@ def shake(frame):
     return np.array((0, 0, 0.5 * np.exp(-t / 8) * np.sin(1.7 * t))) if t >= 0 else np.zeros(3)  # fmt: skip
 
 
-globals().update(o.shots(fabula.SHOTS, stage, CAMERAS, shake))
+globals().update(o.shots(fabula.SHOTS, stage, CAMERAS, shake, fabula.JUMPS))
