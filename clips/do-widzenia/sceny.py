@@ -13,6 +13,7 @@ import fabula
 import forma as f
 import kamienie
 import kit as k
+import powieka
 import scena as z
 import swiat_sciezka
 
@@ -196,29 +197,6 @@ def darkness(hero):
         tree.links.new(mix.outputs[0], out.inputs["Surface"])
 
 
-def sheet(points):
-    """A thin surface through rows of points."""
-    n, m = points.shape[:2]
-    i = (np.arange(n - 1)[:, None] * m + np.arange(m - 1)).ravel()
-    faces = np.stack([i, i + 1, i + m + 1, i + m], -1).tolist()
-    return f.Shape(points.reshape(-1, 3), faces, np.zeros(n * m), np.zeros(n * m))
-
-
-def lid(name, parent, size, paint, last, close, high=0.0):
-    """A lid in front of an eye with half sizes `size`. It comes down from the upper edge: close(frame) from 0 to 1."""
-    a, b = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(-1, 1, 25))  # across, up
-    wide = np.sqrt(np.clip(1 - b**2, 0, 1))
-    points = np.stack([size[0] * a * wide, -size[1] * wide * np.sqrt(1 - a**2), size[2] * (b - 1)], -1)  # fmt: skip
-    o = k.add(name, sheet(points), paint, parent, (0, 0, size[2] + high))
-    k.move(
-        o,
-        "scale",
-        lambda i: (1, 0.3 + 0.7 * close(i), 0.04 + 0.96 * close(i)),
-        None,
-        last,
-    )
-
-
 def twin(part, parent):
     """A copy of a part with its children."""
     copy = part.copy()
@@ -243,7 +221,9 @@ def gate(last, now):
     wake = now(steady((T(3), 0), (T(3, 3), 1)))
     skin = k.paint("film_gate_lid", ["#4A2A10", "#9A6A2C", "#D8A850"], scale=2, wrinkles=1.0, rough=0.6)  # fmt: skip
     for n, (eye, turned) in enumerate(((front, 0.0), (back, 180.0))):
-        lid(f"film_gate_lid_{n}", eye, (0.66, 0.62, 0.66), skin, last, now(GATE_LID))
+        powieka.lid(
+            f"film_gate_lid_{n}", eye, (0.66, 0.62, 0.66), skin, last, now(GATE_LID)
+        )
         iris = k.empty(f"film_gate_iris_{n}", eye)
         k.add(f"film_gate_white_{n}", f.ball((0.34, 0.12, 0.34), (0, -0.2, 0)), pale, iris)  # fmt: skip
         k.add(f"film_gate_black_{n}", f.ball((0.19, 0.08, 0.19), (0, -0.3, 0)), black, iris)  # fmt: skip
@@ -290,7 +270,7 @@ def kerchief(last, now):
     u, v = np.meshgrid(np.linspace(0, 1, 30), np.linspace(-1, 1, 16))
     points = np.stack([-2.6 * u, 0.28 * u * np.sin(7 * u + v), 1.0 * v * np.sqrt(u + 0.02) - 0.5 * u], -1)  # fmt: skip
     red = k.paint("film_kerchief", ["#A01810", "#E02A1C", "#FF5A40"], scale=0.8, rough=0.8)  # fmt: skip
-    cloth = k.add("film_cloth", sheet(points), red, hand)
+    cloth = k.add("film_cloth", powieka.sheet(points), red, hand)
     k.act(cloth, last, rot=now(lambda i: (0, 34 * WAVE(i) * np.sin(2 * np.pi * (i - 5) / 15), 12 * np.sin(i / 5))))  # fmt: skip
     k.move(
         cloth,
@@ -326,7 +306,7 @@ def stage(last, now, shot):
         k.obj(f"czaszka_oko_{side}").location.y -= 0.65
         k.obj(f"czaszka_zrenica_{side}").scale = (1.2, 1, 1.2)
         z.move_part(f"czaszka_zrenica_{side}", last, rot=now(lambda i: (GAZE(i)[1], 0, GAZE(i)[0])))  # fmt: skip
-        lid(f"film_skull_lid_{side}", k.obj(f"czaszka_oko_{side}"), (0.96, 0.78, 0.5), skin, last, now(SKULL_LID))  # fmt: skip
+        powieka.lid(f"film_skull_lid_{side}", k.obj(f"czaszka_oko_{side}"), (0.96, 0.78, 0.5), skin, last, now(SKULL_LID))  # fmt: skip
     rocks()
     hero = z.driver(last, now(lambda i: place(i)[:2]), now(heading))
     hero.animation_data_clear()

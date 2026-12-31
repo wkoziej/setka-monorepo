@@ -1,4 +1,4 @@
-# ABOUTME: The film "Źrenica": a skull as high as a mountain watches the hero on the path; at the end the hero watches the skull.
+# ABOUTME: The film "Źrenica": a skull as high as a mountain watches the hero on the path; at the end the hero watches the skull, and the skull winks.
 # ABOUTME: One timeline for all shots: tracks of the pupils and of the hero, with a thick tree that can hide him.
 import olbrzym as o  # opens the way to the library
 import numpy as np
@@ -9,6 +9,7 @@ import fabula
 import forma as f
 import kit as k
 import las
+import powieka
 import scena as z
 import swiat_sciezka
 
@@ -25,8 +26,11 @@ LOOK = track(
     (T(1, 3), (0, 1)), (T(3, 2), (11, 3)), (T(6, 3), (11, 3)), (T(9), (3, 4)), (T(11, 1), (3, 4)), (T(12, 2), (-5, 5)),
     (T(14, 4), (-5, 5)), (T(16, 1), (-1, 4)), (T(17, 1), (-10, 5)), (T(21, 2), (-10, 5)), (T(22, 2), (-7, 6)), (T(26, 1), (-7, 6)), (T(27, 3), (-11, 6)),
     (T(29, 2), (-11, 6)), (T(30, 1), (-4, 6)), (T(30, 3), (-4, 6)), (T(31, 3), (-13, 5)), (T(35, 1), (-13, 5)), (T(36, 1), (9, 5)), (T(36, 3), (9, 5)), (T(37, 2), (0, 6)),
-    (T(38, 1), (0, 6)), (T(39, 2), (-12, 3)), (T(43, 1), (-12, 3)), (T(44, 1), (-15, 1)), (T(45, 4), (-15, 1)), (T(47), (2, 5)),
+    (T(38, 1), (0, 6)), (T(39, 2), (-12, 3)), (T(43, 1), (-12, 3)), (T(44, 1), (-15, 1)), (T(45, 4), (-15, 1)), (T(47), (2, 5)), (T(49, 1), (2, 5)), (T(49, 3), (-11, 5)),
 )  # fmt: skip
+# size of the pupil: wide when it finds him, narrow when it has lost him; the lid of the left eye: a question, then a wink
+PUPIL = track((T(11), 1), (T(16, 1), 1), (T(17, 1), 1.45), (T(18), 1.2), (T(29, 1), 1.3), (T(29, 4), 0.6), (T(38), 0.6), (T(44), 1), (T(49, 3), 1), (T(49, 4), 1.5))  # fmt: skip
+LID = track((T(35, 2), 0), (T(36), 0.5), (T(37, 2), 0.5), (T(38), 0), (T(50, 2), 0), (T(50, 3), 1), (T(51, 2), 1), (T(51, 3), 0))  # fmt: skip
 
 # --- the hero: x and y ---
 WAY = track(
@@ -82,6 +86,9 @@ def stage(last, now, shot):
     jump = lambda i: 0.5 * np.sign(np.sin(i / 17)) * (np.sin(i / 7) > 0.6)
     for side in "lp":
         z.move_part(f"czaszka_zrenica_{side}", last, rot=now(lambda i: (LOOK(i)[1], 0, LOOK(i)[0] + jump(i))))  # fmt: skip
+        k.move(k.obj(f"czaszka_zrenica_{side}_dol"), "scale", now(lambda i: (PUPIL(i), 1, PUPIL(i))), None, last)  # fmt: skip
+    skin = k.paint("film_lid", ["#3A3028", "#7A6A56", "#B8A488"], scale=1.5, wrinkles=1.0, rough=0.95)  # fmt: skip
+    powieka.lid("film_lid", k.obj("czaszka_oko_l"), (0.96, 0.78, 0.5), skin, last, now(LID))  # fmt: skip
     hero = z.driver(last, now(lambda i: WAY(i)), now(TURN))
     hero.animation_data_clear()
     k.act(hero, last, loc=now(place), rot=now(lambda i: (0, DUCK(i), TURN(i))))
@@ -111,6 +118,7 @@ CAMERAS = {
     "nie_patrzy": [(0, (6, -9, 1.8), (-8, 40, 19), 28)],
     "teraz_ja": [(0, (-3, -24, 3), (-10, 40, 21), 32), (9, (-14, -24, 4), (-15, 40, 21), 32)],
     "podgladacz": [(0, (5, 46, 9), (-8.2, 14, 6), 74), (6, (5, 46, 9), (-8.2, 14, 6), 74), (11, (4, 42, 8.6), (-7.7, 13.6, 6.4), 120)],
+    "mrugniecie": [(0, (5, -50, 6), (-19.5, 130, 70.5), 190), (11, (5, -50, 6), (-19.5, 130, 70.5), 200)],
 }  # fmt: skip
 
 globals().update(o.shots(fabula.SHOTS, stage, CAMERAS, jumps=fabula.JUMPS))
