@@ -18,7 +18,6 @@ SHOTS = {
     "nie_ma_gdzie": 2,
     "powrot_po_sladzie": 3,
     "udalo_sie": 2,
-    "do_samego_konca": 4,
-    "nastepny_krok": 2,
+    "do_samego_konca": 5,
 }
 JUMPS = {"cien_na_lisciu": 3, "las_wlosia": 5.5, "pierwszy_pak": 8, "sprawdzam": 20, "za_daleko": 28, "powrot_po_sladzie": 37, "udalo_sie": 40.75, "do_samego_konca": 43}  # fmt: skip
