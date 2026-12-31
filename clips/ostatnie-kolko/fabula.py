@@ -1,0 +1,25 @@
+# ABOUTME: Plan of the film "Ostatnie kółko": shots with their lengths in bars; the story goes on without jumps.
+# ABOUTME: Works without Blender.
+SHOTS = {
+    "gra": 3,
+    "ruch_olbrzyma": 2,
+    "wolne_pole": 2,
+    "ciezki_pionek": 2,
+    "grozba": 1,
+    "kamien": 1,
+    "wstaje": 2,
+    "toczy_sie": 2,
+    "utrata": 2,
+    "odplywa": 2,
+    "twoja_kolej": 2,
+    "skradanie": 3,
+    "oszustwo": 2,
+    "przylapany": 1,
+    "wycofanie": 2,
+    "oddaje": 2,
+    "obok_siebie": 2,
+    "ostatni_krzyzyk": 1,
+    "wskakuje": 2,
+    "olbrzym_patrzy": 2,
+    "trzy_kolka": 4,
+}
